@@ -12,7 +12,7 @@
 - [VERIFIED] The repository already contains 32 team-specific URLs in `LEAGUE_STATION_TEAM_URLS`, and the launcher passes `--use-league-station-32-team-rosters`.
 - [VERIFIED] A team page (Cincinnati) reports **58 players**, says it was updated after Week 13 on Dec. 11, and presents the full team table. The parser's date pattern accepts this displayed format and normalizes it to `week_13_2026_12_11`.
 - [VERIFIED] The 49 visible attribute headers remain consistent with the previously audited schema mapping. The source does not expose the five engine fields `injury_rating`, `kick_return_rating`, `long_snap_rating`, `kick_power_rating`, and `kick_accuracy_rating`; those must remain NULL for this source.
-- [INCOMPLETE] 24 of 32 team pages had their reported team counts independently surfaced in this web audit. Those 24 counts total **1,480**. The remaining 8 counts were not independently extracted here; do not extrapolate the total.
+- [INCOMPLETE] 29 of 32 team pages now have their reported counts independently surfaced in web checks. The original 24-team subtotal was 1,480; five additional verified counts (Baltimore 63, Green Bay 62, Minnesota 60, New Orleans 60, Tennessee 62) bring the 29-team subtotal to **1,787**. Three team counts remain unverified here; do not extrapolate the 32-team total.
 - [UNKNOWN] Full 32-page Week 13 row extraction, duplicate/player-ID reconciliation, exact 32-team row total, and successful import into the project database.
 - [UNKNOWN] Whether all 2,117 searchable hub players are represented in the 32 team pages; the hub's count is a search-index count, not a completed import audit.
 
@@ -44,7 +44,7 @@
 | San Francisco 49ers | 66 |
 | Tampa Bay Buccaneers | 55 |
 | Washington Commanders | 62 |
-| **24-team subtotal** | **1,480** |
+| Baltimore Ravens | 63 |\n| Green Bay Packers | 62 |\n| Minnesota Vikings | 60 |\n| New Orleans Saints | 60 |\n| Tennessee Titans | 62 |\n| **29-team subtotal** | **1,787** |
 
 ## Engineering implications
 
