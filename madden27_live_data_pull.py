@@ -201,6 +201,23 @@ def audit_weekly_injury_page_coverage(html):
         columns = [str(c).strip().lower() for c in frames[0].columns]
         if any('player' in column for column in columns):
             teams.add(team)
+
+    # NFL.com sometimes renders a team's explicit "No Injuries Reported"
+    # status as text instead of a player table. Count that as a valid team report.
+    team_text_pattern = re.compile(
+        r'(Cardinals|Falcons|Ravens|Bills|Panthers|Bears|Bengals|Browns|Cowboys|Broncos|'
+        r'Lions|Packers|Texans|Colts|Jaguars|Chiefs|Raiders|Chargers|Rams|Dolphins|'
+        r'Vikings|Patriots|Saints|Giants|Jets|Eagles|Steelers|49ers|Seahawks|'
+        r'Buccaneers|Titans|Commanders)',
+        re.IGNORECASE,
+    )
+    for no_injury_text in soup.find_all(string=re.compile(r'No Injuries Reported', re.IGNORECASE)):
+        previous_team_text = no_injury_text.find_previous(string=team_text_pattern)
+        if previous_team_text:
+            team = team_code_from_heading(str(previous_team_text))
+            if team:
+                teams.add(team)
+
     expected = set(NFL_TEAMS)
     return {
         'team_table_count': len(teams),
