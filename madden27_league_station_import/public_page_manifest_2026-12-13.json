@@ -235,5 +235,10 @@
       "url": "https://www.leaguestation.com/madden/ratings/madden-27/san-francisco-49ers",
       "snapshot": "Week 13 / 2026-12-11"
     }
-  ]
+  ],
+  "hub_search_scope_note": "League Station's search placeholder says 2,117. This is a search-index scope and must not be interpreted as 2,117 roster members.",
+  "ea_official_week13_roster_count": 1979,
+  "ea_official_week13_source": "https://www.ea.com/games/madden-nfl/ratings",
+  "ea_count_match": true,
+  "count_reconciliation": "The 32 League Station team-page header counts sum to 1,979, exactly matching EA's official Week 13 ratings database result count of 1,979. This validates the aggregate team-roster count, not individual League Station player rows or attributes. The additional 138 implied by the LS search placeholder are outside the summed 32 team-page counts; their identities/classification remain unknown."
 }
