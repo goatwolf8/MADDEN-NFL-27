@@ -31,7 +31,7 @@ class InjuryReportCoverageTests(unittest.TestCase):
         audit = audit_weekly_injury_page_coverage(html)
         self.assertIn("BUF", audit["teams_with_tables"])
         self.assertEqual(audit["team_table_count"], 1)
-        self.assertIn("BUF", audit["missing_teams"]) is False
+        self.assertNotIn("BUF", audit["missing_teams"])
 
     def test_missing_team_table_is_reported(self):
         teams = sorted(NFL_TEAMS)
