@@ -379,7 +379,8 @@ SOURCE_PRIORITY = {
 }
 
 # 32 separate team roster pages linked from League Station's Madden 27 hub.
-# These pages identify a Week 12 snapshot updated Dec 4, 2026.
+# Team pages can lag the hub; the importer verifies each page against the hub's
+# explicitly published current week/date before the launcher will accept them.
 LEAGUE_STATION_TEAM_URLS = {
     "ARI": "https://www.leaguestation.com/madden/ratings/madden-27/arizona-cardinals",
     "ATL": "https://www.leaguestation.com/madden/ratings/madden-27/atlanta-falcons",
