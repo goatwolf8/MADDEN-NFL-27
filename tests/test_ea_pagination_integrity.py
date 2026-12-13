@@ -55,6 +55,27 @@ class EAPaginationIntegrityTests(unittest.TestCase):
                 lambda page_number: self.fail("No second page expected"),
             )
 
+    def test_derives_page_size_from_first_page_when_metadata_omits_it(self):
+        first = {
+            "pageProps": {
+                "ratingDetails": {
+                    "totalItems": 5,
+                    "items": [{"id": "1"}, {"id": "2"}, {"id": "3"}],
+                }
+            }
+        }
+        second = {
+            "pageProps": {
+                "ratingDetails": {
+                    "totalItems": 5,
+                    "items": [{"id": "4"}, {"id": "5"}],
+                }
+            }
+        }
+        items, total = collect_ea_rating_pages(first, lambda page_number: second)
+        self.assertEqual(total, 5)
+        self.assertEqual(len(items), 5)
+
     def test_uses_reported_page_size_instead_of_fixed_100(self):
         items, total = collect_ea_rating_pages(
             payload([{"id": "1"}, {"id": "2"}, {"id": "3"}], 3, page_size=3),
