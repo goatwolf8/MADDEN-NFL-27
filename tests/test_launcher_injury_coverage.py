@@ -76,6 +76,15 @@ class LauncherInjuryCoverageTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "coverage is incomplete"):
                 self.validate_with(paths)
 
+    def test_launch_validation_rejects_nfl_com_redirect_mismatch(self):
+        with tempfile.TemporaryDirectory() as td:
+            paths = self.fixture_payloads(td)
+            live = json.loads(Path(paths[2]).read_text(encoding="utf-8"))
+            live["sources"]["nfl_official_weekly_injuries"]["final_url_matches_requested"] = False
+            Path(paths[2]).write_text(json.dumps(live), encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "redirected away"):
+                self.validate_with(paths)
+
     def test_launch_validation_rejects_wrong_season_week_injury_url(self):
         with tempfile.TemporaryDirectory() as td:
             paths = self.fixture_payloads(td)
