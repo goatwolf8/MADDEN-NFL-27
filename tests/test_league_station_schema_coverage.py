@@ -13,5 +13,3 @@ class LeagueStationSchemaCoverageTests(unittest.TestCase):
         self.assertEqual(missing,{'injury_rating','kick_return_rating','long_snap_rating','kick_power_rating','kick_accuracy_rating'})
 
 if __name__=='__main__': unittest.main()
-
-----------------------------------------------------------------------------------------------------
