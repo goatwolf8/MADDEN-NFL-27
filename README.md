@@ -2,21 +2,38 @@
 
 Madden NFL 27 — 32-Team Spider Web Engine.
 
-## Current input
+## Full engine launch
 
-The repository now includes a real, structured **2,365-row third-party Launch Ratings snapshot** under `data/third_party/`. It is explicitly marked **[INCOMPLETE]**: EA's base-iteration page separately reports 3,111 results, the mirror has no free-agent rows, and long-snap rating is absent.
+Run the refresh-and-launch workflow:
 
-The HTML UI auto-loads the partial CSV as a fallback and permits player-vs-player profiles. Team-vs-team and Team Overall are blocked while the partial dataset is active. No third-party data is labeled as official EA data.
-
-## Launch the bundled input
-
-```bash
+\`\`\`bash
 python -m pip install -r requirements.txt
+python madden27_launcher.py
+\`\`\`
+
+The launcher refreshes the current-season NFL roster, the exact current-week NFL.com injury report, and the official EA \`iteration=1-base\` Madden ratings. It then reconciles EA's teamless launch records against Player Ratings Pro using a one-to-one composite identity of normalized player name, position, and launch OVR. Only a successful exact match can set the derived free-agent flags.
+
+The launcher rebuilds the canonical EA dataset from that audited classification and requires:
+- 3,111 unique EA player IDs with the \`Launch Ratings\` base iteration.
+- All 32 NFL team groups.
+- All 1,240 teamless records reconciled as launch free agents; no unexplained teamless records.
+- 32 complete Team OVR profiles, each covering all 11 units.
+- Current-season 32-team NFL roster coverage and current-week official injury coverage for all scheduled teams.
+
+If any required gate fails, the launcher refuses to open on stale or incomplete data.
+
+## Separate League Station weekly snapshot
+
+League Station's Week 13 / Dec. 11, 2026 pages are a separate Madden ratings snapshot, not part of EA's launch/base roster. The automated runner has received HTTP 403 from the hub and team pages. The project preserves the 32 source URLs and keeps this weekly snapshot marked **[INCOMPLETE]/[INACCESSIBLE]** until its raw rows can be imported and reconciled. It is not silently substituted for EA data and is not a prerequisite for the verified EA-base engine.
+
+## Bundled partial fallback
+
+The repository also preserves a real, structured **2,365-row third-party Launch Ratings mirror** under \`data/third_party/\`. It remains explicitly **[INCOMPLETE]**: EA's base-iteration page separately reports 3,111 records, the mirror has no free-agent rows, and long-snap rating is absent.
+
+To inspect only that fallback:
+
+\`\`\`bash
 python madden27_partial_launcher.py
-```
+\`\`\`
 
-See [DATA_INPUT_STATUS.md](DATA_INPUT_STATUS.md) for the row-count and coverage audit.
-
-## Full-data condition
-
-The complete EA `iteration=1-base` payload, current NFL roster layer, and current-week injury report still require separate retrieval and validation. Do not mark the engine complete until those inputs pass their audits.
+The fallback is not labeled official EA data. See [DATA_INPUT_STATUS.md](DATA_INPUT_STATUS.md) for the input and source audit.
