@@ -1,0 +1,239 @@
+{
+  "source": "League Station Madden 27 team rating pages",
+  "verified_at_utc": "2026-12-13",
+  "snapshot": "Week 13 ratings update, December 11, 2026",
+  "verification_method": "Public team pages opened from the League Station 32-team directory; team header player counts and snapshot dates recorded.",
+  "team_page_count": 32,
+  "team_page_reported_player_count_sum": 1979,
+  "hub_search_scope": 2117,
+  "hub_minus_team_page_count_difference": 138,
+  "difference_status": "UNKNOWN; hub search scope is not established as a team-page roster total and must not be labeled free agents without a player-level reconciliation.",
+  "raw_player_rows_imported_to_engine": 0,
+  "runner_access_status": "HTTP 403 on hub/team page requests; browser-accessible page evidence does not equal automated raw-row import.",
+  "teams": [
+    {
+      "team": "BUF",
+      "name": "Buffalo Bills",
+      "reported_player_count": 56,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/buffalo-bills",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "MIA",
+      "name": "Miami Dolphins",
+      "reported_player_count": 63,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/miami-dolphins",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "NE",
+      "name": "New England Patriots",
+      "reported_player_count": 61,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/new-england-patriots",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "NYJ",
+      "name": "New York Jets",
+      "reported_player_count": 60,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/new-york-jets",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "BAL",
+      "name": "Baltimore Ravens",
+      "reported_player_count": 63,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/baltimore-ravens",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "CIN",
+      "name": "Cincinnati Bengals",
+      "reported_player_count": 58,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/cincinnati-bengals",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "CLE",
+      "name": "Cleveland Browns",
+      "reported_player_count": 62,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/cleveland-browns",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "PIT",
+      "name": "Pittsburgh Steelers",
+      "reported_player_count": 61,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/pittsburgh-steelers",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "HOU",
+      "name": "Houston Texans",
+      "reported_player_count": 65,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/houston-texans",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "IND",
+      "name": "Indianapolis Colts",
+      "reported_player_count": 60,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/indianapolis-colts",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "JAX",
+      "name": "Jacksonville Jaguars",
+      "reported_player_count": 64,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/jacksonville-jaguars",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "TEN",
+      "name": "Tennessee Titans",
+      "reported_player_count": 62,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/tennessee-titans",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "DEN",
+      "name": "Denver Broncos",
+      "reported_player_count": 60,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/denver-broncos",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "KC",
+      "name": "Kansas City Chiefs",
+      "reported_player_count": 62,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/kansas-city-chiefs",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "LAC",
+      "name": "Los Angeles Chargers",
+      "reported_player_count": 65,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/los-angeles-chargers",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "LV",
+      "name": "Las Vegas Raiders",
+      "reported_player_count": 58,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/las-vegas-raiders",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "DAL",
+      "name": "Dallas Cowboys",
+      "reported_player_count": 59,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/dallas-cowboys",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "NYG",
+      "name": "New York Giants",
+      "reported_player_count": 64,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/new-york-giants",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "PHI",
+      "name": "Philadelphia Eagles",
+      "reported_player_count": 56,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/philadelphia-eagles",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "WAS",
+      "name": "Washington Commanders",
+      "reported_player_count": 62,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/washington-commanders",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "CHI",
+      "name": "Chicago Bears",
+      "reported_player_count": 64,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/chicago-bears",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "DET",
+      "name": "Detroit Lions",
+      "reported_player_count": 67,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/detroit-lions",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "GB",
+      "name": "Green Bay Packers",
+      "reported_player_count": 62,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/green-bay-packers",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "MIN",
+      "name": "Minnesota Vikings",
+      "reported_player_count": 60,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/minnesota-vikings",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "ATL",
+      "name": "Atlanta Falcons",
+      "reported_player_count": 64,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/atlanta-falcons",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "CAR",
+      "name": "Carolina Panthers",
+      "reported_player_count": 63,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/carolina-panthers",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "NO",
+      "name": "New Orleans Saints",
+      "reported_player_count": 60,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/new-orleans-saints",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "TB",
+      "name": "Tampa Bay Buccaneers",
+      "reported_player_count": 55,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/tampa-bay-buccaneers",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "ARI",
+      "name": "Arizona Cardinals",
+      "reported_player_count": 67,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/arizona-cardinals",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "LAR",
+      "name": "Los Angeles Rams",
+      "reported_player_count": 65,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/los-angeles-rams",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "SEA",
+      "name": "Seattle Seahawks",
+      "reported_player_count": 65,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/seattle-seahawks",
+      "snapshot": "Week 13 / 2026-12-11"
+    },
+    {
+      "team": "SF",
+      "name": "San Francisco 49ers",
+      "reported_player_count": 66,
+      "url": "https://www.leaguestation.com/madden/ratings/madden-27/san-francisco-49ers",
+      "snapshot": "Week 13 / 2026-12-11"
+    }
+  ]
+}
