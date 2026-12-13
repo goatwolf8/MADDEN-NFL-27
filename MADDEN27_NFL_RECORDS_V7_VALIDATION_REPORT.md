@@ -39,5 +39,3 @@ The live NFL standings endpoint retrieved Dec. 11 included the Dec. 10 Week 14 V
 ## Separation rule
 
 Real NFL records and game results are context-only. They must never modify Madden player ratings, unit OVRs, Team OVR, player Spider Web axes, or weekly matchup scores.
-
-----------------------------------------------------------------------------------------------------
