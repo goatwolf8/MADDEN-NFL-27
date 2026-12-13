@@ -1,6 +1,6 @@
 import unittest
 
-from madden27_live_data_pull import NFL_TEAMS, audit_weekly_injury_page_coverage, nfl_injury_url_matches
+from madden27_live_data_pull import NFL_TEAMS, audit_weekly_injury_page_coverage, nfl_injury_url_matches, official_injury_report_is_imported
 
 
 def injury_html(team_codes):
@@ -42,6 +42,24 @@ class InjuryReportCoverageTests(unittest.TestCase):
         self.assertIn("BUF", audit["teams_with_tables"])
         self.assertEqual(audit["team_table_count"], 1)
         self.assertNotIn("BUF", audit["missing_teams"])
+
+    def test_empty_team_table_does_not_count_as_a_report(self):
+        html = (
+            "<!doctype html><html><body><h2>Buffalo Bills</h2>"
+            "<table><thead><tr><th>Player</th><th>Pos</th><th>Injury</th></tr></thead></table>"
+            "</body></html>"
+        )
+        audit = audit_weekly_injury_page_coverage(html)
+        self.assertNotIn("BUF", audit["teams_with_tables"])
+        self.assertIn("BUF", audit["missing_teams"])
+
+    def test_complete_explicit_no_injury_report_counts_as_imported_without_player_rows(self):
+        coverage = {"all_32_team_tables_present": True}
+        self.assertTrue(official_injury_report_is_imported([], coverage))
+
+    def test_partial_empty_injury_report_does_not_count_as_imported(self):
+        coverage = {"all_32_team_tables_present": False}
+        self.assertFalse(official_injury_report_is_imported([], coverage))
 
     def test_missing_team_table_is_reported(self):
         teams = sorted(NFL_TEAMS)
