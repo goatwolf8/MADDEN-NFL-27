@@ -40,4 +40,29 @@ class LeagueStationPageParserTests(unittest.TestCase):
         self.assertEqual(set(result.frame["iteration"]), {"week_13_2026_12_11"})
         self.assertEqual(len(result.frame), 2)
 
+
+    def test_team_page_rejects_truncated_table_when_reported_count_is_higher(self):
+        truncated = HTML.replace("2 players rated", "58 players rated")
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "bengals.html"
+            path.write_text(truncated)
+            with self.assertRaisesRegex(ValueError, "extracted 2 player rows.*reports 58"):
+                read_source("league_station_team_CIN", str(path))
+
+    def test_team_page_rejects_missing_published_count(self):
+        no_count = HTML.replace("2 players rated · Average overall 80.0", "Average overall 80.0")
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "bengals.html"
+            path.write_text(no_count)
+            with self.assertRaisesRegex(ValueError, "did not expose one unambiguous"):
+                read_source("league_station_team_CIN", str(path))
+
+    def test_team_page_rejects_unverified_snapshot_date(self):
+        no_date = HTML.replace("Updated after the Week 12 ratings update, Dec 4, 2026", "Ratings updated recently")
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "bengals.html"
+            path.write_text(no_date)
+            with self.assertRaisesRegex(ValueError, "snapshot week/date is unverified"):
+                read_source("league_station_team_CIN", str(path))
+
 if __name__=='__main__': unittest.main()
