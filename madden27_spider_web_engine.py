@@ -536,6 +536,11 @@ def normalize_frame(frame: pd.DataFrame, source_name: str, source_uri: str) -> p
         lambda r: r.get("team_name") if pd.notna(r.get("team_name")) and str(r.get("team_name")).strip()
         else next((name for abbr, name in NFL_TEAMS if abbr == r.get("team_short")), None), axis=1
     )
+    # Some EA labels use the short display name "NY Giants" rather than the
+    # canonical full team name; resolve a known name only, never guess unknown clubs.
+    team_name_codes = df["team_name"].fillna("").astype(str).str.upper().map(TEAM_NAME_TO_ABBR)
+    missing_team_short = df["team_short"].fillna("").astype(str).str.strip().eq("")
+    df.loc[missing_team_short, "team_short"] = team_name_codes[missing_team_short].fillna("")
     # A missing/unrecognized team is NOT proof that a player is a free agent.
     # Only an explicit free-agent marker (or an explicit source flag) qualifies;
     # otherwise missing team assignment must remain visible to the dataset audit.
