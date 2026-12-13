@@ -96,7 +96,7 @@ class EAPaginationIntegrityTests(unittest.TestCase):
                 }
             }
         }
-        with self.assertRaisesRegex(RuntimeError, "missing iteration labels"):
+        with self.assertRaisesRegex(RuntimeError, "did not expose any iteration labels"):
             collect_ea_rating_pages(first, lambda page_number: self.fail("No second page expected"))
 
     def test_uses_reported_page_size_instead_of_fixed_100(self):
