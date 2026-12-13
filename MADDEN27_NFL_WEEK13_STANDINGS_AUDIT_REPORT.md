@@ -75,5 +75,3 @@ This audit verifies the Week 13 team standings snapshot and its ranks. It does n
 2. NFL.com 2026 conference standings: https://www.nfl.com/standings/conference/2026/reg
 3. NFL.com official Week 14 game recap (Minnesota 10, New England 9): https://www.nfl.com/news/vikings-patriots-on-thursday-night-football-what-we-learned-from-minnesota-s-10-9-win
 4. NFL official Week 14 capsules (pregame MIN 9-3, NE 7-5): https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2014%20Capsules.pdf
-
-----------------------------------------------------------------------------------------------------
