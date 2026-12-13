@@ -856,7 +856,7 @@ def read_source(source_name: str, source_uri: str, timeout: int = 30) -> SourceR
                 f"{source_name}: extracted {len(frame)} player rows but the page reports "
                 f"{reported_count} players rated; refusing to accept a partial/truncated table."
             )
-        if not frame["iteration"].astype(str).str.match(r"^week_\\d+_\\d{4}_\\d{2}_\\d{2}$").all():
+        if not frame["iteration"].astype(str).str.match(r"^week_\d+_\d{4}_\d{2}_\d{2}$").all():
             raise ValueError(
                 f"{source_name}: League Station page snapshot week/date is unverified; "
                 "refusing to mix an undated snapshot into the weekly roster."
