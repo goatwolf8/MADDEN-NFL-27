@@ -41,6 +41,10 @@ class FreeAgentClassificationTests(unittest.TestCase):
         row = self.normalize("", "Free Agents")
         self.assertEqual(row["is_free_agent"], 1)
 
+    def test_free_agent_team_name_overrides_placeholder_team_code(self):
+        row = self.normalize("NONE", "Free Agent")
+        self.assertEqual(row["is_free_agent"], 1)
+
     def test_explicit_source_flag_is_preserved(self):
         row = self.normalize("", "Unknown Club", True)
         self.assertEqual(row["is_free_agent"], 1)
