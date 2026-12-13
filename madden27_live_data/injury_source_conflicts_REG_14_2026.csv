@@ -1,0 +1,939 @@
+team_player_key,field,nfl_official,secondary
+MIN|jordan addison,injury,nan,Thumb
+MIN|jordan addison,practice_status,Full Participation in Practice,
+MIN|jordan addison,game_status,Full Participation in Practice,No designation
+MIN|blake cashman,practice_status,Full Participation in Practice,
+MIN|blake cashman,game_status,Full Participation in Practice,Questionable
+MIN|christian darrisaw,injury,nan,Shoulder
+MIN|christian darrisaw,practice_status,Full Participation in Practice,
+MIN|christian darrisaw,game_status,Full Participation in Practice,No designation
+MIN|charles demmings,injury,nan,Shoulder
+MIN|charles demmings,practice_status,Full Participation in Practice,
+MIN|charles demmings,game_status,Full Participation in Practice,No designation
+MIN|joe huber,injury,nan,Knee
+MIN|joe huber,practice_status,Full Participation in Practice,
+MIN|joe huber,game_status,Full Participation in Practice,No designation
+MIN|myles price,practice_status,Did Not Participate In Practice,
+MIN|myles price,game_status,Did Not Participate In Practice,Out
+MIN|isaiah rodgers,practice_status,Did Not Participate In Practice,
+MIN|isaiah rodgers,game_status,Did Not Participate In Practice,Out
+MIN|andrew van ginkel,position,LB,OLB
+MIN|andrew van ginkel,practice_status,Did Not Participate In Practice,
+MIN|andrew van ginkel,game_status,Did Not Participate In Practice,Out
+MIN|kyle van noy,position,LB,OLB
+MIN|kyle van noy,injury,nan,NIR - Personal
+MIN|kyle van noy,practice_status,Full Participation in Practice,
+MIN|kyle van noy,game_status,Full Participation in Practice,No designation
+NE|christian barmore,injury,nan,Knee
+NE|christian barmore,practice_status,Full Participation in Practice,
+NE|christian barmore,game_status,Full Participation in Practice,No designation
+NE|carlton davis iii,injury,nan,Knee
+NE|carlton davis iii,practice_status,Full Participation in Practice,
+NE|carlton davis iii,game_status,Full Participation in Practice,No designation
+NE|tommy devito,injury,nan,Chest
+NE|tommy devito,practice_status,Full Participation in Practice,
+NE|tommy devito,game_status,Full Participation in Practice,No designation
+NE|demario douglas,injury,nan,Ankle
+NE|demario douglas,practice_status,Full Participation in Practice,
+NE|demario douglas,game_status,Full Participation in Practice,No designation
+NE|christian elliss,injury,nan,Foot
+NE|christian elliss,practice_status,Full Participation in Practice,
+NE|christian elliss,game_status,Full Participation in Practice,No designation
+NE|reggie gilliam,injury,nan,Knee / Back
+NE|reggie gilliam,practice_status,Full Participation in Practice,
+NE|reggie gilliam,game_status,Full Participation in Practice,No designation
+NE|marcus jones,injury,nan,Ankle
+NE|marcus jones,practice_status,Full Participation in Practice,
+NE|marcus jones,game_status,Full Participation in Practice,No designation
+NE|drake maye,practice_status,Did Not Participate In Practice,
+NE|drake maye,game_status,Did Not Participate In Practice,Out
+NE|morgan moses,injury,nan,Foot
+NE|morgan moses,practice_status,Full Participation in Practice,
+NE|morgan moses,game_status,Full Participation in Practice,No designation
+NE|rhamondre stevenson,injury,nan,Not Injury Related / Rest
+NE|rhamondre stevenson,practice_status,Full Participation in Practice,
+NE|rhamondre stevenson,game_status,Full Participation in Practice,No designation
+NE|charles woods,injury,nan,Ankle
+NE|charles woods,practice_status,Full Participation in Practice,
+NE|charles woods,game_status,Full Participation in Practice,No designation
+KC|chamarri conner,position,S,DB
+KC|chamarri conner,injury,nan,Hand
+KC|chamarri conner,practice_status,Full Participation in Practice,
+KC|chamarri conner,game_status,Full Participation in Practice,No designation
+KC|joshua ezeudu,position,G,OL
+KC|joshua ezeudu,injury,nan,Foot
+KC|joshua ezeudu,practice_status,Full Participation in Practice,
+KC|joshua ezeudu,game_status,Full Participation in Practice,No designation
+KC|patrick mahomes,injury,nan,Knee/ Right Elbow
+KC|patrick mahomes,practice_status,Full Participation in Practice,
+KC|patrick mahomes,game_status,Full Participation in Practice,No designation
+KC|jaylon moore,position,T,OL
+KC|jaylon moore,injury,nan,Ankle
+KC|jaylon moore,practice_status,Full Participation in Practice,
+KC|jaylon moore,game_status,Full Participation in Practice,No designation
+KC|omarr norman-lott,practice_status,Limited Participation in Practice,
+KC|omarr norman-lott,game_status,Limited Participation in Practice,Out
+KC|rashee rice,injury,nan,Knee
+KC|rashee rice,practice_status,Full Participation in Practice,
+KC|rashee rice,game_status,Full Participation in Practice,No designation
+KC|trey smith,injury,nan,Ankle
+KC|trey smith,practice_status,Full Participation in Practice,
+KC|trey smith,game_status,Full Participation in Practice,No designation
+KC|l'jarius sneed,practice_status,Limited Participation in Practice,
+KC|l'jarius sneed,game_status,Limited Participation in Practice,Out
+KC|r mason thomas,injury,nan,Ankle / Quad
+KC|r mason thomas,practice_status,Full Participation in Practice,
+KC|r mason thomas,game_status,Full Participation in Practice,No designation
+KC|peter woods,position,DT,DL
+KC|peter woods,injury,nan,Neck / Ankle
+KC|peter woods,practice_status,Full Participation in Practice,
+KC|peter woods,game_status,Full Participation in Practice,No designation
+CIN|jonathan allen,injury,nan,NIR - Rest
+CIN|jonathan allen,practice_status,Limited Participation in Practice,
+CIN|jonathan allen,game_status,Limited Participation in Practice,No designation
+CIN|joe burrow,injury,nan,Ankle / Ribs
+CIN|joe burrow,practice_status,Full Participation in Practice,
+CIN|joe burrow,game_status,Full Participation in Practice,No designation
+CIN|tee higgins,injury,nan,Hamstring
+CIN|tee higgins,practice_status,Full Participation in Practice,
+CIN|tee higgins,game_status,Full Participation in Practice,No designation
+CIN|b.j. hill,injury,nan,NIR - Rest
+CIN|b.j. hill,practice_status,Did Not Participate In Practice,
+CIN|b.j. hill,game_status,Did Not Participate In Practice,No designation
+CIN|demetrius knight jr.,injury,nan,Knee
+CIN|demetrius knight jr.,practice_status,Full Participation in Practice,
+CIN|demetrius knight jr.,game_status,Full Participation in Practice,No designation
+CIN|dexter lawrence,injury,nan,NIR - Rest
+CIN|dexter lawrence,practice_status,Did Not Participate In Practice,
+CIN|dexter lawrence,game_status,Did Not Participate In Practice,No designation
+HOU|kayshon boutte,practice_status,Did Not Participate In Practice,
+HOU|kayshon boutte,game_status,Did Not Participate In Practice,Out
+HOU|trent brown,practice_status,Did Not Participate In Practice,
+HOU|trent brown,game_status,Did Not Participate In Practice,Out
+HOU|tank dell,practice_status,Full Participation in Practice,
+HOU|tank dell,game_status,Full Participation in Practice,Questionable
+HOU|aireontae ersery,practice_status,Did Not Participate In Practice,
+HOU|aireontae ersery,game_status,Did Not Participate In Practice,Out
+HOU|blake fisher,injury,nan,Thumb
+HOU|blake fisher,practice_status,Full Participation in Practice,
+HOU|blake fisher,game_status,Full Participation in Practice,No designation
+HOU|jake hansen,practice_status,Did Not Participate In Practice,
+HOU|jake hansen,game_status,Did Not Participate In Practice,Out
+HOU|danielle hunter,injury,nan,Hamstring
+HOU|danielle hunter,practice_status,Full Participation in Practice,
+HOU|danielle hunter,game_status,Full Participation in Practice,No designation
+HOU|brevin jordan,injury,nan,Finger / Foot
+HOU|brevin jordan,practice_status,Full Participation in Practice,
+HOU|brevin jordan,game_status,Full Participation in Practice,No designation
+HOU|kamari lassiter,injury,nan,Illness / Wrist
+HOU|kamari lassiter,practice_status,Full Participation in Practice,
+HOU|kamari lassiter,game_status,Full Participation in Practice,No designation
+HOU|kayden mcdonald,injury,nan,Knee
+HOU|kayden mcdonald,practice_status,Full Participation in Practice,
+HOU|kayden mcdonald,game_status,Full Participation in Practice,No designation
+HOU|nikko remigio,injury,nan,Concussion
+HOU|nikko remigio,practice_status,Full Participation in Practice,
+HOU|nikko remigio,game_status,Full Participation in Practice,No designation
+HOU|tremon smith,position,CB,DB
+HOU|tremon smith,injury,nan,Not Injury Related - Personal
+HOU|tremon smith,practice_status,Did Not Participate In Practice,
+HOU|tremon smith,game_status,Did Not Participate In Practice,No designation
+WAS|treylon burks,injury,nan,Hip
+WAS|treylon burks,practice_status,Full Participation in Practice,
+WAS|treylon burks,game_status,Full Participation in Practice,No designation
+WAS|sam cosmi,injury,nan,Knee
+WAS|sam cosmi,practice_status,Full Participation in Practice,
+WAS|sam cosmi,game_status,Full Participation in Practice,No designation
+WAS|jayden daniels,injury,nan,Ankle/Left Hand/Left Elbow
+WAS|jayden daniels,practice_status,Full Participation in Practice,
+WAS|jayden daniels,game_status,Full Participation in Practice,No designation
+WAS|austin ekeler,injury,nan,Knee
+WAS|austin ekeler,practice_status,Full Participation in Practice,
+WAS|austin ekeler,game_status,Full Participation in Practice,No designation
+WAS|frankie luvu,injury,nan,Illness
+WAS|frankie luvu,practice_status,Full Participation in Practice,
+WAS|frankie luvu,game_status,Full Participation in Practice,No designation
+WAS|jordan magee,practice_status,Did Not Participate In Practice,
+WAS|jordan magee,game_status,Did Not Participate In Practice,Questionable
+WAS|luke mccaffrey,practice_status,Did Not Participate In Practice,
+WAS|luke mccaffrey,game_status,Did Not Participate In Practice,Out
+WAS|charles omenihu,practice_status,Did Not Participate In Practice,
+WAS|charles omenihu,game_status,Did Not Participate In Practice,Out
+WAS|lucas patrick,position,C,G
+WAS|lucas patrick,injury,nan,Back
+WAS|lucas patrick,practice_status,Full Participation in Practice,
+WAS|lucas patrick,game_status,Full Participation in Practice,No designation
+WAS|amik robertson,injury,nan,Ankle
+WAS|amik robertson,practice_status,Full Participation in Practice,
+WAS|amik robertson,game_status,Full Participation in Practice,No designation
+WAS|antonio williams,practice_status,Did Not Participate In Practice,
+WAS|antonio williams,game_status,Did Not Participate In Practice,Out
+WAS|deatrich wise,injury,nan,NIR (Rest)
+WAS|deatrich wise,practice_status,Limited Participation in Practice,
+WAS|deatrich wise,game_status,Limited Participation in Practice,No designation
+DEN|nate adkins,injury,nan,Neck
+DEN|nate adkins,practice_status,Full Participation in Practice,
+DEN|nate adkins,game_status,Full Participation in Practice,No designation
+DEN|zach allen,position,DE,DL
+DEN|zach allen,injury,nan,NIR - Rest
+DEN|zach allen,practice_status,Full Participation in Practice,
+DEN|zach allen,game_status,Full Participation in Practice,No designation
+DEN|eyioma uwazurike,position,DE,DL
+DEN|eyioma uwazurike,practice_status,Full Participation in Practice,
+DEN|eyioma uwazurike,game_status,Full Participation in Practice,Questionable
+NYJ|anez cooper,position,G,OL
+NYJ|anez cooper,practice_status,Full Participation in Practice,
+NYJ|anez cooper,game_status,Full Participation in Practice,Out
+NYJ|omar cooper jr.,injury,nan,Ankle/Groin
+NYJ|omar cooper jr.,practice_status,Full Participation in Practice,
+NYJ|omar cooper jr.,game_status,Full Participation in Practice,No designation
+NYJ|blake freeland,practice_status,Did Not Participate In Practice,
+NYJ|blake freeland,game_status,Did Not Participate In Practice,Out
+NYJ|marcelino mccrary-ball,practice_status,Full Participation in Practice,
+NYJ|marcelino mccrary-ball,game_status,Full Participation in Practice,Out
+NYJ|malachi moore,position,S,DB
+NYJ|malachi moore,practice_status,Limited Participation in Practice,
+NYJ|malachi moore,game_status,Limited Participation in Practice,Questionable
+NYJ|harrison phillips,position,DT,DL
+NYJ|harrison phillips,injury,nan,Ankle
+NYJ|harrison phillips,practice_status,Full Participation in Practice,
+NYJ|harrison phillips,game_status,Full Participation in Practice,No designation
+NYJ|jamien sherwood,practice_status,Limited Participation in Practice,
+NYJ|jamien sherwood,game_status,Limited Participation in Practice,Questionable
+TB|ayden garnes,injury,nan,Personal
+TB|ayden garnes,practice_status,Full Participation in Practice,
+TB|ayden garnes,game_status,Full Participation in Practice,No designation
+TB|chris godwin jr.,practice_status,Full Participation in Practice,
+TB|chris godwin jr.,game_status,Full Participation in Practice,Questionable
+TB|bucky irving,injury,nan,Rest
+TB|bucky irving,practice_status,Full Participation in Practice,
+TB|bucky irving,game_status,Full Participation in Practice,No designation
+TB|calijah kancey,position,DT,DL
+TB|calijah kancey,injury,nan,Ankle
+TB|calijah kancey,practice_status,Full Participation in Practice,
+TB|calijah kancey,game_status,Full Participation in Practice,No designation
+TB|ko kieft,injury,nan,Elbow
+TB|ko kieft,practice_status,Full Participation in Practice,
+TB|ko kieft,game_status,Full Participation in Practice,No designation
+TB|cody mauch,injury,"Knee, Hamstring",Knee/Hamstring
+TB|cody mauch,practice_status,Full Participation in Practice,
+TB|cody mauch,game_status,Full Participation in Practice,Questionable
+TB|jalen mcmillan,injury,nan,Knee
+TB|jalen mcmillan,practice_status,Full Participation in Practice,
+TB|jalen mcmillan,game_status,Full Participation in Practice,No designation
+TB|cade otton,injury,nan,Thumb
+TB|cade otton,practice_status,Full Participation in Practice,
+TB|cade otton,game_status,Full Participation in Practice,No designation
+TB|a'shawn robinson,position,DT,DL
+TB|a'shawn robinson,injury,nan,Rest
+TB|a'shawn robinson,practice_status,Full Participation in Practice,
+TB|a'shawn robinson,game_status,Full Participation in Practice,No designation
+TB|christian rozeboom,injury,nan,Finger
+TB|christian rozeboom,practice_status,Full Participation in Practice,
+TB|christian rozeboom,game_status,Full Participation in Practice,No designation
+TB|justin skule,practice_status,Did Not Participate In Practice,
+TB|justin skule,game_status,Did Not Participate In Practice,Out
+TB|antoine winfield jr.,practice_status,Did Not Participate In Practice,
+TB|antoine winfield jr.,game_status,Did Not Participate In Practice,Out
+BAL|rashod bateman,practice_status,Did Not Participate In Practice,
+BAL|rashod bateman,game_status,Did Not Participate In Practice,Doubtful
+BAL|calais campbell,position,DT,DL
+BAL|calais campbell,injury,nan,NIR-Rest
+BAL|calais campbell,practice_status,Did Not Participate In Practice,
+BAL|calais campbell,game_status,Did Not Participate In Practice,No designation
+BAL|jaylinn hawkins,injury,nan,Knee
+BAL|jaylinn hawkins,practice_status,Full Participation in Practice,
+BAL|jaylinn hawkins,game_status,Full Participation in Practice,No designation
+BAL|trey hendrickson,position,LB,OLB
+BAL|trey hendrickson,practice_status,Did Not Participate In Practice,
+BAL|trey hendrickson,game_status,Did Not Participate In Practice,Out
+BAL|olaivavega ioane,practice_status,Did Not Participate In Practice,
+BAL|olaivavega ioane,game_status,Did Not Participate In Practice,Questionable
+BAL|bilhal kone,injury,Quadricep,Quadriceps
+BAL|bilhal kone,practice_status,Full Participation in Practice,
+BAL|bilhal kone,game_status,Full Participation in Practice,Questionable
+BAL|tyler loop,injury,Groin,Right Groin
+BAL|tyler loop,practice_status,Limited Participation in Practice,
+BAL|tyler loop,game_status,Limited Participation in Practice,Questionable
+BAL|nnamdi madubuike,position,DT,DL
+BAL|nnamdi madubuike,injury,nan,Hamstring
+BAL|nnamdi madubuike,practice_status,Full Participation in Practice,
+BAL|nnamdi madubuike,game_status,Full Participation in Practice,No designation
+BAL|ronnie stanley,injury,nan,NIR-Rest/Toe
+BAL|ronnie stanley,practice_status,Did Not Participate In Practice,
+BAL|ronnie stanley,game_status,Did Not Participate In Practice,No designation
+IND|micheal clemons,practice_status,Full Participation in Practice,
+IND|micheal clemons,game_status,Full Participation in Practice,Out
+IND|arden key,practice_status,Did Not Participate In Practice,
+IND|arden key,game_status,Did Not Participate In Practice,Out
+IND|will mallory,practice_status,Did Not Participate In Practice,
+IND|will mallory,game_status,Did Not Participate In Practice,Out
+IND|seth mcgowan,practice_status,Did Not Participate In Practice,
+IND|seth mcgowan,game_status,Did Not Participate In Practice,Out
+IND|andrew ogletree,practice_status,Did Not Participate In Practice,
+IND|andrew ogletree,game_status,Did Not Participate In Practice,Questionable
+IND|grover stewart,injury,nan,NIR - Rest
+IND|grover stewart,practice_status,Full Participation in Practice,
+IND|grover stewart,game_status,Full Participation in Practice,No designation
+IND|jerry tillery,injury,nan,Calf
+IND|jerry tillery,practice_status,Full Participation in Practice,
+IND|jerry tillery,game_status,Full Participation in Practice,No designation
+IND|jalen travis,injury,nan,Knee
+IND|jalen travis,practice_status,Full Participation in Practice,
+IND|jalen travis,game_status,Full Participation in Practice,No designation
+IND|charvarius ward,injury,nan,"Knee, NIR - Rest"
+IND|charvarius ward,practice_status,Did Not Participate In Practice,
+IND|charvarius ward,game_status,Did Not Participate In Practice,No designation
+PHI|saquon barkley,injury,nan,Neck
+PHI|saquon barkley,practice_status,Full Participation in Practice,
+PHI|saquon barkley,game_status,Full Participation in Practice,No designation
+PHI|tank bigsby,practice_status,Full Participation in Practice,
+PHI|tank bigsby,game_status,Full Participation in Practice,Questionable
+PHI|grant calcaterra,injury,nan,Knee
+PHI|grant calcaterra,practice_status,Full Participation in Practice,
+PHI|grant calcaterra,game_status,Full Participation in Practice,No designation
+PHI|jihaad campbell,injury,nan,Knee
+PHI|jihaad campbell,practice_status,Full Participation in Practice,
+PHI|jihaad campbell,game_status,Full Participation in Practice,No designation
+PHI|jalen carter,injury,nan,Hand/Neck/Knee
+PHI|jalen carter,practice_status,Limited Participation in Practice,
+PHI|jalen carter,game_status,Limited Participation in Practice,No designation
+PHI|michael carter ii,position,CB,DB
+PHI|michael carter ii,injury,nan,Abdomen
+PHI|michael carter ii,practice_status,Full Participation in Practice,
+PHI|michael carter ii,game_status,Full Participation in Practice,No designation
+PHI|britain covey,injury,nan,Shoulder
+PHI|britain covey,practice_status,Full Participation in Practice,
+PHI|britain covey,game_status,Full Participation in Practice,No designation
+PHI|landon dickerson,injury,nan,Knee
+PHI|landon dickerson,practice_status,Full Participation in Practice,
+PHI|landon dickerson,game_status,Full Participation in Practice,No designation
+PHI|arnold ebiketie,position,LB,OLB
+PHI|arnold ebiketie,injury,nan,Oblique
+PHI|arnold ebiketie,practice_status,Full Participation in Practice,
+PHI|arnold ebiketie,game_status,Full Participation in Practice,No designation
+PHI|marcus epps,injury,nan,Foot
+PHI|marcus epps,practice_status,Limited Participation in Practice,
+PHI|marcus epps,game_status,Limited Participation in Practice,No designation
+PHI|dallas goedert,practice_status,Did Not Participate In Practice,
+PHI|dallas goedert,game_status,Did Not Participate In Practice,Out
+PHI|jonathan greenard,position,LB,OLB
+PHI|jonathan greenard,injury,nan,Ankle/Rest
+PHI|jonathan greenard,practice_status,Limited Participation in Practice,
+PHI|jonathan greenard,game_status,Limited Participation in Practice,No designation
+PHI|jalyx hunt,position,LB,OLB
+PHI|jalyx hunt,injury,nan,Shoulder/Ankle
+PHI|jalyx hunt,practice_status,Full Participation in Practice,
+PHI|jalyx hunt,game_status,Full Participation in Practice,No designation
+PHI|jonathan jones,practice_status,Did Not Participate In Practice,
+PHI|jonathan jones,game_status,Did Not Participate In Practice,Out
+PHI|drew kendall,position,C,C/G
+PHI|drew kendall,injury,nan,Heel
+PHI|drew kendall,practice_status,Full Participation in Practice,
+PHI|drew kendall,game_status,Full Participation in Practice,No designation
+PHI|makai lemon,injury,nan,Hip
+PHI|makai lemon,practice_status,Full Participation in Practice,
+PHI|makai lemon,game_status,Full Participation in Practice,No designation
+PHI|jordan mailata,injury,nan,Ankle
+PHI|jordan mailata,practice_status,Full Participation in Practice,
+PHI|jordan mailata,game_status,Full Participation in Practice,No designation
+PHI|tanner mckee,injury,nan,Rib
+PHI|tanner mckee,practice_status,Full Participation in Practice,
+PHI|tanner mckee,game_status,Full Participation in Practice,No designation
+PHI|joe milton iii,injury,nan,Quad
+PHI|joe milton iii,practice_status,Full Participation in Practice,
+PHI|joe milton iii,game_status,Full Participation in Practice,No designation
+PHI|quinyon mitchell,injury,nan,Quad
+PHI|quinyon mitchell,practice_status,Full Participation in Practice,
+PHI|quinyon mitchell,game_status,Full Participation in Practice,No designation
+PHI|smael mondon jr.,injury,nan,Ankle
+PHI|smael mondon jr.,practice_status,Full Participation in Practice,
+PHI|smael mondon jr.,game_status,Full Participation in Practice,No designation
+PHI|elijah moore,injury,nan,Illness
+PHI|elijah moore,practice_status,Full Participation in Practice,
+PHI|elijah moore,game_status,Full Participation in Practice,No designation
+PHI|kenny moore ii,position,CB,DB
+PHI|kenny moore ii,practice_status,Limited Participation in Practice,
+PHI|kenny moore ii,game_status,Limited Participation in Practice,Questionable
+PHI|kelee ringo,practice_status,Did Not Participate In Practice,
+PHI|kelee ringo,game_status,Did Not Participate In Practice,Out
+PHI|will shipley,injury,nan,Foot
+PHI|will shipley,practice_status,Full Participation in Practice,
+PHI|will shipley,game_status,Full Participation in Practice,No designation
+PHI|devonta smith,injury,nan,Glute/Elbow
+PHI|devonta smith,practice_status,Full Participation in Practice,
+PHI|devonta smith,game_status,Full Participation in Practice,No designation
+PHI|jeremiah trotter jr.,injury,"Concussion, Elbow",Concussion/Elbow
+PHI|jeremiah trotter jr.,practice_status,Limited Participation in Practice,
+PHI|jeremiah trotter jr.,game_status,Limited Participation in Practice,Out
+PHI|riq woolen,injury,Quadricep,Quad
+PHI|riq woolen,practice_status,Did Not Participate In Practice,
+PHI|riq woolen,game_status,Did Not Participate In Practice,Out
+PHI|byron young,injury,nan,Knee/Groin
+PHI|byron young,practice_status,Full Participation in Practice,
+PHI|byron young,game_status,Full Participation in Practice,No designation
+ATL|matthew bergeron,position,G,OL
+ATL|matthew bergeron,injury,nan,Back
+ATL|matthew bergeron,practice_status,Limited Participation in Practice,
+ATL|matthew bergeron,game_status,Limited Participation in Practice,No designation
+ATL|billy bowman jr.,practice_status,Did Not Participate In Practice,
+ATL|billy bowman jr.,game_status,Did Not Participate In Practice,Out
+ATL|zachariah branch,injury,nan,Hamstring
+ATL|zachariah branch,practice_status,Full Participation in Practice,
+ATL|zachariah branch,game_status,Full Participation in Practice,No designation
+ATL|sydney brown,position,S,DB
+ATL|sydney brown,practice_status,Did Not Participate In Practice,
+ATL|sydney brown,game_status,Did Not Participate In Practice,Questionable
+ATL|beaux collins,practice_status,Did Not Participate In Practice,
+ATL|beaux collins,game_status,Did Not Participate In Practice,Out
+ATL|kendal daniels,practice_status,Full Participation in Practice,
+ATL|kendal daniels,game_status,Full Participation in Practice,No designation
+ATL|gervon dexter sr.,practice_status,Limited Participation in Practice,
+ATL|gervon dexter sr.,game_status,Limited Participation in Practice,Questionable
+ATL|jahan dotson,injury,nan,Hamstring
+ATL|jahan dotson,practice_status,Full Participation in Practice,
+ATL|jahan dotson,game_status,Full Participation in Practice,No designation
+ATL|samson ebukam,practice_status,Full Participation in Practice,
+ATL|samson ebukam,game_status,Full Participation in Practice,Questionable
+ATL|demarcco hellams,injury,nan,Foot
+ATL|demarcco hellams,practice_status,Limited Participation in Practice,
+ATL|demarcco hellams,game_status,Limited Participation in Practice,No designation
+ATL|lacale london,position,DT,DL
+ATL|lacale london,practice_status,Did Not Participate In Practice,
+ATL|lacale london,game_status,Did Not Participate In Practice,Out
+ATL|jake matthews,practice_status,Limited Participation in Practice,
+ATL|jake matthews,game_status,Limited Participation in Practice,No designation
+ATL|ethan onianwa,practice_status,Did Not Participate In Practice,
+ATL|ethan onianwa,game_status,Did Not Participate In Practice,No designation
+ATL|kyle pitts,practice_status,Limited Participation in Practice,
+ATL|kyle pitts,game_status,Limited Participation in Practice,Questionable
+ATL|za'darius smith,injury,nan,Not injury related - resting player
+ATL|za'darius smith,practice_status,Did Not Participate In Practice,
+ATL|za'darius smith,game_status,Did Not Participate In Practice,No designation
+ATL|jawaan taylor,position,T,OT
+ATL|jawaan taylor,injury,nan,Not injury related - resting player
+ATL|jawaan taylor,practice_status,Full Participation in Practice,
+ATL|jawaan taylor,game_status,Full Participation in Practice,No designation
+ATL|cameron thomas,practice_status,Limited Participation in Practice,
+ATL|cameron thomas,game_status,Limited Participation in Practice,No designation
+ATL|cameron williams,position,T,OT
+ATL|cameron williams,practice_status,Did Not Participate In Practice,
+ATL|cameron williams,game_status,Did Not Participate In Practice,Questionable
+CLE|derek barnett,injury,nan,Hamstring
+CLE|derek barnett,practice_status,Full Participation in Practice,
+CLE|derek barnett,game_status,Full Participation in Practice,No designation
+CLE|denzel boston,injury,nan,Quad
+CLE|denzel boston,practice_status,Full Participation in Practice,
+CLE|denzel boston,game_status,Full Participation in Practice,No designation
+CLE|kc concepcion,injury,nan,Hamstring
+CLE|kc concepcion,practice_status,Full Participation in Practice,
+CLE|kc concepcion,game_status,Full Participation in Practice,No designation
+CLE|malachi corley,injury,nan,Quad
+CLE|malachi corley,practice_status,Full Participation in Practice,
+CLE|malachi corley,game_status,Full Participation in Practice,No designation
+CLE|harold fannin jr.,injury,nan,Groin
+CLE|harold fannin jr.,practice_status,Full Participation in Practice,
+CLE|harold fannin jr.,game_status,Full Participation in Practice,No designation
+CLE|mason graham,injury,nan,"Shoulder, Ankle"
+CLE|mason graham,practice_status,Full Participation in Practice,
+CLE|mason graham,game_status,Full Participation in Practice,No designation
+CLE|mike hall jr.,injury,"Ankle, Knee",Ankle
+CLE|mike hall jr.,practice_status,Limited Participation in Practice,
+CLE|mike hall jr.,game_status,Limited Participation in Practice,Questionable
+CLE|tytus howard,injury,nan,Knee
+CLE|tytus howard,practice_status,Full Participation in Practice,
+CLE|tytus howard,game_status,Full Participation in Practice,No designation
+CLE|elgton jenkins,position,C,C/G
+CLE|elgton jenkins,injury,nan,"Knee, Groin"
+CLE|elgton jenkins,practice_status,Full Participation in Practice,
+CLE|elgton jenkins,game_status,Full Participation in Practice,No designation
+CLE|jerry jeudy,injury,nan,Hip
+CLE|jerry jeudy,practice_status,Full Participation in Practice,
+CLE|jerry jeudy,game_status,Full Participation in Practice,No designation
+CLE|quinshon judkins,practice_status,Did Not Participate In Practice,
+CLE|quinshon judkins,game_status,Did Not Participate In Practice,Out
+CLE|toriano pride jr.,injury,nan,Concussion
+CLE|toriano pride jr.,practice_status,Full Participation in Practice,
+CLE|toriano pride jr.,game_status,Full Participation in Practice,No designation
+CLE|quincy williams,injury,nan,Ankle
+CLE|quincy williams,practice_status,Full Participation in Practice,
+CLE|quincy williams,game_status,Full Participation in Practice,No designation
+NO|barion brown,position,WR,WR/RS
+NO|barion brown,practice_status,Did Not Participate In Practice,
+NO|barion brown,game_status,Did Not Participate In Practice,Out
+NO|cj donaldson,practice_status,Did Not Participate In Practice,
+NO|cj donaldson,game_status,Did Not Participate In Practice,Out
+NO|david edwards,injury,nan,Shoulder
+NO|david edwards,practice_status,Full Participation in Practice,
+NO|david edwards,game_status,Full Participation in Practice,No designation
+NO|martin emerson,practice_status,Did Not Participate In Practice,
+NO|martin emerson,game_status,Did Not Participate In Practice,Out
+NO|carl granderson,position,LB,EDGE
+NO|carl granderson,practice_status,Did Not Participate In Practice,
+NO|carl granderson,game_status,Did Not Participate In Practice,Questionable
+NO|alvin kamara,injury,nan,Not injury related - resting player
+NO|alvin kamara,practice_status,Full Participation in Practice,
+NO|alvin kamara,game_status,Full Participation in Practice,No designation
+NO|quincy riley,injury,nan,Back
+NO|quincy riley,practice_status,Full Participation in Practice,
+NO|quincy riley,game_status,Full Participation in Practice,No designation
+NO|tyler shough,injury,Shoulder,Right Shoulder
+NO|tyler shough,practice_status,Did Not Participate In Practice,
+NO|tyler shough,game_status,Did Not Participate In Practice,Out
+NO|charlie smyth,practice_status,Full Participation in Practice,
+NO|charlie smyth,game_status,Full Participation in Practice,Questionable
+CAR|ikem ekwonu,practice_status,Limited Participation in Practice,
+CAR|ikem ekwonu,game_status,Limited Participation in Practice,Questionable
+CAR|feleipe franks,practice_status,Full Participation in Practice,
+CAR|feleipe franks,game_status,Full Participation in Practice,Questionable
+CAR|chuba hubbard,injury,nan,Not injury-related/rest
+CAR|chuba hubbard,practice_status,Full Participation in Practice,
+CAR|chuba hubbard,game_status,Full Participation in Practice,No designation
+CAR|robert hunt,injury,nan,Knee
+CAR|robert hunt,practice_status,Full Participation in Practice,
+CAR|robert hunt,game_status,Full Participation in Practice,No designation
+CAR|patrick jones ii,position,LB,OLB
+CAR|patrick jones ii,practice_status,Did Not Participate In Practice,
+CAR|patrick jones ii,game_status,Did Not Participate In Practice,Out
+CAR|damien lewis,injury,nan,Toe
+CAR|damien lewis,practice_status,Full Participation in Practice,
+CAR|damien lewis,game_status,Full Participation in Practice,No designation
+CAR|devin lloyd,injury,nan,Ankle
+CAR|devin lloyd,practice_status,Limited Participation in Practice,
+CAR|devin lloyd,game_status,Limited Participation in Practice,No designation
+CAR|tommy tremble,injury,nan,Knee
+CAR|tommy tremble,practice_status,Full Participation in Practice,
+CAR|tommy tremble,game_status,Full Participation in Practice,No designation
+CAR|darren waller,practice_status,Did Not Participate In Practice,
+CAR|darren waller,game_status,Did Not Participate In Practice,Questionable
+CAR|bryce young,injury,nan,Foot
+CAR|bryce young,practice_status,Full Participation in Practice,
+CAR|bryce young,game_status,Full Participation in Practice,No designation
+CHI|kyler gordon,position,CB,DB
+CHI|kyler gordon,injury,nan,Shoulder
+CHI|kyler gordon,practice_status,Full Participation in Practice,
+CHI|kyler gordon,game_status,Full Participation in Practice,No designation
+CHI|hayden large,practice_status,Full Participation in Practice,
+CHI|hayden large,game_status,Full Participation in Practice,Out
+CHI|colston loveland,practice_status,Did Not Participate In Practice,
+CHI|colston loveland,game_status,Did Not Participate In Practice,Out
+CHI|d'andre swift,practice_status,Limited Participation in Practice,
+CHI|d'andre swift,game_status,Limited Participation in Practice,Questionable
+MIA|zayne anderson,injury,nan,Neck
+MIA|zayne anderson,practice_status,Full Participation in Practice,
+MIA|zayne anderson,game_status,Full Participation in Practice,No designation
+MIA|julius brents,injury,nan,Neck / Shoulder
+MIA|julius brents,practice_status,Limited Participation in Practice,
+MIA|julius brents,game_status,Limited Participation in Practice,No designation
+MIA|aaron brewer,injury,nan,Shoulder
+MIA|aaron brewer,practice_status,Full Participation in Practice,
+MIA|aaron brewer,game_status,Full Participation in Practice,No designation
+MIA|ollie gordon ii,practice_status,Did Not Participate In Practice,
+MIA|ollie gordon ii,game_status,Did Not Participate In Practice,Doubtful
+MIA|austin jackson,injury,"Elbow, Knee",Elbow / Knee
+MIA|austin jackson,practice_status,Limited Participation in Practice,
+MIA|austin jackson,game_status,Limited Participation in Practice,Doubtful
+MIA|trey moore,position,LB,EDGE/ILB
+MIA|trey moore,practice_status,Limited Participation in Practice,
+MIA|trey moore,game_status,Limited Participation in Practice,Out
+MIA|chop robinson,position,LB,EDGE
+MIA|chop robinson,injury,nan,Knee
+MIA|chop robinson,practice_status,Full Participation in Practice,
+MIA|chop robinson,game_status,Full Participation in Practice,No designation
+MIA|dante trader jr.,injury,"Groin, Quadricep",Groin / Quad
+MIA|dante trader jr.,practice_status,Limited Participation in Practice,
+MIA|dante trader jr.,game_status,Limited Participation in Practice,Questionable
+MIA|jared wayne,injury,Quadricep,Quad
+MIA|jared wayne,practice_status,Did Not Participate In Practice,
+MIA|jared wayne,game_status,Did Not Participate In Practice,Out
+MIA|malik willis,practice_status,Limited Participation in Practice,
+MIA|malik willis,game_status,Limited Participation in Practice,Out
+MIA|jackson woodard,position,LB,ILB
+MIA|jackson woodard,injury,nan,Shoulder
+MIA|jackson woodard,practice_status,Full Participation in Practice,
+MIA|jackson woodard,game_status,Full Participation in Practice,No designation
+TEN|terrell burgess,injury,nan,Knee
+TEN|terrell burgess,practice_status,Full Participation in Practice,
+TEN|terrell burgess,game_status,Full Participation in Practice,No designation
+TEN|cordale flott,injury,nan,Illness
+TEN|cordale flott,practice_status,Full Participation in Practice,
+TEN|cordale flott,game_status,Full Participation in Practice,No designation
+TEN|john franklin-myers,position,DE,DL
+TEN|john franklin-myers,injury,"Back, Foot",Back/Foot
+TEN|john franklin-myers,practice_status,Full Participation in Practice,
+TEN|john franklin-myers,game_status,Full Participation in Practice,Questionable
+TEN|truman jones,practice_status,Did Not Participate In Practice,
+TEN|truman jones,game_status,Did Not Participate In Practice,Out
+TEN|dan moore jr.,injury,Biceps,Bicep
+TEN|dan moore jr.,practice_status,Did Not Participate In Practice,
+TEN|dan moore jr.,game_status,Did Not Participate In Practice,Out
+TEN|tony pollard,injury,nan,Not Injury Related - Rest
+TEN|tony pollard,practice_status,Full Participation in Practice,
+TEN|tony pollard,game_status,Full Participation in Practice,No designation
+TEN|micah robinson,practice_status,Did Not Participate In Practice,
+TEN|micah robinson,game_status,Did Not Participate In Practice,Questionable
+TEN|jackson slater,practice_status,Full Participation in Practice,
+TEN|jackson slater,game_status,Full Participation in Practice,Questionable
+TEN|carnell tate,injury,nan,Shoulder
+TEN|carnell tate,practice_status,Full Participation in Practice,
+TEN|carnell tate,game_status,Full Participation in Practice,No designation
+TEN|alontae taylor,injury,nan,Neck
+TEN|alontae taylor,practice_status,Full Participation in Practice,
+TEN|alontae taylor,game_status,Full Participation in Practice,No designation
+TEN|chandler zavala,practice_status,Full Participation in Practice,
+TEN|chandler zavala,game_status,Full Participation in Practice,Questionable
+DET|joe bachie,practice_status,Did Not Participate In Practice,
+DET|joe bachie,game_status,Did Not Participate In Practice,Out
+DET|jahmyr gibbs,practice_status,Limited Participation in Practice,
+DET|jahmyr gibbs,game_status,Limited Participation in Practice,Questionable
+DET|tyler lacy,position,DE,DL
+DET|tyler lacy,practice_status,Did Not Participate In Practice,
+DET|tyler lacy,game_status,Did Not Participate In Practice,Out
+DET|seth mclaughlin,practice_status,Did Not Participate In Practice,
+DET|seth mclaughlin,game_status,Did Not Participate In Practice,Questionable
+DET|derrick moore,position,DE,EDGE
+DET|derrick moore,practice_status,Limited Participation in Practice,
+DET|derrick moore,game_status,Limited Participation in Practice,Questionable
+DET|isiah pacheco,practice_status,Full Participation in Practice,
+DET|isiah pacheco,game_status,Full Participation in Practice,Questionable
+DET|ennis rakestraw jr.,practice_status,Limited Participation in Practice,
+DET|ennis rakestraw jr.,game_status,Limited Participation in Practice,Questionable
+DET|penei sewell,practice_status,Did Not Participate In Practice,
+DET|penei sewell,game_status,Did Not Participate In Practice,Out
+LAC|travis burke,practice_status,Limited Participation in Practice,
+LAC|travis burke,game_status,Limited Participation in Practice,Questionable
+LAC|derius davis,injury,nan,Concussion
+LAC|derius davis,practice_status,Full Participation in Practice,
+LAC|derius davis,game_status,Full Participation in Practice,No designation
+LAC|bud dupree,position,DE,OLB
+LAC|bud dupree,injury,nan,NIR - Rest
+LAC|bud dupree,practice_status,Full Participation in Practice,
+LAC|bud dupree,game_status,Full Participation in Practice,No designation
+LAC|tre harris,practice_status,Did Not Participate In Practice,
+LAC|tre harris,game_status,Did Not Participate In Practice,Questionable
+LAC|daiyan henley,practice_status,Did Not Participate In Practice,
+LAC|daiyan henley,game_status,Did Not Participate In Practice,Out
+LAC|tony jefferson,injury,nan,NIR - Rest
+LAC|tony jefferson,practice_status,Full Participation in Practice,
+LAC|tony jefferson,game_status,Full Participation in Practice,No designation
+LAC|khalil mack,position,DE,OLB
+LAC|khalil mack,injury,nan,NIR - Rest
+LAC|khalil mack,practice_status,Full Participation in Practice,
+LAC|khalil mack,game_status,Full Participation in Practice,No designation
+LAC|david njoku,injury,nan,Shoulder
+LAC|david njoku,practice_status,Limited Participation in Practice,
+LAC|david njoku,game_status,Limited Participation in Practice,Questionable
+LAC|teair tart,position,DT,DL
+LAC|teair tart,injury,nan,Illness
+LAC|teair tart,practice_status,Full Participation in Practice,
+LAC|teair tart,game_status,Full Participation in Practice,Questionable
+LAC|logan taylor,injury,nan,Concussion
+LAC|logan taylor,practice_status,Full Participation in Practice,
+LAC|logan taylor,game_status,Full Participation in Practice,No designation
+LAC|dalvin tomlinson,position,DT,DL
+LAC|dalvin tomlinson,injury,nan,NIR - Rest/Knee
+LAC|dalvin tomlinson,practice_status,Full Participation in Practice,
+LAC|dalvin tomlinson,game_status,Full Participation in Practice,No designation
+LAC|kimani vidal,practice_status,Did Not Participate In Practice,
+LAC|kimani vidal,game_status,Did Not Participate In Practice,Out
+LAC|theo wease jr.,practice_status,Limited Participation in Practice,
+LAC|theo wease jr.,game_status,Limited Participation in Practice,Questionable
+LV|brock bowers,practice_status,Limited Participation in Practice,
+LV|brock bowers,game_status,Limited Participation in Practice,Questionable
+LV|adam butler,injury,nan,Concussion
+LV|adam butler,practice_status,Full Participation in Practice,
+LV|adam butler,game_status,Full Participation in Practice,No designation
+LV|maxx crosby,injury,nan,Back
+LV|maxx crosby,practice_status,Full Participation in Practice,
+LV|maxx crosby,game_status,Full Participation in Practice,No designation
+LV|nakobe dean,injury,nan,Elbow
+LV|nakobe dean,practice_status,Full Participation in Practice,
+LV|nakobe dean,game_status,Full Participation in Practice,No designation
+LV|tonka hemingway,injury,nan,Stinger
+LV|tonka hemingway,practice_status,Full Participation in Practice,
+LV|tonka hemingway,game_status,Full Participation in Practice,No designation
+LV|darrell luter jr.,practice_status,Did Not Participate In Practice,
+LV|darrell luter jr.,game_status,Did Not Participate In Practice,Out
+LV|jermod mccoy,injury,nan,Knee
+LV|jermod mccoy,practice_status,Full Participation in Practice,
+LV|jermod mccoy,game_status,Full Participation in Practice,No designation
+LV|jj pegues,practice_status,Did Not Participate In Practice,
+LV|jj pegues,game_status,Did Not Participate In Practice,Out
+LV|treydan stukes,injury,nan,Calf
+LV|treydan stukes,practice_status,Full Participation in Practice,
+LV|treydan stukes,game_status,Full Participation in Practice,No designation
+LV|quay walker,injury,nan,Hand
+LV|quay walker,practice_status,Full Participation in Practice,
+LV|quay walker,game_status,Full Participation in Practice,No designation
+NYG|deonte banks,injury,nan,Hamstring
+NYG|deonte banks,practice_status,Full Participation in Practice,
+NYG|deonte banks,game_status,Full Participation in Practice,No designation
+NYG|korie black,practice_status,Full Participation in Practice,
+NYG|korie black,game_status,Full Participation in Practice,Questionable
+NYG|elijah campbell,position,S,DB
+NYG|elijah campbell,injury,nan,Knee
+NYG|elijah campbell,practice_status,Full Participation in Practice,
+NYG|elijah campbell,game_status,Full Participation in Practice,No designation
+NYG|abdul carter,position,LB,OLB
+NYG|abdul carter,injury,nan,Neck
+NYG|abdul carter,practice_status,Limited Participation in Practice,
+NYG|abdul carter,game_status,Limited Participation in Practice,No designation
+NYG|jermaine eluemunor,position,T,OL
+NYG|jermaine eluemunor,injury,nan,Ankle
+NYG|jermaine eluemunor,practice_status,Full Participation in Practice,
+NYG|jermaine eluemunor,game_status,Full Participation in Practice,No designation
+NYG|jevon holland,injury,nan,Groin
+NYG|jevon holland,practice_status,Full Participation in Practice,
+NYG|jevon holland,game_status,Full Participation in Practice,No designation
+NYG|colton hood,injury,nan,Concussion (non-contact)
+NYG|colton hood,practice_status,Full Participation in Practice,
+NYG|colton hood,game_status,Full Participation in Practice,No designation
+NYG|bryan hudson,injury,nan,Biceps
+NYG|bryan hudson,practice_status,Full Participation in Practice,
+NYG|bryan hudson,game_status,Full Participation in Practice,No designation
+NYG|isaiah likely,injury,nan,Ankle
+NYG|isaiah likely,practice_status,Full Participation in Practice,
+NYG|isaiah likely,game_status,Full Participation in Practice,No designation
+NYG|francis mauigoa,position,T,OL
+NYG|francis mauigoa,injury,nan,Neck
+NYG|francis mauigoa,practice_status,Full Participation in Practice,
+NYG|francis mauigoa,game_status,Full Participation in Practice,No designation
+NYG|von miller,position,LB,OLB
+NYG|von miller,injury,nan,Not Injury Related - Personal
+NYG|von miller,practice_status,Did Not Participate In Practice,
+NYG|von miller,game_status,Did Not Participate In Practice,No designation
+NYG|malik nabers,injury,nan,Heel/Finger
+NYG|malik nabers,practice_status,Did Not Participate In Practice,
+NYG|malik nabers,game_status,Did Not Participate In Practice,No designation
+NYG|tyler nubin,injury,nan,Foot
+NYG|tyler nubin,practice_status,Full Participation in Practice,
+NYG|tyler nubin,game_status,Full Participation in Practice,No designation
+NYG|cam skattebo,injury,nan,Calf
+NYG|cam skattebo,practice_status,Limited Participation in Practice,
+NYG|cam skattebo,game_status,Limited Participation in Practice,No designation
+NYG|jordan stout,injury,nan,Right Groin
+NYG|jordan stout,practice_status,Full Participation in Practice,
+NYG|jordan stout,game_status,Full Participation in Practice,No designation
+NYG|tavierre thomas,position,S,DB
+NYG|tavierre thomas,injury,nan,Hamstring
+NYG|tavierre thomas,practice_status,Full Participation in Practice,
+NYG|tavierre thomas,game_status,Full Participation in Practice,No designation
+NYG|tyrone tracy jr.,injury,nan,Hamstring
+NYG|tyrone tracy jr.,practice_status,Limited Participation in Practice,
+NYG|tyrone tracy jr.,game_status,Limited Participation in Practice,Questionable
+SEA|irvin charles,injury,nan,Knee
+SEA|irvin charles,practice_status,Full Participation in Practice,
+SEA|irvin charles,game_status,Full Participation in Practice,No designation
+SEA|michael dickson,injury,Not injury related - personal matter,NIR-Personal Matter
+SEA|michael dickson,practice_status,Did Not Participate In Practice,
+SEA|michael dickson,game_status,Did Not Participate In Practice,Questionable
+SEA|ernest jones,injury,nan,Knee
+SEA|ernest jones,practice_status,Full Participation in Practice,
+SEA|ernest jones,game_status,Full Participation in Practice,No designation
+SEA|abraham lucas,practice_status,Did Not Participate In Practice,
+SEA|abraham lucas,game_status,Did Not Participate In Practice,Out
+SEA|quenton nelson,practice_status,Did Not Participate In Practice,
+SEA|quenton nelson,game_status,Did Not Participate In Practice,Questionable
+SEA|patrick o'connell,injury,nan,Toe
+SEA|patrick o'connell,practice_status,Full Participation in Practice,
+SEA|patrick o'connell,game_status,Full Participation in Practice,No designation
+SEA|nehemiah pritchett,practice_status,Did Not Participate In Practice,
+SEA|nehemiah pritchett,game_status,Did Not Participate In Practice,Out
+SEA|jarran reed,position,DT,DE
+SEA|jarran reed,practice_status,Did Not Participate In Practice,
+SEA|jarran reed,game_status,Did Not Participate In Practice,Doubtful
+SEA|jaxon smith-njigba,injury,nan,NIR-Resting Player
+SEA|jaxon smith-njigba,practice_status,Full Participation in Practice,
+SEA|jaxon smith-njigba,game_status,Full Participation in Practice,No designation
+SEA|emanuel wilson,injury,nan,Shoulder
+SEA|emanuel wilson,practice_status,Full Participation in Practice,
+SEA|emanuel wilson,game_status,Full Participation in Practice,No designation
+LAR|tutu atwell,injury,nan,Illness
+LAR|tutu atwell,practice_status,Full Participation in Practice,
+LAR|tutu atwell,game_status,Full Participation in Practice,No designation
+LAR|kam curl,injury,nan,Toe
+LAR|kam curl,practice_status,Full Participation in Practice,
+LAR|kam curl,game_status,Full Participation in Practice,No designation
+LAR|aaron donald,position,DT,DE
+LAR|aaron donald,injury,nan,NIR-Rest
+LAR|aaron donald,practice_status,Did Not Participate In Practice,
+LAR|aaron donald,game_status,Did Not Participate In Practice,No designation
+LAR|emmanuel forbes,injury,nan,Achilles
+LAR|emmanuel forbes,practice_status,Full Participation in Practice,
+LAR|emmanuel forbes,game_status,Full Participation in Practice,No designation
+LAR|myles garrett,position,LB,OLB
+LAR|myles garrett,injury,"Hamstring, Knee",Hamstring/Knee
+LAR|myles garrett,practice_status,Limited Participation in Practice,
+LAR|myles garrett,game_status,Limited Participation in Practice,Questionable
+LAR|tyler higbee,injury,nan,NIR-Rest
+LAR|tyler higbee,practice_status,Did Not Participate In Practice,
+LAR|tyler higbee,game_status,Did Not Participate In Practice,No designation
+LAR|coleman shelton,position,C,OL
+LAR|coleman shelton,injury,nan,Hamstring
+LAR|coleman shelton,practice_status,Full Participation in Practice,
+LAR|coleman shelton,game_status,Full Participation in Practice,No designation
+LAR|omar speights,position,LB,ILB
+LAR|omar speights,practice_status,Did Not Participate In Practice,
+LAR|omar speights,game_status,Did Not Participate In Practice,Out
+LAR|matthew stafford,injury,nan,Right Elbow
+LAR|matthew stafford,practice_status,Full Participation in Practice,
+LAR|matthew stafford,game_status,Full Participation in Practice,No designation
+LAR|josh wallace,practice_status,Limited Participation in Practice,
+LAR|josh wallace,game_status,Limited Participation in Practice,Doubtful
+LAR|kyren williams,injury,nan,Toe
+LAR|kyren williams,practice_status,Full Participation in Practice,
+LAR|kyren williams,game_status,Full Participation in Practice,No designation
+LAR|byron young,position,LB,OLB
+LAR|byron young,injury,nan,NIR-Rest
+LAR|byron young,practice_status,Did Not Participate In Practice,
+LAR|byron young,game_status,Did Not Participate In Practice,No designation
+SF|keenan allen,injury,nan,Not injury related - resting player
+SF|keenan allen,practice_status,Full Participation in Practice,
+SF|keenan allen,game_status,Full Participation in Practice,No designation
+SF|mike evans,practice_status,Limited Participation in Practice,
+SF|mike evans,game_status,Limited Participation in Practice,Questionable
+SF|dre greenlaw,injury,nan,Not injury related - resting player
+SF|dre greenlaw,practice_status,Full Participation in Practice,
+SF|dre greenlaw,game_status,Full Participation in Practice,No designation
+SF|mac jones,injury,nan,Ankle
+SF|mac jones,practice_status,Full Participation in Practice,
+SF|mac jones,game_status,Full Participation in Practice,No designation
+SF|christian mccaffrey,injury,nan,Not injury related - resting player
+SF|christian mccaffrey,practice_status,Full Participation in Practice,
+SF|christian mccaffrey,game_status,Full Participation in Practice,No designation
+SF|siran neal,position,S,DB
+SF|siran neal,injury,nan,"Knee, Foot"
+SF|siran neal,practice_status,Limited Participation in Practice,
+SF|siran neal,game_status,Limited Participation in Practice,No designation
+SF|dominick puni,position,G,OL
+SF|dominick puni,practice_status,Limited Participation in Practice,
+SF|dominick puni,game_status,Limited Participation in Practice,Questionable
+SF|deebo samuel sr.,practice_status,Limited Participation in Practice,
+SF|deebo samuel sr.,game_status,Limited Participation in Practice,Questionable
+SF|upton stout,practice_status,Limited Participation in Practice,
+SF|upton stout,game_status,Limited Participation in Practice,Questionable
+SF|fred warner,injury,nan,Not injury related - resting player
+SF|fred warner,practice_status,Full Participation in Practice,
+SF|fred warner,game_status,Full Participation in Practice,No designation
+SF|trent williams,injury,nan,Not injury related - resting player
+SF|trent williams,practice_status,Full Participation in Practice,
+SF|trent williams,game_status,Full Participation in Practice,No designation
+BUF|terrel bernard,position,LB,ILB
+BUF|terrel bernard,injury,nan,Vet Rest
+BUF|terrel bernard,practice_status,Did Not Participate In Practice,
+BUF|terrel bernard,game_status,Did Not Participate In Practice,No designation
+BUF|dion dawkins,injury,nan,Personal
+BUF|dion dawkins,practice_status,Full Participation in Practice,
+BUF|dion dawkins,game_status,Full Participation in Practice,No designation
+BUF|ed oliver,position,DE,DL
+BUF|ed oliver,injury,nan,Vet Rest
+BUF|ed oliver,practice_status,Did Not Participate In Practice,
+BUF|ed oliver,game_status,Did Not Participate In Practice,No designation
+BUF|greg rousseau,position,LB,OLB
+BUF|greg rousseau,practice_status,Did Not Participate In Practice,
+BUF|greg rousseau,game_status,Did Not Participate In Practice,Out
+BUF|t.j. sanders,position,DE,DL
+BUF|t.j. sanders,injury,nan,Shoulder
+BUF|t.j. sanders,practice_status,Full Participation in Practice,
+BUF|t.j. sanders,game_status,Full Participation in Practice,No designation
+GB|aaron banks,injury,"Elbow, Shoulder",Elbow / Shoulder
+GB|aaron banks,practice_status,Limited Participation in Practice,
+GB|aaron banks,game_status,Limited Participation in Practice,Questionable
+GB|jonathan ford,practice_status,Limited Participation in Practice,
+GB|jonathan ford,game_status,Limited Participation in Practice,Questionable
+GB|matthew golden,injury,nan,Ankle
+GB|matthew golden,practice_status,Limited Participation in Practice,
+GB|matthew golden,game_status,Limited Participation in Practice,No designation
+GB|josh jacobs,injury,"Finger, Ankle",Finger / Ankle
+GB|josh jacobs,practice_status,Limited Participation in Practice,
+GB|josh jacobs,game_status,Limited Participation in Practice,Questionable
+GB|jacob monk,position,C,C/G
+GB|jacob monk,practice_status,Limited Participation in Practice,
+GB|jacob monk,game_status,Limited Participation in Practice,Questionable
+GB|skyy moore,practice_status,Did Not Participate In Practice,
+GB|skyy moore,game_status,Did Not Participate In Practice,Out
+GB|collin oliver,position,LB,EDGE
+GB|collin oliver,practice_status,Limited Participation in Practice,
+GB|collin oliver,game_status,Limited Participation in Practice,Out
+GB|micah parsons,position,LB,EDGE
+GB|micah parsons,injury,nan,Knee
+GB|micah parsons,practice_status,Limited Participation in Practice,
+GB|micah parsons,game_status,Limited Participation in Practice,No designation
+GB|sean rhyan,position,C,C/G
+GB|sean rhyan,practice_status,Limited Participation in Practice,
+GB|sean rhyan,game_status,Limited Participation in Practice,Questionable
+GB|lukas van ness,position,LB,EDGE
+GB|lukas van ness,injury,nan,Toe / Biceps
+GB|lukas van ness,practice_status,Limited Participation in Practice,
+GB|lukas van ness,game_status,Limited Participation in Practice,No designation
+GB|christian watson,injury,nan,Rib
+GB|christian watson,practice_status,Limited Participation in Practice,
+GB|christian watson,game_status,Limited Participation in Practice,No designation
+GB|kevin zeitler,injury,nan,Back / Ankle
+GB|kevin zeitler,practice_status,Full Participation in Practice,
+GB|kevin zeitler,game_status,Full Participation in Practice,No designation
+PIT|rico dowdle,injury,"Concussion, Illness",Concussion/Illness
+PIT|rico dowdle,practice_status,Did Not Participate In Practice,
+PIT|rico dowdle,game_status,Did Not Participate In Practice,Questionable
+PIT|brandin echols,injury,Quadricep,Quad
+PIT|brandin echols,practice_status,Did Not Participate In Practice,
+PIT|brandin echols,game_status,Did Not Participate In Practice,Out
+PIT|cameron heyward,injury,nan,NIR/Rest
+PIT|cameron heyward,practice_status,Full Participation in Practice,
+PIT|cameron heyward,game_status,Full Participation in Practice,No designation
+PIT|donte kent,practice_status,Full Participation in Practice,
+PIT|donte kent,game_status,Full Participation in Practice,Out
+PIT|jalen ramsey,injury,nan,NIR/Rest
+PIT|jalen ramsey,practice_status,Full Participation in Practice,
+PIT|jalen ramsey,game_status,Full Participation in Practice,No designation
+PIT|jack sawyer,practice_status,Did Not Participate In Practice,
+PIT|jack sawyer,game_status,Did Not Participate In Practice,Out
+PIT|robert tonyan,injury,nan,Illness
+PIT|robert tonyan,practice_status,Full Participation in Practice,
+PIT|robert tonyan,game_status,Full Participation in Practice,No designation
+PIT|darnell washington,injury,nan,Knee
+PIT|darnell washington,practice_status,Full Participation in Practice,
+PIT|darnell washington,game_status,Full Participation in Practice,No designation
+PIT|t.j. watt,injury,nan,NIR/Rest
+PIT|t.j. watt,practice_status,Full Participation in Practice,
+PIT|t.j. watt,game_status,Full Participation in Practice,No designation
+JAX|dennis gardeck,injury,nan,Neck
+JAX|dennis gardeck,practice_status,Limited Participation in Practice,
+JAX|dennis gardeck,game_status,Limited Participation in Practice,No designation
+JAX|antonio johnson,injury,nan,Shoulder
+JAX|antonio johnson,practice_status,Limited Participation in Practice,
+JAX|antonio johnson,game_status,Limited Participation in Practice,No designation
+JAX|jalen mcleod,injury,nan,Concussion
+JAX|jalen mcleod,practice_status,Full Participation in Practice,
+JAX|jalen mcleod,game_status,Full Participation in Practice,No designation
+JAX|kaevon merriweather,injury,nan,Foot
+JAX|kaevon merriweather,practice_status,Full Participation in Practice,
+JAX|kaevon merriweather,game_status,Full Participation in Practice,No designation
+JAX|jakobi meyers,injury,nan,Ankle
+JAX|jakobi meyers,practice_status,Full Participation in Practice,
+JAX|jakobi meyers,game_status,Full Participation in Practice,No designation
+JAX|wyatt milum,position,G,OL
+JAX|wyatt milum,injury,nan,Concussion
+JAX|wyatt milum,practice_status,Full Participation in Practice,
+JAX|wyatt milum,game_status,Full Participation in Practice,No designation
+JAX|quintin morris,injury,nan,Ankle
+JAX|quintin morris,practice_status,Full Participation in Practice,
+JAX|quintin morris,game_status,Full Participation in Practice,No designation
+JAX|foyesade oluokun,injury,nan,NIR - Rest
+JAX|foyesade oluokun,practice_status,Full Participation in Practice,
+JAX|foyesade oluokun,game_status,Full Participation in Practice,No designation
+JAX|caleb ransaw,injury,nan,Concussion
+JAX|caleb ransaw,practice_status,Full Participation in Practice,
+JAX|caleb ransaw,game_status,Full Participation in Practice,No designation
+JAX|brenton strange,injury,nan,Concussion
+JAX|brenton strange,practice_status,Full Participation in Practice,
+JAX|brenton strange,game_status,Full Participation in Practice,No designation
+JAX|bhayshul tuten,injury,"Ankle, Foot",Ankle/Foot
+JAX|bhayshul tuten,practice_status,Limited Participation in Practice,
+JAX|bhayshul tuten,game_status,Limited Participation in Practice,Questionable
+JAX|cole van lanen,position,T,OL
+JAX|cole van lanen,injury,nan,Knee
+JAX|cole van lanen,practice_status,Full Participation in Practice,
+JAX|cole van lanen,game_status,Full Participation in Practice,No designation
+JAX|parker washington,practice_status,Limited Participation in Practice,
+JAX|parker washington,game_status,Limited Participation in Practice,Out
