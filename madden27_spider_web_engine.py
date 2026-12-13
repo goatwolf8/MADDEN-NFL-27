@@ -1295,6 +1295,19 @@ def calculate_attribute_ranks(merged: pd.DataFrame) -> Dict[str, Dict[str, Dict[
     return result
 
 
+def audit_league_station_team_duplicates(results: Sequence[SourceResult]) -> Dict[str, int]:
+    """Count duplicate player identities across the entire League Station team-page set."""
+    team_results = [r for r in results if r.source_name.startswith("league_station_team_")]
+    id_parts = [r.frame["player_id"].dropna().astype(str) for r in team_results if "player_id" in r.frame]
+    key_parts = [r.frame["player_key"].dropna().astype(str) for r in team_results if "player_key" in r.frame]
+    all_ids = pd.concat(id_parts, ignore_index=True) if id_parts else pd.Series(dtype=str)
+    all_keys = pd.concat(key_parts, ignore_index=True) if key_parts else pd.Series(dtype=str)
+    return {
+        "duplicate_player_ids": int(all_ids.duplicated().sum()),
+        "duplicate_player_keys": int(all_keys.duplicated().sum()),
+    }
+
+
 def build_outputs(
     results: Sequence[SourceResult],
     outdir: Path,
@@ -1597,7 +1610,12 @@ def build_outputs(
             "unique_player_ids": int(ids.nunique()), "duplicate_player_ids": int(ids.duplicated().sum()),
             "unique_player_keys": int(keys.nunique()), "duplicate_player_keys": int(keys.duplicated().sum()),
             "iteration_values": sorted(r.frame["iteration"].dropna().astype(str).unique().tolist()) if "iteration" in r.frame else []}
-    ls_pages_have_no_duplicates = all(x["duplicate_player_ids"] == 0 and x["duplicate_player_keys"] == 0 for x in ls_page_audit.values())
+    ls_global_duplicate_audit = audit_league_station_team_duplicates(results)
+    ls_pages_have_no_duplicates = (
+        all(x["duplicate_player_ids"] == 0 and x["duplicate_player_keys"] == 0 for x in ls_page_audit.values())
+        and ls_global_duplicate_audit["duplicate_player_ids"] == 0
+        and ls_global_duplicate_audit["duplicate_player_keys"] == 0
+    )
     ls_pages_single_iteration = all(len(x["iteration_values"]) == 1 for x in ls_page_audit.values())
     ls_iteration_sets = {tuple(x["iteration_values"]) for x in ls_page_audit.values()}
     ls_pages_same_iteration = len(ls_iteration_sets) == 1 if ls_page_audit else False
@@ -1662,6 +1680,8 @@ def build_outputs(
         "league_station_missing_attribute_fields": ls_missing_attribute_fields,
         "league_station_team_page_audit": ls_page_audit,
         "league_station_team_pages_duplicate_free": ls_pages_have_no_duplicates,
+        "league_station_team_pages_global_duplicate_player_ids": ls_global_duplicate_audit["duplicate_player_ids"],
+        "league_station_team_pages_global_duplicate_player_keys": ls_global_duplicate_audit["duplicate_player_keys"],
         "league_station_team_pages_single_iteration": ls_pages_single_iteration,
         "league_station_team_pages_same_iteration": ls_pages_same_iteration,
         "league_station_team_page_reported_counts": {r.source_name: int(r.frame["source_reported_player_count"].dropna().iloc[0]) if "source_reported_player_count" in r.frame and r.frame["source_reported_player_count"].notna().any() else None for r in results if r.source_name.startswith("league_station_team_")},
