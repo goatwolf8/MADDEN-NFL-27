@@ -98,6 +98,43 @@ def resolve_schedule_context(today=None, timeout=30):
     return {'season': int(latest['season']), 'game_type': None, 'week': None,
             'weekly_report_expected': False, 'status': 'NO_FUTURE_REGULAR_OR_POSTSEASON_GAMES',
             'next_game_date': None, 'days_until_next_game': None, 'schedule_url': SCHEDULE_URL}
+ROSTER_RELEASE_API = 'https://api.github.com/repos/nflverse/nflverse-data/releases/tags/rosters'
+ROSTER_MAX_AGE_HOURS = 30
+
+
+def audit_roster_release_asset(release_payload, season, now=None, max_age_hours=ROSTER_MAX_AGE_HOURS):
+    """Verify the exact season roster CSV asset was refreshed recently."""
+    asset_name = f'roster_{int(season)}.csv'
+    asset = next((item for item in release_payload.get('assets', []) if item.get('name') == asset_name), None)
+    if asset is None:
+        raise ValueError(f'nflverse roster release has no {asset_name} asset.')
+    updated_text = asset.get('updated_at')
+    if not updated_text:
+        raise ValueError(f'nflverse {asset_name} asset has no update timestamp.')
+    updated_at = datetime.fromisoformat(str(updated_text).replace('Z', '+00:00'))
+    if updated_at.tzinfo is None:
+        raise ValueError(f'nflverse {asset_name} asset update timestamp has no timezone.')
+    now = now or datetime.now(timezone.utc)
+    age_hours = (now - updated_at.astimezone(timezone.utc)).total_seconds() / 3600
+    fresh = 0 <= age_hours <= max_age_hours
+    return {
+        'release_tag': release_payload.get('tag_name'),
+        'release_updated_at': release_payload.get('updated_at'),
+        'asset_name': asset_name,
+        'asset_updated_at': updated_at.astimezone(timezone.utc).isoformat(),
+        'asset_age_hours': round(age_hours, 2),
+        'max_age_hours': max_age_hours,
+        'freshness_confirmed': fresh,
+        'asset_url': asset.get('browser_download_url'),
+    }
+
+
+def fetch_roster_release_asset_audit(season, timeout=35):
+    response = requests.get(ROSTER_RELEASE_API, headers=HEADERS, timeout=timeout)
+    response.raise_for_status()
+    return audit_roster_release_asset(response.json(), season)
+
+
 def get_bytes(url, timeout=45):
     r=requests.get(url,headers=HEADERS,timeout=timeout); r.raise_for_status(); return r.content
 
@@ -234,8 +271,14 @@ def main():
 
     # Current roster release from nflverse; raw file is preserved.
     try:
+        roster_asset_audit=fetch_roster_release_asset_audit(SEASON,args.timeout)
+        if not roster_asset_audit['freshness_confirmed']:
+            raise ValueError(
+                f"nflverse {roster_asset_audit['asset_name']} is stale "
+                f"({roster_asset_audit['asset_age_hours']}h; limit {roster_asset_audit['max_age_hours']}h)."
+            )
         roster_df=download_csv(ROSTER_URL,out/f'nflverse_roster_{SEASON}_raw.csv')
-        audit['sources']['nflverse_rosters']={'url':ROSTER_URL,'retrieved':True,'rows':len(roster_df),'columns':list(roster_df.columns),'retrieved_at':utcnow()}
+        audit['sources']['nflverse_rosters']={'url':ROSTER_URL,'retrieved':True,'rows':len(roster_df),'columns':list(roster_df.columns),'retrieved_at':utcnow(),'asset_freshness':roster_asset_audit}
         low={str(c).lower():c for c in roster_df.columns}
         if 'team' not in low or not any(x in low for x in ['full_name','player_name']):
             raise ValueError(f'Unexpected roster schema: {list(roster_df.columns)}')
@@ -317,6 +360,7 @@ def main():
     audit['completed_at']=utcnow()
     audit['hard_status']={
       'roster_imported':bool(roster_df is not None),
+      'roster_asset_freshness_confirmed':bool(audit.get('sources',{}).get('nflverse_rosters',{}).get('asset_freshness',{}).get('freshness_confirmed',False)),
       'roster_32_team_coverage':bool(audit.get('sources',{}).get('nflverse_rosters',{}).get('all_32_teams_present',False)),
       'official_current_week_injury_imported':bool(live_injuries),
       'official_injury_report_32_team_coverage':bool(audit.get('sources',{}).get('nfl_official_weekly_injuries',{}).get('team_table_coverage',{}).get('all_32_team_tables_present',False)),
@@ -326,6 +370,7 @@ def main():
       'secondary_injury_crosscheck_imported':bool(secondary_injuries),
       'all_data_populated':bool(
           roster_df is not None
+          and audit.get('sources',{}).get('nflverse_rosters',{}).get('asset_freshness',{}).get('freshness_confirmed',False)
           and len(set(roster_df.get('team',pd.Series(dtype=str)).dropna().astype(str).str.upper()) & set(NFL_TEAMS))==32
           and (
               bool(live_injuries)
@@ -336,6 +381,7 @@ def main():
       'weekly_report_expected':bool(schedule_context['weekly_report_expected']),
       'refresh_acceptable_for_open':bool(
           roster_df is not None
+          and audit.get('sources',{}).get('nflverse_rosters',{}).get('asset_freshness',{}).get('freshness_confirmed',False)
           and len(set(roster_df.get('team',pd.Series(dtype=str)).dropna().astype(str).str.upper()) & set(NFL_TEAMS))==32
           and (
               bool(live_injuries)
