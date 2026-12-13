@@ -22,7 +22,8 @@ class LauncherInjuryCoverageTests(unittest.TestCase):
         self.write_json(live_audit, {
             "season": 2026, "game_type": "REG", "week": 14,
             "sources": {"nfl_official_weekly_injuries": {
-                "url": "https://www.nfl.com/injuries/league/2026/reg14"
+                "url": "https://www.nfl.com/injuries/league/2026/reg14",
+                "final_url_matches_requested": True
             }},
             "hard_status": {
                 "roster_32_team_coverage": True,
