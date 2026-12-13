@@ -33,6 +33,19 @@ python madden27_partial_launcher.py
 
 The launcher serves the HTML and CSV from the repository folder. It does not claim to refresh EA, NFL rosters, or injury reports.
 
+## Current importer safeguards (code status; data still incomplete)
+
+- EA base import discovers EA's current Next.js build ID at runtime and requests the explicit `iteration=1-base` dataset.
+- EA pagination is validated against the source's reported total and page size; each page must contain the exact expected row count, IDs must be present and unique, and observed iteration labels must not conflict across pages.
+- EA player normalization preserves birthdate and running-style metadata and maps legacy defensive/special-teams position labels. Missing team assignments are not silently reclassified as free agents.
+- Current NFL roster import resolves season/week from the live schedule and checks the exact `roster_{season}.csv` release asset timestamp before accepting it. The asset must be no older than 30 hours, and all 32 NFL teams must be represented.
+- Current-week injury import uses the exact NFL.com season/game-type/week URL. Launch validation requires all 32 team report tables, including a team's explicit no-player report when present. A partial injury table set does not count as a complete report.
+- League Station's 32 team pages remain a separate Madden ratings snapshot. The importer requires complete identities, exact page counts, and one iteration matching the hub's published snapshot.
+
+These are validation gates, not evidence that a live full refresh has succeeded. The latest verified bundled player file remains the 2,365-row third-party mirror above; the official EA 3,111-row base payload and a complete matching League Station 32-team snapshot remain unimported.
+
+Roster-source schedule reference: https://nflreadr.nflverse.com/articles/nflverse_data_schedule.html (nflverse documents daily roster updates at 07:00 UTC).
+
 ## Upgrade path
 
 Replace this fallback only after the full EA `iteration=1-base` payload is retrieved, imported, and audited. Preserve this third-party snapshot as a separate historical input; do not merge its rows into EA's official base iteration.
