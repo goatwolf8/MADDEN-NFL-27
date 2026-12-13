@@ -170,6 +170,7 @@ jobs:
                   'ea_base_missing_team_assignments_non_free_agent': 0,
                   'ea_base_free_agent_count': 1240,
                   'ea_base_teams_with_player_records': 32,
+          'ea_base_iteration_label_valid': True,
               }
               for key, expected in required_ea.items():
                   if ea.get(key) != expected:
@@ -184,6 +185,14 @@ jobs:
           classified_path = Path('madden27_ea_base_import/ea_base_classified.csv')
           if not classified_path.is_file():
               failures.append('Audited classified EA base CSV missing')
+          browser_fa_path = Path('madden27_output/ea_free_agent_crosscheck.json')
+          browser_classified_path = Path('madden27_output/ea_base_classified.csv')
+          if not browser_fa_path.is_file() or not browser_classified_path.is_file():
+              failures.append('Browser-side free-agent audit or classified EA base input is missing')
+          else:
+              browser_fa = json.loads(browser_fa_path.read_text())
+              if browser_fa.get('exact_one_to_one_match') is not True or browser_fa.get('classification_authorized') is not True or browser_fa.get('matched_identity_count') != 1240:
+                  failures.append('Browser-side free-agent identity audit did not pass exact 1,240-player reconciliation')
           team_path = Path('madden27_output/madden27_team_overalls.json')
           if not team_path.exists():
               failures.append('EA Team OVR output missing')
