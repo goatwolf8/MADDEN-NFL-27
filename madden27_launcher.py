@@ -3,11 +3,13 @@
 
 Every launch refreshes:
   1) Current NFL roster membership + the exact current-week NFL.com injury report.
-  2) The official EA Madden 27 ratings roster.
+  2) The official EA Madden 27 base ratings roster.
+  3) An exact launch free-agent identity reconciliation by name, position, and OVR.
 
-The UI is served locally and auto-loads only the files produced by this run.
-If a required refresh fails or coverage checks fail, the launcher refuses to
-serve the app rather than silently opening stale data.
+League Station's weekly ratings snapshot remains a separate optional source.
+A blocked League Station fetch never gets merged into or substituted for EA data.
+The UI opens only after the EA base, free-agent identities, Team OVR, and live
+NFL context pass their required checks.
 """
 from __future__ import annotations
 import argparse
@@ -90,28 +92,32 @@ def validate_refreshes() -> None:
     madden = read_json(MADDEN_AUDIT)
     if not madden.get("ea_base_source_present"):
         raise RuntimeError("Official EA Madden ratings source was not imported.")
-    if madden.get("ea_base_rows_extracted") != EXPECTED_EA_RECORDS:
+    if madden.get("ea_base_rows_extracted") != EXPECTED_EA_RECORDS or madden.get("actual_ea_base_roster_count") != EXPECTED_EA_RECORDS:
         raise RuntimeError(
-            f"EA extraction returned {madden.get('ea_base_rows_extracted')} rows; expected {EXPECTED_EA_RECORDS}. "
-            "The source count must be reviewed before launch."
-        )
-    if madden.get("actual_ea_base_roster_count") != EXPECTED_EA_RECORDS:
-        raise RuntimeError(
-            f"EA merged roster contains {madden.get('actual_ea_base_roster_count')} records; "
-            f"expected {EXPECTED_EA_RECORDS}."
+            f"EA base row counts are {madden.get('ea_base_rows_extracted')} extracted / "
+            f"{madden.get('actual_ea_base_roster_count')} canonical; expected {EXPECTED_EA_RECORDS}."
         )
     if madden.get("ea_base_dataset_status") != "VERIFIED_COMPLETE":
-        raise RuntimeError("EA base dataset failed its rowset audit (IDs, names, team assignments, team coverage, or position mapping incomplete).")
-    if madden.get("teams_with_player_records") != 32:
-        raise RuntimeError(f"EA base roster covers {madden.get('teams_with_player_records')}/32 teams; the app will not open.")
-    if madden.get("league_station_team_pages_read") != 32:
-        raise RuntimeError(f"League Station weekly roster import covers {madden.get('league_station_team_pages_read')}/32 team pages; the app will not open on a partial weekly snapshot.")
-    if madden.get("league_station_team_page_count_matches") != 32 or madden.get("league_station_team_page_total_matches_reported") is not True:
-        raise RuntimeError("League Station page row counts do not reconcile with the published team counts; the app will not open on unverified weekly data.")
-    if madden.get("league_station_team_pages_duplicate_free") is not True or madden.get("league_station_team_pages_player_ids_complete") is not True or madden.get("league_station_team_pages_single_iteration") is not True or madden.get("league_station_team_pages_same_iteration") is not True or madden.get("league_station_team_pages_match_hub_snapshot") is not True:
-        raise RuntimeError("League Station weekly team pages contain missing/duplicate player identities or do not match the hub's current week/date snapshot; the app will not open on stale or unreconciled weekly data.")
-    if madden.get("league_station_attribute_fields_with_data_count", 0) < 49:
-        raise RuntimeError("League Station weekly snapshot returned fewer than 49 mapped attribute fields; weekly player data coverage is incomplete.")
+        raise RuntimeError("EA base dataset failed its rowset audit (IDs, names, free-agent classifications, team coverage, or position mapping incomplete).")
+    if madden.get("ea_base_unique_player_ids") != EXPECTED_EA_RECORDS or madden.get("ea_base_duplicate_player_ids") != 0:
+        raise RuntimeError("EA base player IDs are not a complete unique 3,111-player set.")
+    if madden.get("ea_base_teams_with_player_records") != 32:
+        raise RuntimeError(f"EA base roster covers {madden.get('ea_base_teams_with_player_records')}/32 teams; the app will not open.")
+    if madden.get("ea_base_missing_team_assignments_non_free_agent") != 0 or madden.get("ea_base_free_agent_count") != 1240:
+        raise RuntimeError("EA teamless records were not completely reconciled as free agents; unknown team assignments remain.")
+    if madden.get("ea_base_iteration_label_valid") is not True:
+        raise RuntimeError("EA base iteration label failed the Launch Ratings scope check.")
+    fa = read_json(MADDEN_DIR / "ea_free_agent_crosscheck.json")
+    if fa.get("exact_one_to_one_match") is not True or fa.get("classification_authorized") is not True or fa.get("matched_identity_count") != 1240:
+        raise RuntimeError("EA free-agent identities did not reconcile one-to-one by player name, position, and launch OVR.")
+    if not (MADDEN_DIR / "ea_base_classified.csv").is_file():
+        raise RuntimeError("The audited EA base input with explicit free-agent flags is missing.")
+    team_data = read_json(MADDEN_DIR / "madden27_team_overalls.json")
+    teams = team_data.get("teams", [])
+    if len(teams) != 32 or any(team.get("team_overall_status") != "COMPLETE_11_UNIT" for team in teams):
+        raise RuntimeError("Team OVR did not produce 32 complete 11-unit team profiles.")
+    if team_data.get("normalized_weight_sum") != 100.0:
+        raise RuntimeError("Team OVR normalized weights do not sum to exactly 100.")
 
 
 def main() -> int:
@@ -134,12 +140,24 @@ def main() -> int:
             sys.executable, str(ROOT / "madden27_nfl_records_refresh.py"),
             "--out", str(RECORDS_FILE), "--audit", str(RECORDS_AUDIT), "--timeout", str(args.timeout)
         ])
-        run_step("Refresh EA base ratings plus all 32 League Station weekly team rosters", [
+        run_step("Import the official EA launch/base ratings roster", [
             sys.executable, str(ROOT / "madden27_spider_web_engine.py"),
             "--source", f"ea_base={EA_URL}",
             "--outdir", str(MADDEN_DIR),
             "--expected-count", str(EXPECTED_EA_RECORDS),
-            "--use-league-station-32-team-rosters",
+            "--timeout", str(args.timeout)
+        ])
+        run_step("Reconcile all EA teamless records against the explicit launch free-agent list", [
+            sys.executable, str(ROOT / "audit_ea_free_agent_crosscheck.py"),
+            "--ea-base-csv", str(MADDEN_DIR / "madden27_master.csv"),
+            "--outdir", str(MADDEN_DIR),
+            "--timeout", str(args.timeout)
+        ])
+        run_step("Rebuild the canonical EA base with only the audited free-agent classifications", [
+            sys.executable, str(ROOT / "madden27_spider_web_engine.py"),
+            "--source", f"ea_base={MADDEN_DIR / 'ea_base_classified.csv'}",
+            "--outdir", str(MADDEN_DIR),
+            "--expected-count", str(EXPECTED_EA_RECORDS),
             "--timeout", str(args.timeout)
         ])
         validate_refreshes()
@@ -155,7 +173,8 @@ def main() -> int:
     handler = partial(NoCacheHandler, directory=str(ROOT))
     server = ThreadingHTTPServer(("127.0.0.1", args.port), handler)
     url = f"http://127.0.0.1:{args.port}/{APP_FILE}"
-    print("\n[VERIFIED] All required live refreshes passed the launch checks.", flush=True)
+    print("\n[VERIFIED] EA base roster, free-agent identities, 32 Team OVR profiles, and current NFL context passed launch checks.", flush=True)
+    print("[INCOMPLETE] League Station's separate weekly ratings snapshot is not imported; no League Station data is being represented as verified.", flush=True)
     print(f"Madden ratings JSON: {MADDEN_DIR / 'madden27_master.json'}", flush=True)
     print(f"NFL roster/injury audit: {LIVE_AUDIT}", flush=True)
     print(f"Live NFL records: {RECORDS_FILE}", flush=True)
