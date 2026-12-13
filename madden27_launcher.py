@@ -84,8 +84,8 @@ def validate_refreshes() -> None:
         raise RuntimeError(f"League Station weekly roster import covers {madden.get('league_station_team_pages_read')}/32 team pages; the app will not open on a partial weekly snapshot.")
     if madden.get("league_station_team_page_count_matches") != 32 or madden.get("league_station_team_page_total_matches_reported") is not True:
         raise RuntimeError("League Station page row counts do not reconcile with the published team counts; the app will not open on unverified weekly data.")
-    if madden.get("league_station_team_pages_duplicate_free") is not True or madden.get("league_station_team_pages_single_iteration") is not True or madden.get("league_station_team_pages_same_iteration") is not True:
-        raise RuntimeError("League Station weekly team pages contain duplicate player keys/IDs or inconsistent iteration labels; the app will not open on an unreconciled weekly snapshot.")
+    if madden.get("league_station_team_pages_duplicate_free") is not True or madden.get("league_station_team_pages_player_ids_complete") is not True or madden.get("league_station_team_pages_single_iteration") is not True or madden.get("league_station_team_pages_same_iteration") is not True:
+        raise RuntimeError("League Station weekly team pages contain missing/duplicate player identities or inconsistent iteration labels; the app will not open on an unreconciled weekly snapshot.")
     if madden.get("league_station_attribute_fields_with_data_count", 0) < 49:
         raise RuntimeError("League Station weekly snapshot returned fewer than 49 mapped attribute fields; weekly player data coverage is incomplete.")
 
