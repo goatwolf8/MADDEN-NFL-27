@@ -40,6 +40,9 @@ class EAPlayerMetadataTests(unittest.TestCase):
 
     def test_legacy_and_special_teams_positions_are_classified(self):
         self.assertEqual(POSITION_GROUP_MAP["NT"], "DL")
+        self.assertEqual(POSITION_GROUP_MAP["DL"], "DL")
+        self.assertEqual(POSITION_GROUP_MAP["RB"], "RB")
+        self.assertEqual(POSITION_GROUP_MAP["LB"], "LB")
         self.assertEqual(POSITION_GROUP_MAP["OLB"], "LB")
         self.assertEqual(POSITION_GROUP_MAP["LILB"], "LB")
         self.assertEqual(POSITION_GROUP_MAP["RILB"], "LB")
