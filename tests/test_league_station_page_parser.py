@@ -83,7 +83,22 @@ class LeagueStationPageParserTests(unittest.TestCase):
         )
         self.assertEqual(
             audit_league_station_team_duplicates([first, second]),
-            {"duplicate_player_ids": 1, "duplicate_player_keys": 1},
+            {"duplicate_player_ids": 1, "duplicate_player_keys": 1, "missing_player_ids": 0, "missing_player_keys": 0},
+        )
+
+
+    def test_team_page_set_counts_missing_player_ids_and_keys(self):
+        import pandas as pd
+        page = SourceResult(
+            "league_station_team_CIN", "https://example.test/cin", "html_table",
+            pd.DataFrame([
+                {"player_id": "123", "player_key": "id:123", "full_name": "Player One"},
+                {"player_id": None, "player_key": "id:456", "full_name": "Player Two"},
+            ]), "2026-12-11T00:00:00+00:00",
+        )
+        self.assertEqual(
+            audit_league_station_team_duplicates([page]),
+            {"duplicate_player_ids": 0, "duplicate_player_keys": 0, "missing_player_ids": 1, "missing_player_keys": 0},
         )
 
 if __name__=='__main__': unittest.main()
