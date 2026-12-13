@@ -49,6 +49,14 @@ The bundled 2,365-row third-party mirror remains a separate [INCOMPLETE] fallbac
 
 Roster-source schedule reference: https://nflreadr.nflverse.com/articles/nflverse_data_schedule.html (nflverse documents daily roster updates at 07:00 UTC).
 
+## League Station page-access and count reconciliation — December 13, 2026 UTC
+
+- [VERIFIED] The League Station Madden 27 hub identifies its public top-50 table as the Week 13 update dated Dec. 11, 2026. The hub's search control says it searches 2,117 players, while the visible leaderboard itself contains only 50 rows; that 2,117 figure is not treated as a downloaded row count.
+- [VERIFIED] The public team-page directory links to all 32 team roster pages. Browser-accessible team pages expose complete attribute tables and identify the same Week 13 / Dec. 11 update. Two independently inspected examples: Arizona Cardinals, 67 players; Baltimore Ravens, 63 players.
+- [VERIFIED] The previous automated import artifact reports 0/32 pages read and 0 raw player rows because the GitHub Actions runner received HTTP 403 from the hub and team-page requests. Browser-index access does not establish that the runner can download the underlying raw tables.
+- [UNKNOWN] The hub's 2,117-player search scope and the previously reported 1,979 sum of team-page row counts are not yet reconciled. They must not be treated as interchangeable totals or used to pad/alter an import.
+- [RULE] Keep League Station separate from EA Launch Ratings. Do not promote the Week 13 snapshot until all 32 raw pages are actually imported, per-page counts match, player IDs are complete and globally unique, and all pages match the same hub iteration/date.
+
 ## Upgrade path
 
 The verified EA `iteration=1-base` dataset now passes the row, unique-ID, free-agent identity, team-coverage, and Team OVR audits and can serve as the canonical full base. Preserve the 2,365-row third-party mirror as a separate historical fallback; do not merge its rows into EA's official base iteration. League Station's current-week snapshot remains a separate optional dataset and can be added only after its 32 raw team pages are imported and reconciled.
