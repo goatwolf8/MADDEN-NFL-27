@@ -91,17 +91,25 @@ jobs:
       - name: Publish audited EA identity files beside the browser engine outputs
         id: publish-ea-audits
         run: |
-          cp madden27_ea_base_import/ea_free_agent_crosscheck.json madden27_output/ea_free_agent_crosscheck.json
-          cp madden27_ea_base_import/ea_base_classified.csv madden27_output/ea_base_classified.csv
+          # Re-run the deterministic identity audit after the canonical rebuild so
+          # its report and classified source are guaranteed to exist for publishing.
+          python audit_ea_free_agent_crosscheck.py --ea-base-csv madden27_ea_base_import/madden27_master.csv --outdir madden27_ea_base_import
           python - <<'PY'
           import json
+          import shutil
           from pathlib import Path
+          source = Path('madden27_ea_base_import')
           out = Path('madden27_output')
-          audit = json.loads((out / 'ea_free_agent_crosscheck.json').read_text())
+          out.mkdir(parents=True, exist_ok=True)
+          required = ['ea_free_agent_crosscheck.json', 'ea_base_classified.csv']
+          missing = [name for name in required if not (source / name).is_file()]
+          if missing:
+              raise SystemExit(f'Source EA audit artifacts missing after regeneration: {missing}')
+          shutil.copy2(source / required[0], out / required[0])
+          shutil.copy2(source / required[1], out / required[1])
+          audit = json.loads((out / required[0]).read_text())
           if audit.get('exact_one_to_one_match') is not True or audit.get('classification_authorized') is not True or audit.get('matched_identity_count') != 1240:
               raise SystemExit('Published browser-side EA identity audit failed validation.')
-          if not (out / 'ea_base_classified.csv').is_file():
-              raise SystemExit('Published classified EA base CSV is missing.')
           print('Browser-side EA identity audit and classified input published.')
           PY
       - name: Import the current League Station 32-team snapshot
