@@ -5,6 +5,18 @@ from pathlib import Path
 from madden27_spider_web_engine import SourceResult, normalize_ea_iteration_scope, normalize_frame, build_outputs
 
 class EABaseDatasetAuditTests(unittest.TestCase):
+    def test_missing_team_assignment_is_not_counted_as_free_agent(self):
+        uri='https://www.ea.com/games/madden-nfl/ratings?iteration=1-base'
+        raw=pd.DataFrame([{'player_id':123,'first_name':'Unknown','last_name':'Team','full_name':'Unknown Team',
+                           'position':'QB','team_short':'','team_name':'Unknown Club','iteration':'Launch Ratings','overall':80}])
+        frame=normalize_frame(normalize_ea_iteration_scope(raw,uri),'ea_base',uri)
+        result=SourceResult('ea_base',uri,'fixture',frame,'2026-12-11T00:00:00Z')
+        with tempfile.TemporaryDirectory() as td:
+            report=build_outputs([result],Path(td),expected_count=1)
+            self.assertEqual(report['ea_base_free_agent_count'],0)
+            self.assertEqual(report['ea_base_missing_team_assignments_non_free_agent'],1)
+            self.assertEqual(report['ea_base_dataset_status'],'INCOMPLETE')
+
     def test_partial_ea_base_is_explicitly_incomplete(self):
         uri='https://www.ea.com/games/madden-nfl/ratings?iteration=1-base'
         raw=pd.DataFrame([{'player_id':123,'first_name':'Test','last_name':'Quarterback','full_name':'Test Quarterback',
