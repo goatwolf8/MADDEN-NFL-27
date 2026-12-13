@@ -27,6 +27,7 @@ class UILiveContextFallbackTests(unittest.TestCase):
         self.assertIn("league_station_team_pages_match_hub_snapshot===true", html)
         self.assertIn("reportAgeHours<=30", html)
         self.assertIn("[INCOMPLETE] Madden output loaded", html)
+        self.assertIn("applyPlayerData(data,dataSourceLabel,teamData)", html)
 
     def test_ui_does_not_label_stale_roster_or_injury_audit_verified(self):
         html = Path("Madden27_Spider_Web_Engine.html").read_text(encoding="utf-8")
