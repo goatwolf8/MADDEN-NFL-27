@@ -147,6 +147,32 @@ def parse_weekly_injury_page(html, url, source_name):
             })
     return out
 
+def audit_weekly_injury_page_coverage(html):
+    """Count official team injury-report tables, including teams with zero listed players."""
+    soup = BeautifulSoup(html, 'html.parser')
+    teams = set()
+    for table in soup.find_all('table'):
+        team = find_team_for_table(table)
+        if not team:
+            continue
+        try:
+            frames = pd.read_html(StringIO(str(table)))
+        except ValueError:
+            continue
+        if not frames:
+            continue
+        columns = [str(c).strip().lower() for c in frames[0].columns]
+        if any('player' in column for column in columns):
+            teams.add(team)
+    expected = set(NFL_TEAMS)
+    return {
+        'team_table_count': len(teams),
+        'teams_with_tables': sorted(teams),
+        'missing_teams': sorted(expected - teams),
+        'all_32_team_tables_present': teams == expected,
+    }
+
+
 def resolve_injury_team_affiliations(live_injuries, roster_df):
     """Attach a team only from an official report header or one unique current-roster name match."""
     if not live_injuries or roster_df is None:
@@ -240,11 +266,19 @@ def main():
         try:
             html=get_bytes(NFL_INJURY_URL).decode('utf-8','replace')
             rows=parse_weekly_injury_page(html,NFL_INJURY_URL,'NFL.com_OFFICIAL')
+            coverage=audit_weekly_injury_page_coverage(html)
             if rows:
                 live_injuries=rows
-                audit['sources']['nfl_official_weekly_injuries']={'url':NFL_INJURY_URL,'retrieved':True,'rows':len(rows),'teams_with_rows':sorted({x['team'] for x in rows if x['team']}),'retrieved_at':utcnow()}
+                audit['sources']['nfl_official_weekly_injuries']={
+                    'url':NFL_INJURY_URL,'retrieved':True,'rows':len(rows),
+                    'teams_with_rows':sorted({x['team'] for x in rows if x['team']}),
+                    'team_table_coverage':coverage,'retrieved_at':utcnow()
+                }
             else:
-                audit['sources']['nfl_official_weekly_injuries']={'url':NFL_INJURY_URL,'retrieved':False,'status':'NO_PARSEABLE_INJURY_ROWS','retrieved_at':utcnow()}
+                audit['sources']['nfl_official_weekly_injuries']={
+                    'url':NFL_INJURY_URL,'retrieved':False,'status':'NO_PARSEABLE_INJURY_ROWS',
+                    'team_table_coverage':coverage,'retrieved_at':utcnow()
+                }
         except Exception as e:
             audit['errors'].append({'source':'nfl_official_weekly_injuries','url':NFL_INJURY_URL,'error':str(e)})
 
@@ -285,12 +319,22 @@ def main():
       'roster_imported':bool(roster_df is not None),
       'roster_32_team_coverage':bool(audit.get('sources',{}).get('nflverse_rosters',{}).get('all_32_teams_present',False)),
       'official_current_week_injury_imported':bool(live_injuries),
+      'official_injury_report_32_team_coverage':bool(audit.get('sources',{}).get('nfl_official_weekly_injuries',{}).get('team_table_coverage',{}).get('all_32_team_tables_present',False)),
+      'official_injury_report_missing_teams':audit.get('sources',{}).get('nfl_official_weekly_injuries',{}).get('team_table_coverage',{}).get('missing_teams',sorted(NFL_TEAMS)),
       'official_injury_rows_with_resolved_team':sum(1 for x in live_injuries if x.get('team')),
       'official_injury_rows_team_ambiguous':sum(1 for x in live_injuries if x.get('team_resolution')=='AMBIGUOUS_NAME_MATCH'),
       'secondary_injury_crosscheck_imported':bool(secondary_injuries),
       'all_data_populated':bool(roster_df is not None and len(set(roster_df.get('team',pd.Series(dtype=str)).dropna().astype(str).str.upper()) & set(NFL_TEAMS))==32 and (live_injuries or not schedule_context['weekly_report_expected'])),
       'weekly_report_expected':bool(schedule_context['weekly_report_expected']),
-      'refresh_acceptable_for_open':bool(roster_df is not None and len(set(roster_df.get('team',pd.Series(dtype=str)).dropna().astype(str).str.upper()) & set(NFL_TEAMS))==32 and (bool(live_injuries) if schedule_context['weekly_report_expected'] else True))
+      'refresh_acceptable_for_open':bool(
+          roster_df is not None
+          and len(set(roster_df.get('team',pd.Series(dtype=str)).dropna().astype(str).str.upper()) & set(NFL_TEAMS))==32
+          and (
+              bool(live_injuries)
+              and audit.get('sources',{}).get('nfl_official_weekly_injuries',{}).get('team_table_coverage',{}).get('all_32_team_tables_present',False)
+              if schedule_context['weekly_report_expected'] else True
+          )
+      )
     }
     audit['warnings'] += [
       'Madden ratings roster snapshots remain separate from real-world NFL roster membership.',
