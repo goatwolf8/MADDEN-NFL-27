@@ -2,9 +2,23 @@ import tempfile
 import unittest
 import pandas as pd
 from pathlib import Path
-from madden27_spider_web_engine import SourceResult, normalize_ea_iteration_scope, normalize_frame, build_outputs
+from madden27_spider_web_engine import SourceResult, normalize_ea_iteration_scope, normalize_frame, build_outputs, ea_base_iteration_labels_valid
 
 class EABaseDatasetAuditTests(unittest.TestCase):
+    def test_base_iteration_label_must_be_present_and_exact(self):
+        self.assertTrue(ea_base_iteration_labels_valid(pd.DataFrame({
+            "source_iteration_label": ["Launch Ratings", " launch   ratings "]
+        })))
+        self.assertFalse(ea_base_iteration_labels_valid(pd.DataFrame({
+            "source_iteration_label": ["Week 13", "Week 13"]
+        })))
+        self.assertFalse(ea_base_iteration_labels_valid(pd.DataFrame({
+            "source_iteration_label": ["Launch Ratings", None]
+        })))
+        self.assertFalse(ea_base_iteration_labels_valid(pd.DataFrame({
+            "iteration": ["base", "base"]
+        })))
+
     def test_missing_team_assignment_is_not_counted_as_free_agent(self):
         uri='https://www.ea.com/games/madden-nfl/ratings?iteration=1-base'
         raw=pd.DataFrame([{'player_id':123,'first_name':'Unknown','last_name':'Team','full_name':'Unknown Team',
