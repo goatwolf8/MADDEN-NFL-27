@@ -546,9 +546,9 @@ def normalize_frame(frame: pd.DataFrame, source_name: str, source_uri: str) -> p
     if "is_free_agent" in df.columns:
         raw_source_flag = df["is_free_agent"]
         numeric_source_flag = pd.to_numeric(raw_source_flag, errors="coerce").fillna(0).gt(0)
-        text_source_flag = raw_source_flag.fillna(False).astype(str).str.strip().str.lower().isin(
-            {"true", "yes", "y"}
-        )
+        text_source_flag = raw_source_flag.astype("object").where(
+            raw_source_flag.notna(), ""
+        ).astype(str).str.strip().str.lower().isin({"true", "yes", "y"})
         explicit_free_agent = explicit_free_agent | numeric_source_flag | text_source_flag
     df["is_free_agent"] = explicit_free_agent.astype(int)
 
@@ -557,7 +557,7 @@ def normalize_frame(frame: pd.DataFrame, source_name: str, source_uri: str) -> p
 
     df["season"] = df["season"].fillna(SEASON_DEFAULT).astype(int)
     source_iteration = SOURCE_ITERATION_DEFAULTS.get(source_name, ITERATION_DEFAULT)
-    df["iteration"] = df["iteration"].fillna(source_iteration).astype(str)
+    df["iteration"] = df["iteration"].astype("object").fillna(source_iteration).astype(str)
     df["source_name"] = source_name
     df["source_uri"] = source_uri
     df["retrieved_at"] = utc_now()
