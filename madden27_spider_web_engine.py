@@ -544,8 +544,8 @@ def normalize_frame(frame: pd.DataFrame, source_name: str, source_uri: str) -> p
     team_name_markers = team_name_markers.str.replace(r"[^A-Z0-9]+", " ", regex=True).str.strip()
     free_agent_markers = {"FA", "FREE AGENT", "FREE AGENTS"}
     explicit_free_agent = raw_team_markers.isin(free_agent_markers) | team_name_markers.isin(free_agent_markers)
-    if "team_source_id" in df.columns:
-        source_team_ids = df["team_source_id"].fillna("").astype(str).str.upper().str.strip()
+    if "ea_source_team_id" in df.columns:
+        source_team_ids = df["ea_source_team_id"].fillna("").astype(str).str.upper().str.strip()
         source_team_ids = source_team_ids.str.replace(r"[^A-Z0-9]+", " ", regex=True).str.strip()
         explicit_free_agent = explicit_free_agent | source_team_ids.isin(free_agent_markers)
     for flag_column in ("is_free_agent", "source_is_free_agent"):
@@ -616,8 +616,8 @@ def _ea_player_record(player: Dict[str, Any]) -> Dict[str, Any]:
     team_obj = player.get("team") or {}
     team_name = team_obj.get("label", "") if isinstance(team_obj, dict) else str(team_obj)
     team_short = TEAM_NAME_TO_ABBR.get(str(team_name).upper(), "")
-    team_source_id = team_obj.get("id") if isinstance(team_obj, dict) else None
-    team_source_abbreviation = (
+    ea_source_team_id = team_obj.get("id") if isinstance(team_obj, dict) else None
+    ea_source_team_abbreviation = (
         team_obj.get("abbreviation") or team_obj.get("shortName") or team_obj.get("code")
         if isinstance(team_obj, dict) else None
     )
@@ -661,8 +661,8 @@ def _ea_player_record(player: Dict[str, Any]) -> Dict[str, Any]:
         "last_name": player.get("lastName", ""),
         "full_name": f"{player.get('firstName', '')} {player.get('lastName', '')}".strip(),
         "position": position, "team_name": team_name, "team_short": team_short,
-        "team_source_id": team_source_id, "team_source_abbreviation": team_source_abbreviation,
-        "team_source_label": team_name,
+        "ea_source_team_id": ea_source_team_id, "ea_source_team_abbreviation": ea_source_team_abbreviation,
+        "ea_source_team_label": team_name,
         "source_is_free_agent": source_is_free_agent, "is_free_agent": source_is_free_agent,
         "age": player.get("age"), "height_inches": player.get("height"),
         "weight_lbs": player.get("weight"), "college": player.get("college"),
@@ -1771,9 +1771,9 @@ def build_outputs(
             ("[NULL]" if pd.isna(value) else str(value)): int(count)
             for value, count in ea_base_raw[column].value_counts(dropna=False).items()
         }
-    ea_base_source_team_id_distribution = source_distribution("team_source_id")
-    ea_base_source_team_abbreviation_distribution = source_distribution("team_source_abbreviation")
-    ea_base_source_team_label_distribution = source_distribution("team_source_label")
+    ea_base_source_team_id_distribution = source_distribution("ea_source_team_id")
+    ea_base_source_team_abbreviation_distribution = source_distribution("ea_source_team_abbreviation")
+    ea_base_source_team_label_distribution = source_distribution("ea_source_team_label")
     ea_base_source_free_agent_flag_distribution = source_distribution("source_is_free_agent")
     ea_base_player_ids = ea_base_raw["player_id"].dropna().astype(str) if not ea_base_raw.empty and "player_id" in ea_base_raw else pd.Series(dtype=str)
     ea_base_missing_player_ids = int(ea_base_raw["player_id"].isna().sum()) if not ea_base_raw.empty and "player_id" in ea_base_raw else (ea_base_records if ea_base_result is not None else 0)
