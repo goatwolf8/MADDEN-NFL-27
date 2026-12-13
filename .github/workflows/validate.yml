@@ -1,0 +1,39 @@
+name: Validate Madden Spider Web Engine
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install project and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pytest
+      - name: Compile Python sources
+        run: python -m compileall -q .
+      - name: Run tests
+        run: pytest -q
+      - name: Check browser JavaScript syntax
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("Madden27_Spider_Web_Engine.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script[^>]*>([\\s\\S]*?)</script>", html, re.I)
+          assert scripts, "No browser script block found"
+          Path("/tmp/madden27-ui.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/madden27-ui.js
