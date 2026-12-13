@@ -21,5 +21,3 @@ class EABaseDatasetAuditTests(unittest.TestCase):
             self.assertTrue((Path(td)/'madden27_team_overalls_by_iteration.json').exists())
 
 if __name__=='__main__': unittest.main()
-
-----------------------------------------------------------------------------------------------------
