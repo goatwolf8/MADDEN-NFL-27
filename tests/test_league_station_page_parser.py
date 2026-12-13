@@ -1,0 +1,32 @@
+import tempfile
+import unittest
+from pathlib import Path
+from madden27_spider_web_engine import read_source
+
+HTML='''<!doctype html><html><body>
+<h1>Cincinnati Bengals Madden 27 Player Ratings</h1>
+<p>2 players rated · Average overall 80.0</p>
+<p>Updated after the Week 12 ratings update, Dec 4, 2026</p>
+<table><thead><tr><th>Player</th><th>Pos</th><th>OVR (Overall)</th><th>SPD (Speed)</th><th>IMP (Impact Blocking)</th></tr></thead>
+<tbody>
+<tr><td><a href="/madden/players/12345/ja-marr-chase">Ja'Marr Chase</a></td><td>WR</td><td>99</td><td>96</td><td>46</td></tr>
+<tr><td><a href="/madden/players/67890/tee-higgins">Tee Higgins</a></td><td>WR</td><td>89</td><td>90</td><td>44</td></tr>
+</tbody></table></body></html>'''
+
+class LeagueStationPageParserTests(unittest.TestCase):
+    def test_team_page_extracts_players_team_snapshot_and_reported_count(self):
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)/'bengals.html'; path.write_text(HTML)
+            result=read_source('league_station_team_CIN',str(path))
+        self.assertEqual(len(result.frame),2)
+        self.assertEqual(set(result.frame['team_short']),{'CIN'})
+        self.assertEqual(set(result.frame['iteration']),{'week_12_2026_12_04'})
+        self.assertEqual(set(result.frame['player_id'].astype(str)),{'12345','67890'})
+        self.assertEqual(set(result.frame['source_reported_player_count']),{2})
+        self.assertEqual(result.frame.iloc[0]['overall'],99)
+        self.assertEqual(result.frame.iloc[0]['speed_rating'],96)
+        self.assertEqual(result.frame.iloc[0]['impact_blocking_rating'],46)
+
+if __name__=='__main__': unittest.main()
+
+----------------------------------------------------------------------------------------------------
