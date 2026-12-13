@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from madden27_spider_web_engine import SourceResult, merge_sources, normalize_frame
+from madden27_spider_web_engine import SourceResult, _ea_player_record, clean_col, merge_sources, normalize_frame
 
 
 class FreeAgentClassificationTests(unittest.TestCase):
@@ -65,6 +65,21 @@ class FreeAgentClassificationTests(unittest.TestCase):
         row = self.normalize("", "NY Giants")
         self.assertEqual(row["team_short"], "NYG")
         self.assertEqual(row["is_free_agent"], 0)
+
+    def test_ea_team_source_diagnostics_preserve_ny_giants_identity(self):
+        record = _ea_player_record({
+            "id": 20,
+            "firstName": "Test",
+            "lastName": "Giant",
+            "team": {"id": "NYG", "label": "NY Giants", "abbreviation": "NYG"},
+            "position": {"id": "WR"},
+            "stats": {},
+            "isFreeAgent": False,
+        })
+        self.assertEqual(record["team_short"], "NYG")
+        self.assertEqual(record["ea_source_team_id"], "NYG")
+        self.assertEqual(record["ea_source_team_label"], "NY Giants")
+        self.assertEqual(clean_col("ea_source_team_id"), "ea_source_team_id")
 
     def test_unrecognized_team_code_is_not_free_agent(self):
         row = self.normalize("XYZ", "Unrecognized Club")
