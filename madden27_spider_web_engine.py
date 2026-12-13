@@ -708,7 +708,7 @@ def read_ea_public_ratings(source_uri: str, timeout: int = 30) -> SourceResult:
 def parse_league_station_hub_snapshot(page_text: str) -> Dict[str, str]:
     """Extract the hub's explicitly published current Madden update iteration."""
     match = re.search(
-        r"after the (Week \\d+) ratings update, ([A-Za-z]+ \\d{1,2}, \\d{4})",
+        r"after the (Week \d+) ratings update, ([A-Za-z]+ \d{1,2}, \d{4})",
         page_text,
         flags=re.IGNORECASE,
     )
