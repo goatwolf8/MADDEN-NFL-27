@@ -16,7 +16,12 @@ class LauncherInjuryCoverageTests(unittest.TestCase):
         records_audit = root / "records_audit.json"
         records_file = root / "records.json"
         live_audit = root / "live_audit.json"
-        madden_audit = root / "madden_audit.json"
+        madden_dir = root / "madden"
+        madden_dir.mkdir()
+        madden_audit = madden_dir / "madden27_validation_report.json"
+        free_agent_audit = madden_dir / "ea_free_agent_crosscheck.json"
+        classified_csv = madden_dir / "ea_base_classified.csv"
+        team_overalls = madden_dir / "madden27_team_overalls.json"
         self.write_json(records_audit, {"status": "PASS", "standings_rows": 32, "latest_games": 32})
         self.write_json(records_file, {"records": [{} for _ in range(32)], "snapshot_scope": "live_current_standings"})
         self.write_json(live_audit, {
@@ -38,25 +43,35 @@ class LauncherInjuryCoverageTests(unittest.TestCase):
             },
         })
         self.write_json(madden_audit, {
-            "ea_base_source_present": True, "ea_base_rows_extracted": 3111,
-            "actual_ea_base_roster_count": 3111, "ea_base_dataset_status": "VERIFIED_COMPLETE",
-            "teams_with_player_records": 32, "league_station_team_pages_read": 32,
-            "league_station_team_page_count_matches": 32,
-            "league_station_team_page_total_matches_reported": True,
-            "league_station_team_pages_duplicate_free": True,
-            "league_station_team_pages_player_ids_complete": True,
-            "league_station_team_pages_single_iteration": True,
-            "league_station_team_pages_same_iteration": True,
-            "league_station_team_pages_match_hub_snapshot": True,
-            "league_station_attribute_fields_with_data_count": 49,
+            "ea_base_source_present": True,
+            "ea_base_rows_extracted": 3111,
+            "actual_ea_base_roster_count": 3111,
+            "ea_base_dataset_status": "VERIFIED_COMPLETE",
+            "ea_base_unique_player_ids": 3111,
+            "ea_base_duplicate_player_ids": 0,
+            "ea_base_teams_with_player_records": 32,
+            "ea_base_missing_team_assignments_non_free_agent": 0,
+            "ea_base_free_agent_count": 1240,
+            "ea_base_iteration_label_valid": True,
         })
-        return records_audit, records_file, live_audit, madden_audit
+        self.write_json(free_agent_audit, {
+            "exact_one_to_one_match": True,
+            "classification_authorized": True,
+            "matched_identity_count": 1240,
+        })
+        classified_csv.write_text("player_id,full_name,is_free_agent\n1,Test Player,1\n", encoding="utf-8")
+        self.write_json(team_overalls, {
+            "normalized_weight_sum": 100.0,
+            "teams": [{"team_overall_status": "COMPLETE_11_UNIT"} for _ in range(32)],
+        })
+        return records_audit, records_file, live_audit, madden_audit, madden_dir
 
     def validate_with(self, paths):
         with patch.object(launcher, "RECORDS_AUDIT", paths[0]), \
              patch.object(launcher, "RECORDS_FILE", paths[1]), \
              patch.object(launcher, "LIVE_AUDIT", paths[2]), \
-             patch.object(launcher, "MADDEN_AUDIT", paths[3]):
+             patch.object(launcher, "MADDEN_AUDIT", paths[3]), \
+             patch.object(launcher, "MADDEN_DIR", paths[4]):
             launcher.validate_refreshes()
 
     def test_launch_validation_rejects_stale_roster_asset(self):
