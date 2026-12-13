@@ -41,5 +41,3 @@ class TeamOVROutputByIterationTests(unittest.TestCase):
             self.assertEqual(report['team_overall_iteration_scope'],'base')
 
 if __name__=='__main__': unittest.main()
-
-----------------------------------------------------------------------------------------------------
