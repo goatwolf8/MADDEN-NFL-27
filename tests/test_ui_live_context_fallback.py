@@ -28,12 +28,16 @@ class UILiveContextFallbackTests(unittest.TestCase):
         self.assertIn("scheduled teams;", html)
         self.assertNotIn("injury report covers all 32 teams", html)
 
-    def test_master_output_requires_fresh_full_ea_and_league_station_audit(self):
+    def test_master_output_requires_fresh_full_ea_and_free_agent_audit(self):
         html = Path("Madden27_Spider_Web_Engine.html").read_text(encoding="utf-8")
         self.assertIn("madden27_validation_report.json", html)
         self.assertIn("ea_base_dataset_status==='VERIFIED_COMPLETE'", html)
-        self.assertIn("league_station_team_pages_match_hub_snapshot===true", html)
+        self.assertIn("freeAgentAudit.exact_one_to_one_match===true", html)
+        self.assertIn("freeAgentAudit.classification_authorized===true", html)
+        self.assertIn("ea_base_free_agent_count)===1240", html)
+        self.assertIn("teamOvrVerified", html)
         self.assertIn("reportAgeHours<=30", html)
+        self.assertIn("League Station weekly snapshot is separate and not imported", html)
         self.assertIn("[INCOMPLETE] Madden output loaded", html)
         self.assertIn("applyPlayerData(data,dataSourceLabel,teamData)", html)
 
