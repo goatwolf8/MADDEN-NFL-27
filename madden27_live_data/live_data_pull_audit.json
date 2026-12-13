@@ -1,11 +1,11 @@
 {
   "project": "MADDEN NFL 27 \u2014 32-TEAM SPIDER WEB ENGINE",
-  "started_at": "2026-12-13T06:06:16.032924+00:00",
+  "started_at": "2026-12-13T06:13:33.098677+00:00",
   "sources": {
     "nflverse_schedule": {
       "url": "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv",
       "retrieved": true,
-      "retrieved_at": "2026-12-13T06:06:16.123691+00:00",
+      "retrieved_at": "2026-12-13T06:13:33.202912+00:00",
       "status": "ACTIVE_NFL_WEEK"
     },
     "nflverse_rosters": {
@@ -50,13 +50,13 @@
         "draft_club",
         "draft_number"
       ],
-      "retrieved_at": "2026-12-13T06:06:16.547862+00:00",
+      "retrieved_at": "2026-12-13T06:13:33.694277+00:00",
       "asset_freshness": {
         "release_tag": "rosters",
         "release_updated_at": "2026-12-12T17:02:06Z",
         "asset_name": "roster_2026.csv",
         "asset_updated_at": "2026-12-12T17:02:05+00:00",
-        "asset_age_hours": 13.07,
+        "asset_age_hours": 13.19,
         "max_age_hours": 30,
         "freshness_confirmed": true,
         "asset_url": "https://github.com/nflverse/nflverse-data/releases/download/rosters/roster_2026.csv"
@@ -140,7 +140,7 @@
       "retrieved": true,
       "rows": 4511,
       "max_date_modified": "",
-      "retrieved_at": "2026-12-13T06:06:16.779341+00:00",
+      "retrieved_at": "2026-12-13T06:13:33.926236+00:00",
       "current_date_freshness_confirmed": false
     },
     "nfl_official_weekly_injuries": {
@@ -290,7 +290,7 @@
         "all_expected_team_reports_present": true,
         "all_32_team_tables_present": false
       },
-      "retrieved_at": "2026-12-13T06:06:17.293252+00:00"
+      "retrieved_at": "2026-12-13T06:13:34.399796+00:00"
     },
     "sharp_weekly_injuries": {
       "url": "https://www.sharpfootballanalysis.com/betting/nfl-injury-report-this-week-all-32-teams/",
@@ -328,7 +328,7 @@
         "TEN",
         "WAS"
       ],
-      "retrieved_at": "2026-12-13T06:06:17.835125+00:00"
+      "retrieved_at": "2026-12-13T06:13:35.021409+00:00"
     }
   },
   "errors": [],
@@ -391,7 +391,7 @@
     ]
   },
   "injury_source_conflicts": 938,
-  "completed_at": "2026-12-13T06:06:17.982901+00:00",
+  "completed_at": "2026-12-13T06:13:35.145996+00:00",
   "hard_status": {
     "roster_imported": true,
     "roster_asset_freshness_confirmed": true,
