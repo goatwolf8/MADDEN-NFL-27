@@ -144,8 +144,29 @@ async function autoLoadData(){
     const tr=await fetch('./madden27_output/madden27_team_overalls.json',{cache:'no-store'});
     if(tr.ok)teamData=await tr.json();
    }catch(_){}
-   applyPlayerData(data,'Auto-loaded EA Madden 27 roster',teamData);
-   dataSourceLabel='[VERIFIED SOURCE FILE] Auto-loaded EA Madden 27 roster output';
+   let validationReport=null;
+   try{
+    const vr=await fetch('./madden27_output/madden27_validation_report.json',{cache:'no-store'});
+    if(vr.ok)validationReport=await vr.json();
+   }catch(_){}
+   const reportAgeHours=validationReport?(Date.now()-Date.parse(validationReport.generated_at||''))/3600000:NaN;
+   const fullEngineVerified=!!(
+    validationReport&&validationReport.ea_base_dataset_status==='VERIFIED_COMPLETE'&&
+    Number(validationReport.ea_base_rows_extracted)===Number(validationReport.expected_base_roster_count)&&
+    validationReport.league_station_team_pages_read===32&&
+    validationReport.league_station_team_page_count_matches===32&&
+    validationReport.league_station_team_page_total_matches_reported===true&&
+    validationReport.league_station_team_pages_duplicate_free===true&&
+    validationReport.league_station_team_pages_player_ids_complete===true&&
+    validationReport.league_station_team_pages_single_iteration===true&&
+    validationReport.league_station_team_pages_same_iteration===true&&
+    validationReport.league_station_team_pages_match_hub_snapshot===true&&
+    Number.isFinite(reportAgeHours)&&reportAgeHours>=0&&reportAgeHours<=30
+   );
+   applyPlayerData(data,'Auto-loaded Madden NFL 27 roster output',teamData);
+   dataSourceLabel=fullEngineVerified
+    ?'[VERIFIED] EA base roster and matching 32-team League Station snapshot passed the current validation report'
+    :'[INCOMPLETE] Madden output loaded, but the current audit does not verify a fresh complete EA base roster plus all 32 matching League Station team pages';
   }else{
    const partial=await fetch('./data/third_party/ea_launch_mirror_2365.csv',{cache:'no-store'});
    if(!partial.ok){
