@@ -1,0 +1,67 @@
+{
+  "project": "MADDEN NFL 27 \u2014 32-TEAM SPIDER WEB ENGINE",
+  "season": 2026,
+  "week": 14,
+  "source_layers": {
+    "madden_ratings_roster": {
+      "authority": "EA SPORTS Madden NFL 27 Ratings Database",
+      "url": "https://www.ea.com/games/madden-nfl/ratings",
+      "snapshot_rule": "Keep EA base and each weekly iteration separate. Do not replace current NFL team membership with Madden's older roster snapshot."
+    },
+    "current_nfl_rosters": {
+      "authority": "nflverse 2026 roster release; cross-check against NFL.com 2026 roster sitemap, A to Z team rosters, and RotoWire depth charts",
+      "primary_download_url": "https://github.com/nflverse/nflverse-data/releases/download/rosters/roster_2026.csv",
+      "dictionary": "https://nflreadr.nflverse.com/articles/dictionary_rosters.html",
+      "update_schedule": "Daily at 07:00 UTC per nflverse data schedule",
+      "secondary_hub": "https://atozsports.com/nfl-roster-builder/",
+      "depth_chart_crosscheck": "https://web9.rotowire.com/football/nfl-depth-charts/",
+      "official_roster_sitemap": "https://www.nfl.com/sitemap/html/rosters/2026/"
+    },
+    "weekly_injury_report": {
+      "authority": "NFL.com official weekly report",
+      "url": "https://www.nfl.com/injuries/league/2026/REG14",
+      "fallback_url": "https://www.nfl.com/injuries/",
+      "snapshot": "Week 14, 2026",
+      "verified_date": "2026-12-10",
+      "secondary_crosscheck": "https://www.sharpfootballanalysis.com/betting/nfl-injury-report-this-week-all-32-teams/",
+      "additional_secondary": "Action Network NFL injury report (verify timestamp and team before use)",
+      "fields_required": [
+        "team",
+        "player",
+        "position",
+        "injury",
+        "practice_status",
+        "game_status",
+        "week",
+        "season",
+        "retrieved_at",
+        "source_url"
+      ]
+    },
+    "nflverse_injury_archive": {
+      "download_url": "https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_2026.csv",
+      "dictionary": "https://nflreadr.nflverse.com/articles/dictionary_injuries.html",
+      "rule": "Archive is supplemental only. Inspect date_modified; never substitute stale archive rows for the current official weekly injury report."
+    },
+    "statistical_crosschecks": {
+      "statmuse": "https://www.statmuse.com/nfl",
+      "action_network": "https://www.actionnetwork.com/nfl",
+      "rule": "Use as statistical/news cross-checks, not as the authority for official roster membership or game designations."
+    }
+  },
+  "hard_rules": [
+    "Madden ratings roster and current NFL roster are separate datasets.",
+    "Current NFL roster membership never overwrites Madden roster team affiliation.",
+    "Injury report status is a separate overlay and never changes Madden ratings.",
+    "Missing injury row is UNKNOWN, not healthy.",
+    "Roster and injury snapshots must carry source URL and retrieval timestamp.",
+    "Do not call the current roster complete unless all 32 team pages were retrieved and audited.",
+    "Use nflverse roster_2026.csv as the structured primary current-roster dataset; verify coverage of all 32 NFL team abbreviations.",
+    "Use NFL.com Week 14 report as primary current practice/game status; Sharp Football is secondary cross-check.",
+    "Use nflverse injury archive only after checking date_modified freshness; never assume archive is current week.",
+    "Use RotoWire for depth chart ordering and status cross-check, not as sole roster membership authority.",
+    "Retain source disagreements in a separate conflict report; do not silently overwrite one source with another."
+  ]
+}
+
+----------------------------------------------------------------------------------------------------
