@@ -62,6 +62,8 @@ jobs:
             echo "Validated NFL context unchanged; no commit needed."
           else
             git commit -m "Refresh validated NFL Week live context"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           fi
       - name: Import official EA launch ratings base dataset
