@@ -848,8 +848,9 @@ def parse_league_station_hub_snapshot(page_text: str) -> Dict[str, str]:
 
 
 def league_station_pages_match_hub_snapshot(hub_iteration: Optional[str], page_audit: Dict[str, Any]) -> bool:
-    """Only accept team pages when every imported page matches the hub's current iteration."""
-    if not hub_iteration or len(page_audit) != 32:
+    """Only accept the exact 32 NFL team pages when each matches the hub iteration."""
+    expected_pages = {f"league_station_team_{abbr}" for abbr in LEAGUE_STATION_TEAM_URLS}
+    if not hub_iteration or set(page_audit) != expected_pages:
         return False
     return all(item.get("iteration_values") == [hub_iteration] for item in page_audit.values())
 
