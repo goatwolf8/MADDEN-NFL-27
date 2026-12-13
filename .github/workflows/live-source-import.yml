@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/live-source-import.yml"
       - "madden27_live_data_pull.py"
+      - "audit_ea_free_agent_crosscheck.py"
   workflow_dispatch:
 
 permissions:
@@ -63,6 +64,10 @@ jobs:
         id: ea-base
         continue-on-error: true
         run: python madden27_spider_web_engine.py --source "ea_base=https://www.ea.com/games/madden-nfl/ratings?iteration=1-base" --expected-count 3111 --outdir madden27_ea_base_import
+      - name: Cross-check EA teamless records against launch free-agent list
+        id: ea-free-agents
+        continue-on-error: true
+        run: python audit_ea_free_agent_crosscheck.py --ea-base-csv madden27_ea_base_import/madden27_master.csv --outdir madden27_ea_base_import
       - name: Import the current League Station 32-team snapshot
         id: league-station
         continue-on-error: true
@@ -83,6 +88,7 @@ jobs:
         run: |
           echo "NFL live-data pull outcome: ${{ steps.nfl-live.outcome }}" >> "$GITHUB_STEP_SUMMARY"
           echo "EA base import outcome: ${{ steps.ea-base.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "EA free-agent cross-check outcome: ${{ steps.ea-free-agents.outcome }}" >> "$GITHUB_STEP_SUMMARY"
           echo "League Station import outcome: ${{ steps.league-station.outcome }}" >> "$GITHUB_STEP_SUMMARY"
           if [ -f madden27_live_data/live_data_pull_audit.json ]; then
             echo "NFL hard-status audit:" >> "$GITHUB_STEP_SUMMARY"
@@ -92,13 +98,48 @@ jobs:
             echo "EA base validation:" >> "$GITHUB_STEP_SUMMARY"
             python -c "import json; p=json.load(open('madden27_ea_base_import/madden27_validation_report.json')); keys=['ea_base_dataset_status','ea_base_rows_extracted','ea_base_expected_rows','ea_base_iteration_label_valid','ea_base_source_iteration_labels','ea_base_missing_team_assignments_non_free_agent','ea_base_free_agent_count','ea_base_source_team_id_distribution','ea_base_source_free_agent_flag_distribution']; print(json.dumps({k:p.get(k) for k in keys}, indent=2))" >> "$GITHUB_STEP_SUMMARY"
           fi
+          if [ -f madden27_ea_base_import/ea_free_agent_crosscheck.json ]; then
+            echo "EA free-agent exact identity cross-check:" >> "$GITHUB_STEP_SUMMARY"
+            python -c "import json; print(json.dumps(json.load(open('madden27_ea_base_import/ea_free_agent_crosscheck.json')), indent=2))" >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ -f madden27_league_station_import/madden27_validation_report.json ]; then
             echo "League Station validation report:" >> "$GITHUB_STEP_SUMMARY"
             python -c "import json; p=json.load(open('madden27_league_station_import/madden27_validation_report.json')); keys=['league_station_team_pages_read','league_station_team_pages_match_hub_snapshot','league_station_pages_have_no_duplicates','league_station_pages_have_complete_ids','league_station_pages_single_iteration','league_station_pages_same_iteration','warnings','source_failures']; print(json.dumps({k:p.get(k) for k in keys}, indent=2))" >> "$GITHUB_STEP_SUMMARY"
           fi
-      - name: Mark the run failed if any source import failed
+      - name: Mark run failed until every dataset passes its full audit
         if: always()
         run: |
-          if [ "${{ steps.nfl-live.outcome }}" != "success" ] || [ "${{ steps.ea-base.outcome }}" != "success" ] || [ "${{ steps.league-station.outcome }}" != "success" ]; then
-            exit 1
-          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          failures = []
+          nfl_path = Path('madden27_live_data/live_data_pull_audit.json')
+          if not nfl_path.exists():
+              failures.append('NFL live-data audit missing')
+          else:
+              hard = json.loads(nfl_path.read_text()).get('hard_status', {})
+              if hard.get('refresh_acceptable_for_open') is not True:
+                  failures.append('NFL live context did not pass freshness/coverage gates')
+          ea_path = Path('madden27_ea_base_import/madden27_validation_report.json')
+          if not ea_path.exists():
+              failures.append('EA base validation report missing')
+          else:
+              ea = json.loads(ea_path.read_text())
+              if ea.get('ea_base_dataset_status') != 'VERIFIED_COMPLETE':
+                  failures.append('EA base dataset is not VERIFIED_COMPLETE')
+          fa_path = Path('madden27_ea_base_import/ea_free_agent_crosscheck.json')
+          if not fa_path.exists() or json.loads(fa_path.read_text()).get('exact_one_to_one_match') is not True:
+              failures.append('EA free-agent identities did not reconcile one-to-one')
+          ls_path = Path('madden27_league_station_import/madden27_validation_report.json')
+          if not ls_path.exists():
+              failures.append('League Station validation report missing')
+          else:
+              ls = json.loads(ls_path.read_text())
+              required = ['league_station_team_pages_match_hub_snapshot','league_station_pages_have_no_duplicates','league_station_pages_have_complete_ids','league_station_pages_single_iteration','league_station_pages_same_iteration']
+              if ls.get('league_station_team_pages_read') != 32 or any(ls.get(key) is not True for key in required):
+                  failures.append('League Station 32-team import did not pass all identity/snapshot audits')
+          if failures:
+              print('\n'.join(failures))
+              raise SystemExit(1)
+          print('All source datasets passed their complete validation gates.')
+          PY
