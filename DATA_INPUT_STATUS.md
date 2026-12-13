@@ -35,7 +35,7 @@ The launcher serves the HTML and CSV from the repository folder. It does not cla
 
 ## Current importer safeguards (code status; data still incomplete)
 
-- EA base import rejects any URL that does not explicitly request `iteration=1-base`, discovers EA's current Next.js build ID at runtime, and paginates only that base dataset.
+- EA base import accepts only the canonical HTTPS EA ratings URL with explicit `iteration=1-base`, discovers EA's current Next.js build ID at runtime, and paginates only that base dataset. Every page must explicitly identify the same `Launch Ratings` iteration; a consistent but wrong label (for example, Week 13) is rejected, protecting against EA ignoring or misapplying the query.
 - EA pagination is validated against the source's reported total and page size; each page must contain the exact expected row count, IDs must be present and unique, and observed iteration labels must not conflict across pages.
 - EA player normalization preserves birthdate and running-style metadata and maps legacy defensive/special-teams position labels. Missing team assignments are not silently reclassified as free agents.
 - Current NFL roster import resolves season/week from the live schedule and checks the exact `roster_{season}.csv` release asset timestamp before accepting it. The asset must be no older than 30 hours, and all 32 NFL teams must be represented.
