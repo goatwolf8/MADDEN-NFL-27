@@ -92,9 +92,11 @@ The League Station page headers are browser-verified as a matching Week 13 snaps
 - [INACCESSIBLE] League Station remains a separate, unimported Week 13 snapshot: 0/32 raw team pages and 0 player rows in the latest artifact. The GitHub runner received HTTP 403 from the hub and all team pages. The workflow summary correctly labels this `NOT_IMPORTED`; a successful core-engine workflow does not mean League Station succeeded.
 
 
-## League Station public snapshot recheck — December 13, 2026 UTC
+## League Station public-page audit — December 13, 2026 UTC
 
-- [VERIFIED] A fresh public-index recheck now identifies the League Station Madden 27 hub as Week 13, Dec. 11, 2026. The main ratings page search result reports a search scope of 2,103 players (previous indexed snapshot showed 2,117). These are site search-scope figures, not downloaded roster-row totals.
-- [VERIFIED] The public hub's current indexed table exposes 50 leaderboard rows and the full 54-column ratings glossary. The page also states it provides player ratings by team and includes team selection; this does not provide a validated 32-team raw export.
-- [UNKNOWN] The 2,103 vs prior 2,117 search-scope difference is not yet explained. Do not infer a player departure, roster movement, or count reconciliation from the search index alone.
-- [INACCESSIBLE] The automated runner's raw 32-team import remains blocked by HTTP 403. No change to League Station import status; do not promote browser-indexed leaderboard data into the dataset.
+- [VERIFIED] All 32 individual League Station Madden 27 team pages were opened from the site's 32-team directory. Every page header identifies the Week 13 update dated Dec. 11, 2026.
+- [VERIFIED] The sum of the 32 team-page header counts is exactly 1,979 players. The per-team counts and URLs are preserved in `madden27_league_station_import/public_page_manifest_2026-12-13.json`.
+- [VERIFIED] The main ratings hub says its search box searches 2,117 players. That is a search scope, not a team-page row count. The difference is 138; [UNKNOWN] whether those records are free agents, historical/stale players, or another scope difference. Do not classify them without player-level reconciliation.
+- [CORRECTION] A separate League Station Madden landing-page search result showed 2,103 players with a Dec. 4 update. That was not the current Week 13 ratings hub count and must not be used as the Week 13 team-page total.
+- [INACCESSIBLE] The GitHub Actions runner still receives HTTP 403 from the hub/team-page requests. Browser-visible page headers and counts are now verified, but the raw attribute rows have not been imported into the engine. Latest raw import remains 0/32 pages and 0 player rows.
+- [RULE] Keep League Station separate from EA until all raw player rows and attributes are imported and reconciled, including the 138-player hub/team-count difference.
