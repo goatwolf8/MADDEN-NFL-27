@@ -43,7 +43,7 @@ def test_partial_mirror_iteration_and_missing_long_snap_are_explicit():
     audit = json.loads(AUDIT_PATH.read_text(encoding="utf-8"))
     assert audit["data_status"] == "INCOMPLETE_PARTIAL_THIRD_PARTY"
     assert audit["official_ea_base_status"] == "NOT_IMPORTED"
-    assert audit["rows"] == 2365
+    assert audit["row_count"] == 2365
     assert audit["shortfall_vs_ea_reference"] == 746
     assert audit["free_agent_rows"] == 0
 
