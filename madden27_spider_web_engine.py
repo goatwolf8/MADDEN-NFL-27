@@ -539,13 +539,17 @@ def normalize_frame(frame: pd.DataFrame, source_name: str, source_uri: str) -> p
     # A missing/unrecognized team is NOT proof that a player is a free agent.
     # Only an explicit free-agent marker (or an explicit source flag) qualifies;
     # otherwise missing team assignment must remain visible to the dataset audit.
-    raw_team_markers = raw_team.str.replace(r"[^A-Z0-9]+", " ", regex=True).str.strip()
+    team_name_markers = df["team_name"].fillna("").astype(str).str.upper()
+    raw_team_markers = raw_team.where(raw_team.ne(""), team_name_markers)
+    raw_team_markers = raw_team_markers.str.replace(r"[^A-Z0-9]+", " ", regex=True).str.strip()
     explicit_free_agent = raw_team_markers.isin({"FA", "FREE AGENT", "FREE AGENTS"})
     if "is_free_agent" in df.columns:
-        source_flag = df["is_free_agent"].fillna(False).astype(str).str.strip().str.lower().isin(
-            {"1", "true", "yes", "y"}
+        raw_source_flag = df["is_free_agent"]
+        numeric_source_flag = pd.to_numeric(raw_source_flag, errors="coerce").fillna(0).gt(0)
+        text_source_flag = raw_source_flag.fillna(False).astype(str).str.strip().str.lower().isin(
+            {"true", "yes", "y"}
         )
-        explicit_free_agent = explicit_free_agent | source_flag
+        explicit_free_agent = explicit_free_agent | numeric_source_flag | text_source_flag
     df["is_free_agent"] = explicit_free_agent.astype(int)
 
     # Do not assume an unknown position is a DB. Leave it unclassified.
