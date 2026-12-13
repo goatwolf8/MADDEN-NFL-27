@@ -124,7 +124,8 @@ def main():
             team_audit.append({"team":code,"team_name":name,"roster_url":ru,"roster_page_retrieved":True,"active_rows_parsed":active,"practice_squad_names_parsed":ps,"reserve_names_parsed":reserve,"retrieved_at":now()})
         except Exception as e:
             errors.append({"team":code,"kind":"roster","url":ru,"error":str(e)})
-            team_audit.append({"team":code,"team_name":name,"roster_url":ru,"roster_page_retrieved":False,"error":str(e)})        if i<len(TEAMS)-1: time.sleep(args.delay)
+            team_audit.append({"team":code,"team_name":name,"roster_url":ru,"roster_page_retrieved":False,"error":str(e)})
+        if i<len(TEAMS)-1: time.sleep(args.delay)
     # Official NFL Week 14 report is the sole primary source for game designation
     # and practice participation. Do NOT merge older A-to-Z team injury pages;
     # those can lag a week (the Cardinals page was still Week 13 on Dec 10).
