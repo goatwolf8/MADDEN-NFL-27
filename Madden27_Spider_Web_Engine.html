@@ -93,7 +93,8 @@ async function loadLiveNflContext(){
  if(!lr.ok)throw new Error('live NFL audit file is unavailable');
  const a=await lr.json(),h=a.hard_status||{};
  const officialSource=(a.sources||{}).nfl_official_weekly_injuries||{};
- const coverage=officialSource.team_table_coverage||{};\n const byeTeams=h.official_injury_report_bye_teams||coverage.bye_teams||[];
+ const coverage=officialSource.team_table_coverage||{};
+ const byeTeams=h.official_injury_report_bye_teams||coverage.bye_teams||[];
  let rosterRows=[],injuryRows=[];
  try{
   const rr=await fetch(`./madden27_live_data/current_nfl_rosters_${a.season}.json`,{cache:'no-store'});
@@ -130,7 +131,8 @@ async function loadLiveNflContext(){
   officialSource.final_url_matches_requested===true&&injuryFileMatches&&injuryScopeMatches&&
   Number.isFinite(injuryAgeHours)&&injuryAgeHours>=0&&injuryAgeHours<=30
  );
- const matched=players.filter(p=>p.current_nfl_roster_status&&p.current_nfl_roster_status!=='UNKNOWN_NO_EXACT_ROSTER_MATCH'&&p.current_nfl_roster_status!=='AMBIGUOUS_NAME_MATCH').length;\n const expectedInjuryTeams=Number(coverage.expected_team_count||32);
+ const matched=players.filter(p=>p.current_nfl_roster_status&&p.current_nfl_roster_status!=='UNKNOWN_NO_EXACT_ROSTER_MATCH'&&p.current_nfl_roster_status!=='AMBIGUOUS_NAME_MATCH').length;
+ const expectedInjuryTeams=Number(coverage.expected_team_count||32);
  return {
   audit:a,matched,rosterRows:rosterRows.length,injuryRows:injuryRows.length,
   rosterStatus:rosterVerified?'[VERIFIED] Current-season roster asset fresh; 32/32 teams':'[UNKNOWN] NFL roster freshness or 32-team coverage failed',
