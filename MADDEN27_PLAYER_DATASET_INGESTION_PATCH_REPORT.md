@@ -43,5 +43,3 @@
 - EA official base query: https://www.ea.com/games/madden-nfl/ratings?iteration=1-base
 - Third-party mirror README: https://github.com/zachxwalton/madden-ratings-breakdown/blob/main/README.md
 - Third-party mirror CSV: https://github.com/zachxwalton/madden-ratings-breakdown/blob/main/scraper/output/madden27_ratings.csv
-
-----------------------------------------------------------------------------------------------------
