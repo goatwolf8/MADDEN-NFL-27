@@ -194,32 +194,6 @@ def main():
     except Exception as e:
         audit['errors'].append({'source':'nflverse_rosters','url':ROSTER_URL,'error':str(e)})
 
-    # Resolve official injury rows with missing team headers only when the
-    # current nflverse roster gives one unique team for the exact player name.
-    if live_injuries and roster_df is not None:
-        roster_cols={str(c).lower():c for c in roster_df.columns}
-        name_col=next((roster_cols[k] for k in ('full_name','player_name') if k in roster_cols),None)
-        team_col=roster_cols.get('team')
-        roster_teams_by_name={}
-        if name_col is not None and team_col is not None:
-            for _,rr in roster_df[[name_col,team_col]].dropna().iterrows():
-                nm=norm(rr[name_col]); tm=str(rr[team_col]).upper().strip()
-                if nm and tm in NFL_TEAMS:
-                    roster_teams_by_name.setdefault(nm,set()).add(tm)
-        for injury in live_injuries:
-            if injury.get('team'):
-                injury['team_resolution']='OFFICIAL_REPORT_TEAM_HEADER'
-                continue
-            matches=roster_teams_by_name.get(norm(injury.get('player')),set())
-            if len(matches)==1:
-                injury['team']=next(iter(matches))
-                injury['team_name']=NFL_TEAMS.get(injury['team'],'')
-                injury['team_resolution']='MATCHED_TO_CURRENT_NFL_ROSTER'
-            elif len(matches)>1:
-                injury['team_resolution']='AMBIGUOUS_NAME_MATCH'
-            else:
-                injury['team_resolution']='UNMATCHED_TO_CURRENT_NFL_ROSTER'
-
     # Archive is retained separately and freshness explicitly audited.
     try:
         injury_archive=download_csv(INJURY_ARCHIVE_URL,out/f'nflverse_injuries_{SEASON}_archive.csv')
@@ -254,6 +228,32 @@ def main():
     else:
         audit['sources']['nfl_official_weekly_injuries']={'url':None,'retrieved':False,'status':'NO_CURRENT_WEEKLY_REPORT_EXPECTED','retrieved_at':utcnow()}
         audit['warnings'].append('No active regular/postseason week is scheduled soon; current weekly injury designations are UNKNOWN, not healthy.')
+
+    # Resolve official injury rows only AFTER the official report has been downloaded.
+    # Use the current-season roster and exact normalized player names; never guess ambiguous teams.
+    if live_injuries and roster_df is not None:
+        roster_cols={str(c).lower():c for c in roster_df.columns}
+        name_col=next((roster_cols[k] for k in ('full_name','player_name') if k in roster_cols),None)
+        team_col=roster_cols.get('team')
+        roster_teams_by_name={}
+        if name_col is not None and team_col is not None:
+            for _,rr in roster_df[[name_col,team_col]].dropna().iterrows():
+                nm=norm(rr[name_col]); tm=str(rr[team_col]).upper().strip()
+                if nm and tm in NFL_TEAMS:
+                    roster_teams_by_name.setdefault(nm,set()).add(tm)
+        for injury in live_injuries:
+            if injury.get('team'):
+                injury['team_resolution']='OFFICIAL_REPORT_TEAM_HEADER'
+                continue
+            matches=roster_teams_by_name.get(norm(injury.get('player')),set())
+            if len(matches)==1:
+                injury['team']=next(iter(matches))
+                injury['team_name']=NFL_TEAMS.get(injury['team'],'')
+                injury['team_resolution']='MATCHED_TO_CURRENT_NFL_ROSTER'
+            elif len(matches)>1:
+                injury['team_resolution']='AMBIGUOUS_NAME_MATCH'
+            else:
+                injury['team_resolution']='UNMATCHED_TO_CURRENT_NFL_ROSTER'
 
     if live_injuries:
         official_df=pd.DataFrame(live_injuries)
