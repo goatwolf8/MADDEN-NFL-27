@@ -727,6 +727,11 @@ def collect_ea_rating_pages(
             raise RuntimeError(
                 f"EA totalItems changed on page {page_number}: expected {total}, received {page_total}."
             )
+        reported_page_size = details.get("pageSize") or details.get("itemsPerPage")
+        if reported_page_size is not None and int(reported_page_size) != page_size:
+            raise RuntimeError(
+                f"EA page size changed on page {page_number}: expected {page_size}, received {reported_page_size}."
+            )
         items = details.get("items")
         if not isinstance(items, list):
             raise RuntimeError(f"EA page {page_number} did not return a player items list.")
@@ -745,6 +750,19 @@ def collect_ea_rating_pages(
         raise RuntimeError("EA base payload contains player rows with missing IDs.")
     if len(set(ids)) != len(ids):
         raise RuntimeError("EA base payload contains duplicate player IDs across pages.")
+    iteration_labels = []
+    for item in all_items:
+        iteration = item.get("iteration")
+        label = iteration.get("label") if isinstance(iteration, dict) else iteration
+        iteration_labels.append(str(label or "").strip())
+    if any(not label for label in iteration_labels):
+        raise RuntimeError("EA base payload contains player rows with missing iteration labels.")
+    if len(set(iteration_labels)) != 1:
+        raise RuntimeError(
+            "EA iteration label changed across pages: "
+            + ", ".join(sorted(set(iteration_labels)))
+            + ". Refusing to combine different Madden snapshots."
+        )
     return all_items, total
 
 
