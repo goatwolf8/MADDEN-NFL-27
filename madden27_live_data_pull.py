@@ -17,6 +17,7 @@ import argparse, json, re, sys
 from datetime import datetime, timezone
 from pathlib import Path
 from io import StringIO
+from urllib.parse import urlparse
 import requests
 import pandas as pd
 from bs4 import BeautifulSoup
@@ -135,8 +136,26 @@ def fetch_roster_release_asset_audit(season, timeout=35):
     return audit_roster_release_asset(response.json(), season)
 
 
+def nfl_injury_url_matches(requested_url, final_url):
+    requested = urlparse(str(requested_url or ''))
+    final = urlparse(str(final_url or ''))
+    return bool(
+        requested.scheme == 'https'
+        and requested.netloc.lower() == 'www.nfl.com'
+        and final.scheme == requested.scheme
+        and final.netloc.lower() == requested.netloc.lower()
+        and final.path.rstrip('/') == requested.path.rstrip('/')
+    )
+
+
+def get_response(url, timeout=45):
+    response = requests.get(url, headers=HEADERS, timeout=timeout)
+    response.raise_for_status()
+    return response
+
+
 def get_bytes(url, timeout=45):
-    r=requests.get(url,headers=HEADERS,timeout=timeout); r.raise_for_status(); return r.content
+    return get_response(url, timeout=timeout).content
 
 def download_csv(url, dest):
     b=get_bytes(url); dest.write_bytes(b)
@@ -328,19 +347,25 @@ def main():
     # offseason no weekly report is expected; player injury status remains UNKNOWN.
     if schedule_context['weekly_report_expected']:
         try:
-            html=get_bytes(NFL_INJURY_URL).decode('utf-8','replace')
+            injury_response=get_response(NFL_INJURY_URL,args.timeout)
+            final_injury_url=injury_response.url
+            if not nfl_injury_url_matches(NFL_INJURY_URL,final_injury_url):
+                raise ValueError(
+                    f"NFL.com redirected the requested season/week injury URL to a different location: {final_injury_url}"
+                )
+            html=injury_response.text
             rows=parse_weekly_injury_page(html,NFL_INJURY_URL,'NFL.com_OFFICIAL')
             coverage=audit_weekly_injury_page_coverage(html)
             if rows:
                 live_injuries=rows
                 audit['sources']['nfl_official_weekly_injuries']={
-                    'url':NFL_INJURY_URL,'retrieved':True,'rows':len(rows),
+                    'url':NFL_INJURY_URL,'final_url':final_injury_url,'final_url_matches_requested':True,'retrieved':True,'rows':len(rows),
                     'teams_with_rows':sorted({x['team'] for x in rows if x['team']}),
                     'team_table_coverage':coverage,'retrieved_at':utcnow()
                 }
             else:
                 audit['sources']['nfl_official_weekly_injuries']={
-                    'url':NFL_INJURY_URL,'retrieved':False,'status':'NO_PARSEABLE_INJURY_ROWS',
+                    'url':NFL_INJURY_URL,'final_url':final_injury_url,'final_url_matches_requested':True,'retrieved':False,'status':'NO_PARSEABLE_INJURY_ROWS',
                     'team_table_coverage':coverage,'retrieved_at':utcnow()
                 }
         except Exception as e:
