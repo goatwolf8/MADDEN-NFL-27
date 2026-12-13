@@ -209,7 +209,7 @@ def parse_weekly_injury_page(html, url, source_name):
     return out
 
 def audit_weekly_injury_page_coverage(html):
-    """Count official team injury-report tables, including teams with zero listed players."""
+    """Count populated official team tables and explicit no-injury status sections."""
     soup = BeautifulSoup(html, 'html.parser')
     teams = set()
     teams_with_player_tables = set()
