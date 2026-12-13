@@ -1,0 +1,35 @@
+import unittest
+
+from madden27_live_data_pull import NFL_TEAMS, audit_weekly_injury_page_coverage
+
+
+def injury_html(team_codes):
+    parts = ["<!doctype html><html><body>"]
+    for code in team_codes:
+        parts.append(
+            f"<h2>{NFL_TEAMS[code]}</h2>"
+            "<table><thead><tr><th>Player</th><th>Pos</th><th>Injury</th></tr></thead>"
+            "<tbody><tr><td>No players reported</td><td></td><td></td></tr></tbody></table>"
+        )
+    parts.append("</body></html>")
+    return "".join(parts)
+
+
+class InjuryReportCoverageTests(unittest.TestCase):
+    def test_all_32_team_tables_pass_even_when_team_has_no_player_rows(self):
+        audit = audit_weekly_injury_page_coverage(injury_html(sorted(NFL_TEAMS)))
+        self.assertEqual(audit["team_table_count"], 32)
+        self.assertTrue(audit["all_32_team_tables_present"])
+        self.assertEqual(audit["missing_teams"], [])
+
+    def test_missing_team_table_is_reported(self):
+        teams = sorted(NFL_TEAMS)
+        teams.remove("BUF")
+        audit = audit_weekly_injury_page_coverage(injury_html(teams))
+        self.assertEqual(audit["team_table_count"], 31)
+        self.assertFalse(audit["all_32_team_tables_present"])
+        self.assertEqual(audit["missing_teams"], ["BUF"])
+
+
+if __name__ == "__main__":
+    unittest.main()
