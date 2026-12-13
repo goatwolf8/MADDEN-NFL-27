@@ -544,13 +544,18 @@ def normalize_frame(frame: pd.DataFrame, source_name: str, source_uri: str) -> p
     team_name_markers = team_name_markers.str.replace(r"[^A-Z0-9]+", " ", regex=True).str.strip()
     free_agent_markers = {"FA", "FREE AGENT", "FREE AGENTS"}
     explicit_free_agent = raw_team_markers.isin(free_agent_markers) | team_name_markers.isin(free_agent_markers)
-    if "is_free_agent" in df.columns:
-        raw_source_flag = df["is_free_agent"]
-        numeric_source_flag = pd.to_numeric(raw_source_flag, errors="coerce").fillna(0).gt(0)
-        text_source_flag = raw_source_flag.astype("object").where(
-            raw_source_flag.notna(), ""
-        ).astype(str).str.strip().str.lower().isin({"true", "yes", "y"})
-        explicit_free_agent = explicit_free_agent | numeric_source_flag | text_source_flag
+    if "team_source_id" in df.columns:
+        source_team_ids = df["team_source_id"].fillna("").astype(str).str.upper().str.strip()
+        source_team_ids = source_team_ids.str.replace(r"[^A-Z0-9]+", " ", regex=True).str.strip()
+        explicit_free_agent = explicit_free_agent | source_team_ids.isin(free_agent_markers)
+    for flag_column in ("is_free_agent", "source_is_free_agent"):
+        if flag_column in df.columns:
+            raw_source_flag = df[flag_column]
+            numeric_source_flag = pd.to_numeric(raw_source_flag, errors="coerce").fillna(0).gt(0)
+            text_source_flag = raw_source_flag.astype("object").where(
+                raw_source_flag.notna(), ""
+            ).astype(str).str.strip().str.lower().isin({"true", "yes", "y"})
+            explicit_free_agent = explicit_free_agent | numeric_source_flag | text_source_flag
     df["is_free_agent"] = explicit_free_agent.astype(int)
 
     # Do not assume an unknown position is a DB. Leave it unclassified.
@@ -657,7 +662,7 @@ def _ea_player_record(player: Dict[str, Any]) -> Dict[str, Any]:
         "full_name": f"{player.get('firstName', '')} {player.get('lastName', '')}".strip(),
         "position": position, "team_name": team_name, "team_short": team_short,
         "team_source_id": team_source_id, "team_source_abbreviation": team_source_abbreviation,
-        "source_is_free_agent": source_is_free_agent,
+        "source_is_free_agent": source_is_free_agent, "is_free_agent": source_is_free_agent,
         "age": player.get("age"), "height_inches": player.get("height"),
         "weight_lbs": player.get("weight"), "college": player.get("college"),
         "years_pro": player.get("yearsPro"), "jersey_num": player.get("jerseyNum"),
@@ -1758,6 +1763,17 @@ def build_outputs(
     ea_rows = sum(len(r.frame) for r in results if r.source_name == "ea_base")
     ea_base_records = int(len(ea_base_raw))
     free_agents = int(ea_base_raw["is_free_agent"].fillna(0).sum()) if ea_base_result is not None and not ea_base_raw.empty else (0 if ea_base_result is not None else None)
+    def source_distribution(column):
+        if ea_base_raw.empty or column not in ea_base_raw.columns:
+            return {}
+        return {
+            ("[NULL]" if pd.isna(value) else str(value)): int(count)
+            for value, count in ea_base_raw[column].value_counts(dropna=False).items()
+        }
+    ea_base_source_team_id_distribution = source_distribution("team_source_id")
+    ea_base_source_team_abbreviation_distribution = source_distribution("team_source_abbreviation")
+    ea_base_source_team_label_distribution = source_distribution("team_source_label")
+    ea_base_source_free_agent_flag_distribution = source_distribution("source_is_free_agent")
     ea_base_player_ids = ea_base_raw["player_id"].dropna().astype(str) if not ea_base_raw.empty and "player_id" in ea_base_raw else pd.Series(dtype=str)
     ea_base_missing_player_ids = int(ea_base_raw["player_id"].isna().sum()) if not ea_base_raw.empty and "player_id" in ea_base_raw else (ea_base_records if ea_base_result is not None else 0)
     ea_base_missing_names = int(ea_base_raw["full_name"].fillna("").astype(str).str.strip().eq("").sum()) if not ea_base_raw.empty and "full_name" in ea_base_raw else (ea_base_records if ea_base_result is not None else 0)
@@ -1861,6 +1877,10 @@ def build_outputs(
         "ea_base_players_with_all_54_attributes": ea_base_all_attributes,
         "ea_base_players_with_any_attribute_missing": int(ea_base_records - ea_base_all_attributes),
         "ea_base_free_agent_count": free_agents,
+        "ea_base_source_team_id_distribution": ea_base_source_team_id_distribution,
+        "ea_base_source_team_abbreviation_distribution": ea_base_source_team_abbreviation_distribution,
+        "ea_base_source_team_label_distribution": ea_base_source_team_label_distribution,
+        "ea_base_source_free_agent_flag_distribution": ea_base_source_free_agent_flag_distribution,
         "ea_base_free_agent_independent_crosscheck": {"expected_from_recharge_page": 1240, "matches": free_agents == 1240 if ea_base_result is not None else None, "authority": "third-party cross-check only; not a required EA source constraint"},
         "free_agent_count_detected": free_agents,
         "source_row_counts": {r.source_name: len(r.frame) for r in results},
