@@ -210,10 +210,10 @@ POSITION_GROUP_MAP = {
     "QB": "QB", "HB": "RB", "FB": "RB",
     "WR": "WR", "TE": "TE",
     "LT": "OL", "LG": "OL", "C": "OL", "RG": "OL", "RT": "OL", "OL": "OL",
-    "LE": "DL", "RE": "DL", "DT": "DL",
+    "LE": "DL", "RE": "DL", "DT": "DL", "NT": "DL",
     "LEDG": "EDGE", "REDG": "EDGE", "EDGE": "EDGE",
-    "LOLB": "LB", "MLB": "LB", "MIKE": "LB", "SAM": "LB",
-    "WILL": "LB", "ROLB": "LB",
+    "LOLB": "LB", "MLB": "LB", "OLB": "LB", "LILB": "LB", "RILB": "LB",
+    "MIKE": "LB", "SAM": "LB", "WILL": "LB", "ROLB": "LB",
     "CB": "CB", "FS": "S", "SS": "S", "S": "S",
     "K": "ST", "P": "ST", "LS": "ST",
 }
@@ -602,6 +602,7 @@ EA_STAT_MAP = {
     "throwOnTheRun": "throw_on_run_rating", "throwPower": "throw_power_rating",
     "throwUnderPressure": "throw_under_pressure_rating", "toughness": "toughness_rating",
     "trucking": "truck_rating", "zoneCoverage": "zone_cover_rating", "longSnap": "long_snap_rating",
+    "runningStyle": "running_style",
 }
 
 
@@ -624,6 +625,13 @@ def _ea_player_record(player: Dict[str, Any]) -> Dict[str, Any]:
     for i, label in enumerate(superstar[:6], start=1):
         abilities[f"ability_{i}"] = label
     stats = player.get("stats") or {}
+    birth_day = birth_month = birth_year = None
+    raw_birthdate = str(player.get("birthdate") or "").strip()
+    birth_parts = raw_birthdate.split("/")
+    if len(birth_parts) == 3 and all(part.strip().isdigit() for part in birth_parts):
+        month, day, short_year = (int(part.strip()) for part in birth_parts)
+        birth_month, birth_day = month, day
+        birth_year = 2000 + short_year if short_year <= 30 else 1900 + short_year
     record = {
         "player_id": player.get("id"), "first_name": player.get("firstName", ""),
         "last_name": player.get("lastName", ""),
@@ -632,6 +640,8 @@ def _ea_player_record(player: Dict[str, Any]) -> Dict[str, Any]:
         "age": player.get("age"), "height_inches": player.get("height"),
         "weight_lbs": player.get("weight"), "college": player.get("college"),
         "years_pro": player.get("yearsPro"), "jersey_num": player.get("jerseyNum"),
+        "birth_day": birth_day, "birth_month": birth_month, "birth_year": birth_year,
+        "running_style": None,
         "overall": player.get("overallRating"),
         "archetype": (player.get("archetype") or {}).get("label") if isinstance(player.get("archetype"), dict) else player.get("archetype"),
         "iteration": (player.get("iteration") or {}).get("label") if isinstance(player.get("iteration"), dict) else player.get("iteration"),
