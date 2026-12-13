@@ -56,6 +56,15 @@ class LauncherInjuryCoverageTests(unittest.TestCase):
              patch.object(launcher, "MADDEN_AUDIT", paths[3]):
             launcher.validate_refreshes()
 
+    def test_launch_validation_rejects_stale_roster_asset(self):
+        with tempfile.TemporaryDirectory() as td:
+            paths = self.fixture_payloads(td)
+            live = json.loads(Path(paths[2]).read_text(encoding="utf-8"))
+            live["hard_status"]["roster_asset_freshness_confirmed"] = False
+            Path(paths[2]).write_text(json.dumps(live), encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "roster asset is stale"):
+                self.validate_with(paths)
+
     def test_launch_validation_rejects_missing_official_team_report_table(self):
         with tempfile.TemporaryDirectory() as td:
             paths = self.fixture_payloads(td)
