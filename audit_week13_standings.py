@@ -17,5 +17,3 @@ assert (b["MIN"]["wins"],b["MIN"]["losses"],b["MIN"]["conference_rank"])==(9,3,5
 assert (b["NE"]["wins"],b["NE"]["losses"],b["NE"]["conference_rank"])==(7,5,7) and b["CLE"]["conference_rank"]==8
 assert b["MIN"]["last_completed_game"]["week"]==14 and b["NE"]["last_completed_game"]["week"]==14
 print("PASS: 32 teams; 8 divisions; two complete conference rank sets; W-L-T/PCT/PF-PA; Week 13 cutoff; Week 14 latest-game separation.")
-
-----------------------------------------------------------------------------------------------------
