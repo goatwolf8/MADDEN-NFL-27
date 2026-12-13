@@ -540,9 +540,10 @@ def normalize_frame(frame: pd.DataFrame, source_name: str, source_uri: str) -> p
     # Only an explicit free-agent marker (or an explicit source flag) qualifies;
     # otherwise missing team assignment must remain visible to the dataset audit.
     team_name_markers = df["team_name"].fillna("").astype(str).str.upper()
-    raw_team_markers = raw_team.where(raw_team.ne(""), team_name_markers)
-    raw_team_markers = raw_team_markers.str.replace(r"[^A-Z0-9]+", " ", regex=True).str.strip()
-    explicit_free_agent = raw_team_markers.isin({"FA", "FREE AGENT", "FREE AGENTS"})
+    raw_team_markers = raw_team.str.replace(r"[^A-Z0-9]+", " ", regex=True).str.strip()
+    team_name_markers = team_name_markers.str.replace(r"[^A-Z0-9]+", " ", regex=True).str.strip()
+    free_agent_markers = {"FA", "FREE AGENT", "FREE AGENTS"}
+    explicit_free_agent = raw_team_markers.isin(free_agent_markers) | team_name_markers.isin(free_agent_markers)
     if "is_free_agent" in df.columns:
         raw_source_flag = df["is_free_agent"]
         numeric_source_flag = pd.to_numeric(raw_source_flag, errors="coerce").fillna(0).gt(0)
