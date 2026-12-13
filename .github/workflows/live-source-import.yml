@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/live-source-import.yml"
+      - "madden27_live_data_pull.py"
   workflow_dispatch:
 
 permissions:
@@ -44,8 +45,8 @@ jobs:
       - name: Report import outcomes
         if: always()
         run: |
-          echo "NFL live-data pull outcome: \${{ steps.nfl-live.outcome }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "League Station import outcome: \${{ steps.league-station.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "NFL live-data pull outcome: ${{ steps.nfl-live.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "League Station import outcome: ${{ steps.league-station.outcome }}" >> "$GITHUB_STEP_SUMMARY"
           if [ -f madden27_live_data/live_data_pull_audit.json ]; then
             echo "NFL hard-status audit:" >> "$GITHUB_STEP_SUMMARY"
             python -c "import json; print(json.dumps(json.load(open('madden27_live_data/live_data_pull_audit.json')).get('hard_status', {}), indent=2))" >> "$GITHUB_STEP_SUMMARY"
@@ -53,4 +54,10 @@ jobs:
           if [ -f madden27_league_station_import/madden27_validation_report.json ]; then
             echo "League Station validation report:" >> "$GITHUB_STEP_SUMMARY"
             python -c "import json; p=json.load(open('madden27_league_station_import/madden27_validation_report.json')); keys=['league_station_team_pages_read','league_station_team_pages_match_hub_snapshot','league_station_pages_have_no_duplicates','league_station_pages_have_complete_ids','league_station_pages_single_iteration','league_station_pages_same_iteration','warnings']; print(json.dumps({k:p.get(k) for k in keys}, indent=2))" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Mark the run failed if either import failed
+        if: always()
+        run: |
+          if [ "${{ steps.nfl-live.outcome }}" != "success" ] || [ "${{ steps.league-station.outcome }}" != "success" ]; then
+            exit 1
           fi
