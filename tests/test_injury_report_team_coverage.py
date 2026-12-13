@@ -1,6 +1,7 @@
 import unittest
 
-from madden27_live_data_pull import NFL_TEAMS, audit_weekly_injury_page_coverage, nfl_injury_url_matches, official_injury_report_is_imported, parse_weekly_injury_page
+import pandas as pd
+from madden27_live_data_pull import NFL_TEAMS, audit_weekly_injury_page_coverage, nfl_injury_url_matches, official_injury_report_is_imported, parse_weekly_injury_page, scheduled_team_scope_from_games, normalize_nfl_team_code
 
 
 def injury_html(team_codes):
@@ -30,7 +31,38 @@ class InjuryReportCoverageTests(unittest.TestCase):
         audit = audit_weekly_injury_page_coverage(injury_html(sorted(NFL_TEAMS)))
         self.assertEqual(audit["team_table_count"], 32)
         self.assertTrue(audit["all_32_team_tables_present"])
+        self.assertTrue(audit["all_expected_team_reports_present"])
         self.assertEqual(audit["missing_teams"], [])
+
+    def test_week14_schedule_scope_excludes_bye_teams_and_normalizes_rams_code(self):
+        games = pd.DataFrame({
+            "season": [2026] * 15,
+            "game_type": ["REG"] * 15,
+            "week": [14] * 15,
+            "away_team": ["TB", "NO", "KC", "ATL", "TEN", "CHI", "DEN", "IND", "HOU", "LAC", "NYG", "LA", "BUF", "PIT", "MIN"],
+            "home_team": ["BAL", "CAR", "CIN", "CLE", "DET", "MIA", "NYJ", "PHI", "WAS", "LV", "SEA", "SF", "GB", "JAX", "NE"],
+        })
+        scope = scheduled_team_scope_from_games(games, 2026, "REG", 14)
+        self.assertEqual(scope["scheduled_team_count"], 30)
+        self.assertEqual(scope["bye_teams"], ["ARI", "DAL"])
+        self.assertIn("LAR", scope["scheduled_teams"])
+        self.assertEqual(normalize_nfl_team_code("LA"), "LAR")
+
+    def test_thirty_scheduled_team_reports_pass_when_two_teams_are_on_bye(self):
+        expected = sorted(set(NFL_TEAMS) - {"ARI", "DAL"})
+        audit = audit_weekly_injury_page_coverage(injury_html(expected), expected)
+        self.assertEqual(audit["team_table_count"], 30)
+        self.assertTrue(audit["all_expected_team_reports_present"])
+        self.assertFalse(audit["all_32_team_tables_present"])
+        self.assertEqual(audit["missing_teams"], [])
+        self.assertEqual(audit["bye_teams"], ["ARI", "DAL"])
+
+    def test_missing_scheduled_team_is_still_a_coverage_failure(self):
+        expected = sorted(set(NFL_TEAMS) - {"ARI", "DAL"})
+        actual = [team for team in expected if team != "BUF"]
+        audit = audit_weekly_injury_page_coverage(injury_html(actual), expected)
+        self.assertFalse(audit["all_expected_team_reports_present"])
+        self.assertEqual(audit["missing_teams"], ["BUF"])
 
     def test_explicit_no_injuries_reported_text_counts_as_team_coverage(self):
         html = (
@@ -79,11 +111,19 @@ class InjuryReportCoverageTests(unittest.TestCase):
         self.assertIn("BUF", audit["missing_teams"])
 
     def test_complete_explicit_no_injury_report_counts_as_imported_without_player_rows(self):
-        coverage = {"all_32_team_tables_present": True}
+        coverage = {"all_expected_team_reports_present": True}
         self.assertTrue(official_injury_report_is_imported([], coverage))
 
+    def test_complete_scheduled_team_report_is_imported_even_when_bye_teams_are_absent(self):
+        coverage = {"all_expected_team_reports_present": True, "bye_teams": ["ARI", "DAL"]}
+        self.assertTrue(official_injury_report_is_imported([], coverage))
+
+    def test_partial_injury_report_does_not_count_as_imported(self):
+        coverage = {"all_expected_team_reports_present": False}
+        self.assertFalse(official_injury_report_is_imported([{"player": "Player"}], coverage))
+
     def test_partial_empty_injury_report_does_not_count_as_imported(self):
-        coverage = {"all_32_team_tables_present": False}
+        coverage = {"all_expected_team_reports_present": False}
         self.assertFalse(official_injury_report_is_imported([], coverage))
 
     def test_missing_team_table_is_reported(self):
