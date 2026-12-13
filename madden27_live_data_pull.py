@@ -222,7 +222,7 @@ def main():
         SEASON=int(schedule_context['season']); WEEK=schedule_context['week']; GAME_TYPE=schedule_context['game_type']
         ROSTER_URL=f'https://github.com/nflverse/nflverse-data/releases/download/rosters/roster_{SEASON}.csv'
         INJURY_ARCHIVE_URL=f'https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_{SEASON}.csv'
-        NFL_INJURY_URL=(f'https://www.nfl.com/injuries/league/{SEASON}/{GAME_TYPE}{WEEK}' if schedule_context['weekly_report_expected'] else None)
+        NFL_INJURY_URL=(f'https://www.nfl.com/injuries/league/{SEASON}/{GAME_TYPE.lower()}{WEEK}' if schedule_context['weekly_report_expected'] else None)
         audit.update({'season':SEASON,'week':WEEK,'game_type':GAME_TYPE,'schedule_context':schedule_context})
         audit['sources']['nflverse_schedule']={'url':SCHEDULE_URL,'retrieved':True,'retrieved_at':utcnow(),'status':schedule_context['status']}
     except Exception as e:
