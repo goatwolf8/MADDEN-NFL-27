@@ -629,9 +629,21 @@ def _ea_player_record(player: Dict[str, Any]) -> Dict[str, Any]:
     raw_birthdate = str(player.get("birthdate") or "").strip()
     birth_parts = raw_birthdate.split("/")
     if len(birth_parts) == 3 and all(part.strip().isdigit() for part in birth_parts):
-        month, day, short_year = (int(part.strip()) for part in birth_parts)
-        birth_month, birth_day = month, day
-        birth_year = 2000 + short_year if short_year <= 30 else 1900 + short_year
+        month_text, day_text, year_text = (part.strip() for part in birth_parts)
+        month, day = int(month_text), int(day_text)
+        if len(year_text) == 4:
+            parsed_year = int(year_text)
+        elif len(year_text) == 2:
+            short_year = int(year_text)
+            parsed_year = 2000 + short_year if short_year <= 30 else 1900 + short_year
+        else:
+            parsed_year = None
+        if parsed_year is not None:
+            try:
+                datetime(parsed_year, month, day)
+                birth_month, birth_day, birth_year = month, day, parsed_year
+            except ValueError:
+                pass
     record = {
         "player_id": player.get("id"), "first_name": player.get("firstName", ""),
         "last_name": player.get("lastName", ""),
