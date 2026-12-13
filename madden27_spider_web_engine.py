@@ -705,6 +705,35 @@ def read_ea_public_ratings(source_uri: str, timeout: int = 30) -> SourceResult:
     return SourceResult("ea_base", source_uri, "ea_next_data_json", frame, utc_now())
 
 
+def parse_league_station_hub_snapshot(page_text: str) -> Dict[str, str]:
+    """Extract the hub's explicitly published current Madden update iteration."""
+    match = re.search(
+        r"after the (Week \\d+) ratings update, ([A-Za-z]+ \\d{1,2}, \\d{4})",
+        page_text,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        raise ValueError("League Station hub did not expose one unambiguous current week/date snapshot.")
+    week = re.sub(r"[^a-z0-9]+", "_", match.group(1).lower()).strip("_")
+    parsed_date = None
+    for date_format in ("%B %d, %Y", "%b %d, %Y"):
+        try:
+            parsed_date = datetime.strptime(match.group(2), date_format).strftime("%Y_%m_%d")
+            break
+        except ValueError:
+            continue
+    if parsed_date is None:
+        raise ValueError(f"Unrecognized League Station hub snapshot date: {match.group(2)}")
+    return {"iteration": f"{week}_{parsed_date}", "week": match.group(1), "date": match.group(2)}
+
+
+def league_station_pages_match_hub_snapshot(hub_iteration: Optional[str], page_audit: Dict[str, Any]) -> bool:
+    """Only accept team pages when every imported page matches the hub's current iteration."""
+    if not hub_iteration or len(page_audit) != 32:
+        return False
+    return all(item.get("iteration_values") == [hub_iteration] for item in page_audit.values())
+
+
 def extract_league_station_player_ids(html: str) -> Dict[str, str]:
     """Map public League Station player profile links to player IDs by name."""
     soup = BeautifulSoup(html, "html.parser")
@@ -1833,6 +1862,19 @@ def main() -> int:
     )
 
     sources = dict(args.source)
+    league_station_hub_snapshot = None
+    if args.use_league_station_32_team_rosters:
+        try:
+            hub_response = requests.get(
+                "https://www.leaguestation.com/madden/ratings?week=launch",
+                headers={"User-Agent": "Mozilla/5.0 (compatible; Madden27SpiderWebEngine/1.0)"},
+                timeout=args.timeout,
+            )
+            hub_response.raise_for_status()
+            league_station_hub_snapshot = parse_league_station_hub_snapshot(hub_response.text)
+            LOG.info("League Station hub current snapshot: %s", league_station_hub_snapshot["iteration"])
+        except Exception as exc:
+            LOG.error("League Station hub snapshot verification failed: %s", exc)
     if args.use_default_sources:
         for name, uri in DEFAULT_SOURCES.items():
             if args.skip_mut and name == "mut_gg":
@@ -1862,6 +1904,13 @@ def main() -> int:
         return 2
 
     report = build_outputs(results, Path(args.outdir), expected_count=args.expected_count)
+    report["league_station_hub_snapshot"] = league_station_hub_snapshot
+    report["league_station_team_pages_match_hub_snapshot"] = league_station_pages_match_hub_snapshot(
+        league_station_hub_snapshot.get("iteration") if league_station_hub_snapshot else None,
+        report.get("league_station_team_page_audit", {}),
+    )
+    if args.use_league_station_32_team_rosters and league_station_hub_snapshot is None:
+        failures["league_station_hub"] = "Current hub week/date could not be verified."
     report["source_failures"] = failures
     report_path = Path(args.outdir) / "madden27_validation_report.json"
     report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
