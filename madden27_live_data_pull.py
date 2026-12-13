@@ -237,7 +237,17 @@ def parse_weekly_injury_page(html, url, source_name):
         cols={str(c).strip().lower():c for c in df.columns}
         pc=next((cols[k] for k in cols if 'player' in k),None)
         if pc is None: continue
-        def col(keys): return next((cols[k] for k in cols if any(x in k for x in keys)),None)
+        def col(keys):
+            # Prefer exact headers before aliases. In particular, a generic
+            # "status" substring must never select "Practice Status" when
+            # resolving the separate "Game Status" field.
+            for key in keys:
+                if key in cols:
+                    return cols[key]
+            return next(
+                (cols[k] for k in cols if any(x != 'status' and x in k for x in keys)),
+                None,
+            )
         for _,r in df.iterrows():
             player=str(r.get(pc,'')).strip()
             if not player or player.lower()=='nan': continue
