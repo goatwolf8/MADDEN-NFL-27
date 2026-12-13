@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/live-source-import.yml"
       - "madden27_live_data_pull.py"
+      - "madden27_spider_web_engine.py"
   workflow_dispatch:
 
 permissions:
@@ -28,6 +29,10 @@ jobs:
         id: nfl-live
         continue-on-error: true
         run: python madden27_live_data_pull.py --outdir madden27_live_data
+      - name: Import official EA launch ratings base dataset
+        id: ea-base
+        continue-on-error: true
+        run: python madden27_spider_web_engine.py --source "ea_base=https://www.ea.com/games/madden-nfl/ratings?iteration=1-base" --expected-count 3111 --outdir madden27_ea_base_import
       - name: Import the current League Station 32-team snapshot
         id: league-station
         continue-on-error: true
@@ -39,6 +44,7 @@ jobs:
           name: madden27-live-source-import
           path: |
             madden27_live_data/
+            madden27_ea_base_import/
             madden27_league_station_import/
           if-no-files-found: warn
           retention-days: 14
@@ -46,18 +52,23 @@ jobs:
         if: always()
         run: |
           echo "NFL live-data pull outcome: ${{ steps.nfl-live.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "EA base import outcome: ${{ steps.ea-base.outcome }}" >> "$GITHUB_STEP_SUMMARY"
           echo "League Station import outcome: ${{ steps.league-station.outcome }}" >> "$GITHUB_STEP_SUMMARY"
           if [ -f madden27_live_data/live_data_pull_audit.json ]; then
             echo "NFL hard-status audit:" >> "$GITHUB_STEP_SUMMARY"
             python -c "import json; print(json.dumps(json.load(open('madden27_live_data/live_data_pull_audit.json')).get('hard_status', {}), indent=2))" >> "$GITHUB_STEP_SUMMARY"
           fi
+          if [ -f madden27_ea_base_import/madden27_validation_report.json ]; then
+            echo "EA base validation:" >> "$GITHUB_STEP_SUMMARY"
+            python -c "import json; p=json.load(open('madden27_ea_base_import/madden27_validation_report.json')); keys=['ea_base_dataset_status','ea_base_rows_extracted','ea_base_expected_rows','ea_base_iteration_label_valid','ea_base_source_iteration_labels','source_failures']; print(json.dumps({k:p.get(k) for k in keys}, indent=2))" >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ -f madden27_league_station_import/madden27_validation_report.json ]; then
             echo "League Station validation report:" >> "$GITHUB_STEP_SUMMARY"
-            python -c "import json; p=json.load(open('madden27_league_station_import/madden27_validation_report.json')); keys=['league_station_team_pages_read','league_station_team_pages_match_hub_snapshot','league_station_pages_have_no_duplicates','league_station_pages_have_complete_ids','league_station_pages_single_iteration','league_station_pages_same_iteration','warnings']; print(json.dumps({k:p.get(k) for k in keys}, indent=2))" >> "$GITHUB_STEP_SUMMARY"
+            python -c "import json; p=json.load(open('madden27_league_station_import/madden27_validation_report.json')); keys=['league_station_team_pages_read','league_station_team_pages_match_hub_snapshot','league_station_pages_have_no_duplicates','league_station_pages_have_complete_ids','league_station_pages_single_iteration','league_station_pages_same_iteration','warnings','source_failures']; print(json.dumps({k:p.get(k) for k in keys}, indent=2))" >> "$GITHUB_STEP_SUMMARY"
           fi
-      - name: Mark the run failed if either import failed
+      - name: Mark the run failed if any source import failed
         if: always()
         run: |
-          if [ "${{ steps.nfl-live.outcome }}" != "success" ] || [ "${{ steps.league-station.outcome }}" != "success" ]; then
+          if [ "${{ steps.nfl-live.outcome }}" != "success" ] || [ "${{ steps.ea-base.outcome }}" != "success" ] || [ "${{ steps.league-station.outcome }}" != "success" ]; then
             exit 1
           fi
