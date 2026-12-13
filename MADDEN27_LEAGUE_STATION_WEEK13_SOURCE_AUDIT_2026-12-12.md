@@ -59,3 +59,17 @@
 - League Station Madden 27 hub: https://www.leaguestation.com/madden/ratings?week=launch
 - Cincinnati Bengals team page (indexed result showed Week 12 / Dec. 4): https://www.leaguestation.com/madden/ratings/madden-27/cincinnati-bengals\n- Kansas City Chiefs team page (indexed result showed Week 12 / Dec. 4): https://www.leaguestation.com/madden/ratings/madden-27/kansas-city-chiefs\n- Los Angeles Rams team page (indexed result showed Week 12 / Dec. 4): https://www.leaguestation.com/madden/ratings/madden-27/los-angeles-rams
 - Repository team-page URL map: `madden27_spider_web_engine.py` / `LEAGUE_STATION_TEAM_URLS`
+
+## Recheck — December 13, 2026
+
+The public hub still identifies the current update as **Week 13, Dec 11, 2026**:
+- Hub: https://www.leaguestation.com/madden/ratings?week=launch
+
+A fresh source check still finds team pages on mixed iterations:
+- Kansas City Chiefs: **Week 12, Dec 4, 2026** — https://www.leaguestation.com/madden/ratings/madden-27/kansas-city-chiefs
+- Los Angeles Rams: **Week 12, Dec 4, 2026** — https://www.leaguestation.com/madden/ratings/madden-27/los-angeles-rams
+- Los Angeles Chargers: **Week 12, Dec 4, 2026** — https://www.leaguestation.com/madden/ratings/madden-27/los-angeles-chargers
+- Cincinnati Bengals: **Week 13, Dec 11, 2026** — https://www.leaguestation.com/madden/ratings/madden-27/cincinnati-bengals
+- Philadelphia Eagles: **Week 13, Dec 11, 2026** — https://www.leaguestation.com/madden/ratings/madden-27/philadelphia-eagles
+
+**Result:** [VERIFIED] At least three team pages are stale relative to the hub. The 32-team League Station import must remain blocked; do not combine Week 12 pages with the Week 13 snapshot. This is source-page evidence, not a claim that all 32 pages were rechecked individually.
