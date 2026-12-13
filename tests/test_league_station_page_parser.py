@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from madden27_spider_web_engine import read_source
+from madden27_spider_web_engine import read_source, SourceResult, audit_league_station_team_duplicates
 
 HTML='''<!doctype html><html><body>
 <h1>Cincinnati Bengals Madden 27 Player Ratings</h1>
@@ -64,5 +64,26 @@ class LeagueStationPageParserTests(unittest.TestCase):
             path.write_text(no_date)
             with self.assertRaisesRegex(ValueError, "snapshot week/date is unverified"):
                 read_source("league_station_team_CIN", str(path))
+
+
+    def test_team_page_set_detects_cross_team_duplicate_player_ids_and_keys(self):
+        import pandas as pd
+        first = SourceResult(
+            "league_station_team_CIN", "https://example.test/cin", "html_table",
+            pd.DataFrame([
+                {"player_id": "123", "player_key": "id:123", "full_name": "Player One"},
+                {"player_id": "456", "player_key": "id:456", "full_name": "Player Two"},
+            ]), "2026-12-11T00:00:00+00:00",
+        )
+        second = SourceResult(
+            "league_station_team_PIT", "https://example.test/pit", "html_table",
+            pd.DataFrame([
+                {"player_id": "123", "player_key": "id:123", "full_name": "Player One"},
+            ]), "2026-12-11T00:00:00+00:00",
+        )
+        self.assertEqual(
+            audit_league_station_team_duplicates([first, second]),
+            {"duplicate_player_ids": 1, "duplicate_player_keys": 1},
+        )
 
 if __name__=='__main__': unittest.main()
