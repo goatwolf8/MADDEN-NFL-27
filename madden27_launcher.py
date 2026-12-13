@@ -63,7 +63,7 @@ def validate_refreshes() -> None:
     if live_status.get("weekly_report_expected"):
         expected_injury_url = (
             f"https://www.nfl.com/injuries/league/{live.get('season')}/"
-            f"{live.get('game_type')}{live.get('week')}"
+            f"{str(live.get('game_type')).lower()}{live.get('week')}"
         )
         official_source = live.get("sources", {}).get("nfl_official_weekly_injuries", {})
         if official_source.get("url") != expected_injury_url:
