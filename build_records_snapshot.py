@@ -84,5 +84,3 @@ obj={
 }
 Path('madden27_nfl_records_2026_through_week13.json').write_text(json.dumps(obj,indent=2)+'\n')
 print('Wrote',len(records),'team records')
-
-----------------------------------------------------------------------------------------------------
