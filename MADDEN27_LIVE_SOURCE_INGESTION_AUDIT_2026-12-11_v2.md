@@ -82,5 +82,3 @@ The missing step is **payload retrieval**, not the absence of a source or an imp
 - Official NFL Week 14 status article: https://www.nfl.com/news/nfl-week-14-injury-report-2026-season
 - Separate partial extract: `madden27_week14_official_designations_partial.csv`
 - nflverse roster field documentation: https://py.sportsdataverse.org/docs/nfl/reference/loaders/other
-
-----------------------------------------------------------------------------------------------------
