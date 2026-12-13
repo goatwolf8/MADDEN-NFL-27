@@ -9,7 +9,7 @@ def payload(items, total, page_size=2):
             "ratingDetails": {
                 "totalItems": total,
                 "pageSize": page_size,
-                "items": items,
+                "items": [dict(item, iteration=item.get("iteration", {"label": "Launch Ratings"})) for item in items],
             }
         }
     }
@@ -60,7 +60,7 @@ class EAPaginationIntegrityTests(unittest.TestCase):
             "pageProps": {
                 "ratingDetails": {
                     "totalItems": 5,
-                    "items": [{"id": "1"}, {"id": "2"}, {"id": "3"}],
+                    "items": [{"id": "1", "iteration": {"label": "Launch Ratings"}}, {"id": "2", "iteration": {"label": "Launch Ratings"}}, {"id": "3", "iteration": {"label": "Launch Ratings"}}],
                 }
             }
         }
@@ -68,13 +68,36 @@ class EAPaginationIntegrityTests(unittest.TestCase):
             "pageProps": {
                 "ratingDetails": {
                     "totalItems": 5,
-                    "items": [{"id": "4"}, {"id": "5"}],
+                    "items": [{"id": "4", "iteration": {"label": "Launch Ratings"}}, {"id": "5", "iteration": {"label": "Launch Ratings"}}],
                 }
             }
         }
         items, total = collect_ea_rating_pages(first, lambda page_number: second)
         self.assertEqual(total, 5)
         self.assertEqual(len(items), 5)
+
+    def test_rejects_mixed_iteration_labels_across_pages(self):
+        with self.assertRaisesRegex(RuntimeError, "iteration label changed across pages"):
+            collect_ea_rating_pages(
+                payload([{"id": "1"}, {"id": "2"}], 4),
+                lambda page_number: payload([
+                    {"id": "3", "iteration": {"label": "Week 12"}},
+                    {"id": "4", "iteration": {"label": "Week 12"}},
+                ], 4),
+            )
+
+    def test_rejects_missing_iteration_labels(self):
+        first = {
+            "pageProps": {
+                "ratingDetails": {
+                    "totalItems": 2,
+                    "pageSize": 2,
+                    "items": [{"id": "1"}, {"id": "2"}],
+                }
+            }
+        }
+        with self.assertRaisesRegex(RuntimeError, "missing iteration labels"):
+            collect_ea_rating_pages(first, lambda page_number: self.fail("No second page expected"))
 
     def test_uses_reported_page_size_instead_of_fixed_100(self):
         items, total = collect_ea_rating_pages(
