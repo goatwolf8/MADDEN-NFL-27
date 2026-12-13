@@ -213,7 +213,7 @@ def audit_weekly_injury_page_coverage(html):
     )
     for no_injury_text in soup.find_all(string=re.compile(r'No Injuries Reported', re.IGNORECASE)):
         team_heading = no_injury_text.parent.find_previous(
-            ['h1', 'h2', 'h3', 'h4', 'h5', 'strong', 'b'], limit=18
+            ['h1', 'h2', 'h3', 'h4', 'h5', 'strong', 'b']
         )
         team = team_code_from_heading(team_heading.get_text(' ', strip=True)) if team_heading else ''
         if not team:
