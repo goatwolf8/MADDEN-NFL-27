@@ -785,7 +785,7 @@ def ea_base_iteration_labels_valid(frame: pd.DataFrame) -> bool:
     if labels.isna().any() or len(labels) != len(frame):
         return False
     normalized = {
-        re.sub(r"\\s+", " ", str(value or "")).strip().casefold()
+        re.sub(r"\s+", " ", str(value or "")).strip().casefold()
         for value in labels.astype(str).tolist()
     }
     return normalized == {"launch ratings"}
