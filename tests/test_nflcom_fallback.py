@@ -22,5 +22,3 @@ class NFLComFallbackTests(unittest.TestCase):
         self.assertEqual(rows,{})
 
 if __name__=='__main__': unittest.main()
-
-----------------------------------------------------------------------------------------------------
