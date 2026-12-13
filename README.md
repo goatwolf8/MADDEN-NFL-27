@@ -18,6 +18,7 @@ The launcher rebuilds the canonical EA dataset from that audited classification 
 - All 32 NFL team groups.
 - All 1,240 teamless records reconciled as launch free agents; no unexplained teamless records.
 - 32 complete Team OVR profiles, each covering all 11 units.
+- 53 of 54 modeled Madden attributes are populated across the 3,111-player EA base; `long_snap_rating` is [UNKNOWN] in the EA source and remains NULL rather than being fabricated.
 - Current-season 32-team NFL roster coverage and current-week official injury coverage for all scheduled teams.
 
 If any required gate fails, the launcher refuses to open on stale or incomplete data.
