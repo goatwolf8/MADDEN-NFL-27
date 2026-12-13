@@ -29,11 +29,10 @@ jobs:
       - name: Check browser JavaScript syntax
         run: |
           python - <<'PY'
-          import re
           from pathlib import Path
           html = Path("Madden27_Spider_Web_Engine.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script[^>]*>([\\s\\S]*?)</script>", html, re.I)
-          assert scripts, "No browser script block found"
-          Path("/tmp/madden27-ui.js").write_text("\\n".join(scripts), encoding="utf-8")
+          start = html.index("<script>") + len("<script>")
+          end = html.rindex("</script>")
+          Path("/tmp/madden27-ui.js").write_text(html[start:end], encoding="utf-8")
           PY
           node --check /tmp/madden27-ui.js
