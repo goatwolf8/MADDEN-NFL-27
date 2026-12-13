@@ -34,5 +34,3 @@ class TeamOVRIterationIsolationTests(unittest.TestCase):
         self.assertEqual(team['team_overall_status'],'SNAPSHOT_SELECTION_REQUIRED')
 
 if __name__=='__main__': unittest.main()
-
-----------------------------------------------------------------------------------------------------
