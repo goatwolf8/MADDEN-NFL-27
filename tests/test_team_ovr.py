@@ -56,5 +56,3 @@ assert all(t['team_overall']==expected for t in rn['teams'])
 for t in rn['teams']:
     assert abs(sum(t['unit_contributions'].values())-expected_exact)<1e-5
 print('PASS: non-uniform weighted calculation matches independent raw-weight formula.')
-
-----------------------------------------------------------------------------------------------------
