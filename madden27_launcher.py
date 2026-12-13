@@ -72,11 +72,17 @@ def validate_refreshes() -> None:
             raise RuntimeError("NFL.com injury report URL does not match the resolved season/game-type/week.")
         if official_source.get("final_url_matches_requested") is not True:
             raise RuntimeError("NFL.com redirected away from the exact requested season/game-type/week injury report.")
-        if not live_status.get("official_injury_report_32_team_coverage"):
+        expected_coverage = live_status.get(
+            "official_injury_report_expected_team_coverage",
+            live_status.get("official_injury_report_32_team_coverage", False),
+        )
+        if not expected_coverage:
             missing = live_status.get("official_injury_report_missing_teams", [])
+            bye = live_status.get("official_injury_report_bye_teams", [])
             raise RuntimeError(
-                f"Official NFL.com injury report coverage is incomplete; missing team tables: {missing}. "
-                "Injury status remains UNKNOWN for uncovered teams."
+                f"Official NFL.com injury report coverage is incomplete for scheduled teams; "
+                f"missing team tables: {missing}; bye teams excluded from this week's report: {bye}. "
+                "Injury status remains UNKNOWN for uncovered scheduled teams."
             )
     if not live_status.get("refresh_acceptable_for_open"):
         raise RuntimeError("NFL live-data refresh did not pass its launch acceptance check.")
