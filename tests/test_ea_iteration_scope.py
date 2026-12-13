@@ -16,6 +16,10 @@ class EAIterationScopeTests(unittest.TestCase):
             validate_ea_base_source_uri('https://www.ea.com/games/madden-nfl/ratings')
         with self.assertRaisesRegex(ValueError, 'must explicitly include iteration=1-base'):
             validate_ea_base_source_uri('https://www.ea.com/games/madden-nfl/ratings?iteration=week-13')
+        with self.assertRaisesRegex(ValueError, 'canonical HTTPS ratings URL'):
+            validate_ea_base_source_uri('https://example.com/games/madden-nfl/ratings?iteration=1-base')
+        with self.assertRaisesRegex(ValueError, 'canonical HTTPS ratings URL'):
+            validate_ea_base_source_uri('http://www.ea.com/games/madden-nfl/ratings?iteration=1-base')
 
     def test_non_base_iteration_is_not_rewritten(self):
         frame=pd.DataFrame({'iteration':['Week 13','Launch Ratings']})
