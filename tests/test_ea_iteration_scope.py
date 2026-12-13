@@ -25,5 +25,3 @@ class EAIterationScopeTests(unittest.TestCase):
         self.assertEqual(result.loc[0,'source_iteration_label'],'Launch Ratings')
 
 if __name__=='__main__': unittest.main()
-
-----------------------------------------------------------------------------------------------------
