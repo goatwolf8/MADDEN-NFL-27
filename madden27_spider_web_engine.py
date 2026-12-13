@@ -207,12 +207,12 @@ ALIASES: Dict[str, str] = {
 }
 
 POSITION_GROUP_MAP = {
-    "QB": "QB", "HB": "RB", "FB": "RB",
+    "QB": "QB", "HB": "RB", "FB": "RB", "RB": "RB",
     "WR": "WR", "TE": "TE",
     "LT": "OL", "LG": "OL", "C": "OL", "RG": "OL", "RT": "OL", "OL": "OL",
-    "LE": "DL", "RE": "DL", "DT": "DL", "NT": "DL",
+    "LE": "DL", "RE": "DL", "DT": "DL", "NT": "DL", "DL": "DL",
     "LEDG": "EDGE", "REDG": "EDGE", "EDGE": "EDGE",
-    "LOLB": "LB", "MLB": "LB", "OLB": "LB", "LILB": "LB", "RILB": "LB",
+    "LB": "LB", "LOLB": "LB", "MLB": "LB", "OLB": "LB", "LILB": "LB", "RILB": "LB",
     "MIKE": "LB", "SAM": "LB", "WILL": "LB", "ROLB": "LB",
     "CB": "CB", "FS": "S", "SS": "S", "S": "S",
     "K": "ST", "P": "ST", "LS": "ST",
