@@ -1759,9 +1759,9 @@ def build_outputs(
     ea_base_unclassified_positions = int(ea_base_raw["position_group"].isna().sum()) if not ea_base_raw.empty else 0
     ea_base_unknown_position_values = sorted(ea_base_raw.loc[ea_base_raw["position_group"].isna(), "position"].fillna("UNKNOWN").astype(str).unique().tolist()) if not ea_base_raw.empty else []
     ea_base_teams_covered = sum(1 for count in ea_base_team_counts.values() if count > 0)
-    ea_base_iteration_label_valid = ea_base_iteration_labels_valid(ea_base_raw)
+    ea_base_iteration_label_ok = ea_base_iteration_labels_valid(ea_base_raw)
     ea_base_rowset_status = ("NOT_IMPORTED" if ea_base_result is None else
-        "VERIFIED_COMPLETE" if ea_base_iteration_label_valid and ea_base_records == expected_count and ea_base_player_ids.nunique() == ea_base_records
+        "VERIFIED_COMPLETE" if ea_base_iteration_label_ok and ea_base_records == expected_count and ea_base_player_ids.nunique() == ea_base_records
         and ea_base_missing_player_ids == 0 and ea_base_missing_names == 0 and ea_base_duplicate_ids == 0
         and ea_base_duplicate_keys == 0 and ea_base_teams_covered == 32 and ea_base_missing_team_assignments == 0
         and ea_base_invalid_team_assignments == 0 and ea_base_unclassified_positions == 0 else "INCOMPLETE")
@@ -1824,7 +1824,7 @@ def build_outputs(
         "difference_vs_expected_base_roster": None,
         "records_by_iteration": iteration_counts,
         "ea_base_source_iteration_labels": sorted({str(v) for r in results if r.source_name == "ea_base" and "source_iteration_label" in r.frame for v in r.frame["source_iteration_label"].dropna().astype(str) if v.strip()}),
-        "ea_base_iteration_label_valid": ea_base_iteration_label_valid(ea_base_raw),
+        "ea_base_iteration_label_valid": ea_base_iteration_label_ok,
         "ea_base_iteration_scope_rule": "When the requested EA URL explicitly contains iteration=1-base, canonical iteration is set to base from the query; the EA display label is preserved separately as source_iteration_label.",
         "ea_base_rows_extracted": ea_rows,
         "ea_base_dataset_status": ea_base_dataset_status,
