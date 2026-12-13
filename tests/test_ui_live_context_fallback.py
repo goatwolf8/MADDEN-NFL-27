@@ -19,6 +19,8 @@ class UILiveContextFallbackTests(unittest.TestCase):
         self.assertIn("injuryAgeHours<=30", html)
         self.assertIn("h.roster_asset_freshness_confirmed", html)
         self.assertIn("h.official_injury_report_32_team_coverage", html)
+        self.assertIn("rosterFileMatches", html)
+        self.assertIn("injuryFileMatches", html)
 
 
 if __name__ == "__main__":
