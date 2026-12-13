@@ -36,5 +36,3 @@ Synthetic test records were held in `/tmp` test harnesses only and were not adde
 - Team Overall remains blocked: preserved raw weights total 102 and no approved 100-point allocation exists.
 - The exact-week schedule selector is implemented, but dynamic player-by-player cross-position matchup scoring and the original matchup tally rules are not complete. This build does not replace them with an invented permanent matchup matrix.
 - No GitHub commit or push was made.
-
-----------------------------------------------------------------------------------------------------
