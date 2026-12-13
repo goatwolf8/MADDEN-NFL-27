@@ -39,5 +39,3 @@ The fallback reads the NFL.com `/schedules/{season}/by-week/week-{week}` pages f
 - NFL.com 2026 weekly schedule example: https://www.nfl.com/schedules/2026/by-week/week-14
 - NFL.com standings: https://www.nfl.com/standings/division/2026/reg and https://www.nfl.com/standings/conference/2026/reg
 - nflverse schedule CSV: https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv
-
-----------------------------------------------------------------------------------------------------
