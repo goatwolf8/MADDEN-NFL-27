@@ -689,6 +689,7 @@ def collect_ea_rating_pages(
     first_payload: Dict[str, Any],
     fetch_page: Any,
     page_size: int = 100,
+    expected_iteration_label: str = "Launch Ratings",
 ) -> Tuple[List[Dict[str, Any]], int]:
     """Collect every EA page and reject short, drifting, duplicate, or unidentified rows."""
     def page_details(payload: Dict[str, Any], page_number: int) -> Dict[str, Any]:
@@ -765,12 +766,26 @@ def collect_ea_rating_pages(
             + ", ".join(sorted(observed_iteration_labels))
             + ". Refusing to combine different Madden snapshots."
         )
+    observed_label = next(iter(observed_iteration_labels))
+    normalize_label = lambda value: re.sub(r"\\s+", " ", str(value or "")).strip().casefold()
+    if normalize_label(observed_label) != normalize_label(expected_iteration_label):
+        raise RuntimeError(
+            f"EA returned iteration label {observed_label!r}; expected "
+            f"{expected_iteration_label!r} for the requested base roster. "
+            "The source may have ignored iteration=1-base; refusing the wrong snapshot."
+        )
     return all_items, total
 
 
 def validate_ea_base_source_uri(source_uri: str) -> None:
-    """Require EA's explicit base iteration; never silently import the current-week page."""
-    query = dict(parse_qsl(urlparse(source_uri).query, keep_blank_values=True))
+    """Require EA's canonical HTTPS ratings URL and explicit base iteration."""
+    parsed = urlparse(source_uri)
+    query = dict(parse_qsl(parsed.query, keep_blank_values=True))
+    if (parsed.scheme != "https" or parsed.netloc.lower() != "www.ea.com"
+            or parsed.path.rstrip("/") != "/games/madden-nfl/ratings"):
+        raise ValueError(
+            "EA base source URL must use https://www.ea.com/games/madden-nfl/ratings."
+        )
     if query.get("iteration") != "1-base":
         raise ValueError(
             "EA base source URL must explicitly include iteration=1-base; "
