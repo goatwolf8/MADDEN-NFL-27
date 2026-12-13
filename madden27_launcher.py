@@ -60,6 +60,20 @@ def validate_refreshes() -> None:
         raise RuntimeError("Current NFL roster refresh did not verify all 32 teams. The app will not open.")
     if live_status.get("weekly_report_expected") and not live_status.get("official_current_week_injury_imported"):
         raise RuntimeError("The exact current-week NFL.com injury report was not imported. Injury status is UNKNOWN; the app will not open.")
+    if live_status.get("weekly_report_expected"):
+        expected_injury_url = (
+            f"https://www.nfl.com/injuries/league/{live.get('season')}/"
+            f"{live.get('game_type')}{live.get('week')}"
+        )
+        official_source = live.get("sources", {}).get("nfl_official_weekly_injuries", {})
+        if official_source.get("url") != expected_injury_url:
+            raise RuntimeError("NFL.com injury report URL does not match the resolved season/game-type/week.")
+        if not live_status.get("official_injury_report_32_team_coverage"):
+            missing = live_status.get("official_injury_report_missing_teams", [])
+            raise RuntimeError(
+                f"Official NFL.com injury report coverage is incomplete; missing team tables: {missing}. "
+                "Injury status remains UNKNOWN for uncovered teams."
+            )
     if not live_status.get("refresh_acceptable_for_open"):
         raise RuntimeError("NFL live-data refresh did not pass its launch acceptance check.")
 
