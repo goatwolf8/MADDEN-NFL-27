@@ -171,5 +171,3 @@ def main():
     print(json.dumps({k:audit[k] for k in ['season','week','team_roster_pages_retrieved','roster_rows_parsed','injury_rows_parsed','official_injury_report_retrieved','official_injury_rows_parsed','errors']},indent=2))
     return 0 if audit['team_roster_pages_retrieved']==32 and official_ok else 2
 if __name__=='__main__': raise SystemExit(main())
-
-----------------------------------------------------------------------------------------------------
