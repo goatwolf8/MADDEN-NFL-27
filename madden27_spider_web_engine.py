@@ -666,11 +666,22 @@ def collect_ea_rating_pages(
     total = int(first_details.get("totalItems") or 0)
     if total <= 0:
         raise RuntimeError("EA ratings response did not provide ratingDetails.totalItems.")
+    first_items = first_details.get("items")
+    if not isinstance(first_items, list) or not first_items:
+        raise RuntimeError("EA page 1 did not return a non-empty player items list.")
     reported_page_size = first_details.get("pageSize") or first_details.get("itemsPerPage")
     if reported_page_size is not None:
         page_size = int(reported_page_size)
+    else:
+        # Derive pagination from the actual first response instead of assuming
+        # EA will always keep the same endpoint page size.
+        page_size = len(first_items)
     if page_size <= 0:
         raise RuntimeError(f"EA returned invalid page size: {page_size}.")
+    if len(first_items) > page_size:
+        raise RuntimeError(
+            f"EA page 1 returned {len(first_items)} rows, exceeding reported page size {page_size}."
+        )
 
     all_items: List[Dict[str, Any]] = []
     pages = (total + page_size - 1) // page_size
