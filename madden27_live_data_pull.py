@@ -256,6 +256,11 @@ def audit_weekly_injury_page_coverage(html):
     }
 
 
+def official_injury_report_is_imported(rows, coverage):
+    """Accept player rows or a complete explicit 32-team no-injury report."""
+    return bool(rows) or bool((coverage or {}).get('all_32_team_tables_present'))
+
+
 def resolve_injury_team_affiliations(live_injuries, roster_df):
     """Attach a team only from an official report header or one unique current-roster name match."""
     if not live_injuries or roster_df is None:
@@ -414,7 +419,7 @@ def main():
 
     official_injury_source=audit.get('sources',{}).get('nfl_official_weekly_injuries',{})
     official_injury_coverage=official_injury_source.get('team_table_coverage',{})
-    official_injury_report_imported=bool(live_injuries) or bool(official_injury_coverage.get('all_32_team_tables_present'))
+    official_injury_report_imported=official_injury_report_is_imported(live_injuries,official_injury_coverage)
     audit['completed_at']=utcnow()
     audit['hard_status']={
       'roster_imported':bool(roster_df is not None),
