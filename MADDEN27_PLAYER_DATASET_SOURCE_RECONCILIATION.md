@@ -47,5 +47,3 @@ The League Station Week 12 header text maps 49/54 engine attribute fields (plus 
 - Madden Ratings Hub Week 12: https://madden-ratings-data.vercel.app/
 - GitHub partial CSV README: https://github.com/zachxwalton/madden-ratings-breakdown/blob/main/README.md
 - GitHub partial CSV: https://github.com/zachxwalton/madden-ratings-breakdown/blob/main/scraper/output/madden27_ratings.csv
-
-----------------------------------------------------------------------------------------------------
