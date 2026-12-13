@@ -25,7 +25,7 @@ class LauncherInjuryCoverageTests(unittest.TestCase):
                 "url": "https://www.nfl.com/injuries/league/2026/reg14"
             }},
             "hard_status": {
-                "roster_32_team_coverage": True,
+                "roster_32_team_coverage": True,\n                "roster_asset_freshness_confirmed": True,
                 "weekly_report_expected": True,
                 "official_current_week_injury_imported": True,
                 "official_injury_report_32_team_coverage": True,
