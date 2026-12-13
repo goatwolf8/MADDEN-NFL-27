@@ -86,6 +86,22 @@ jobs:
               raise SystemExit('Audited classified EA CSV is missing.')
           PY
           python madden27_spider_web_engine.py --source "ea_base=madden27_ea_base_import/ea_base_classified.csv" --expected-count 3111 --outdir madden27_output
+      - name: Publish audited EA identity files beside the browser engine outputs
+        id: publish-ea-audits
+        run: |
+          cp madden27_ea_base_import/ea_free_agent_crosscheck.json madden27_output/ea_free_agent_crosscheck.json
+          cp madden27_ea_base_import/ea_base_classified.csv madden27_output/ea_base_classified.csv
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          out = Path('madden27_output')
+          audit = json.loads((out / 'ea_free_agent_crosscheck.json').read_text())
+          if audit.get('exact_one_to_one_match') is not True or audit.get('classification_authorized') is not True or audit.get('matched_identity_count') != 1240:
+              raise SystemExit('Published browser-side EA identity audit failed validation.')
+          if not (out / 'ea_base_classified.csv').is_file():
+              raise SystemExit('Published classified EA base CSV is missing.')
+          print('Browser-side EA identity audit and classified input published.')
+          PY
       - name: Import the current League Station 32-team snapshot
         id: league-station
         continue-on-error: true
