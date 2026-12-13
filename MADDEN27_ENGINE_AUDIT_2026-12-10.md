@@ -59,5 +59,3 @@ Synthetic QA records were used only to validate calculations. They are not playe
 
 ### Next build action
 Continue from the existing engine and source scripts. Resolve source access and import real source records into the existing schema, keeping EA base/weekly iterations, third-party snapshots, real NFL roster membership, and weekly injuries as separate versioned layers. Then load the resulting verified player export into the unchanged browser UI.
-
-----------------------------------------------------------------------------------------------------
