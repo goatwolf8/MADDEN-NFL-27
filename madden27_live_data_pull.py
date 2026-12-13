@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+"""Madden NFL 27 live roster + injury data pull.
+
+Primary roster feed: season-specific nflverse roster release, resolved from the live NFL schedule.
+Primary weekly injury feed: exact NFL.com season/game-type/week report URL.
+Secondary weekly injury cross-check: Sharp Football Analysis, never a replacement for NFL.com.
+
+The NFL injury page is authoritative for current practice/game designations.
+The season-specific nflverse injury archive is downloaded separately and NEVER
+silently substituted for the current weekly report (its release can lag the live week).
+
+Run: python madden27_live_data_pull.py --outdir madden27_live_data
+Requires: requests pandas beautifulsoup4 lxml
+"""
+from __future__ import annotations
+import argparse, json, re, sys
+from datetime import datetime, timezone
+from pathlib import Path
+from io import StringIO
+import requests
+import pandas as pd
+from bs4 import BeautifulSoup
+
+# Season/week are resolved from the live nflverse schedule at each run.
+SEASON = None
+WEEK = None
+GAME_TYPE = None
+SCHEDULE_URL = 'https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv'
+NFL_TEAMS = {
+    'ARI':'Arizona Cardinals','ATL':'Atlanta Falcons','BAL':'Baltimore Ravens','BUF':'Buffalo Bills',
+    'CAR':'Carolina Panthers','CHI':'Chicago Bears','CIN':'Cincinnati Bengals','CLE':'Cleveland Browns',
+    'DAL':'Dallas Cowboys','DEN':'Denver Broncos','DET':'Detroit Lions','GB':'Green Bay Packers',
+    'HOU':'Houston Texans','IND':'Indianapolis Colts','JAX':'Jacksonville Jaguars','KC':'Kansas City Chiefs',
+    'LV':'Las Vegas Raiders','LAC':'Los Angeles Chargers','LAR':'Los Angeles Rams','MIA':'Miami Dolphins',
+    'MIN':'Minnesota Vikings','NE':'New England Patriots','NO':'New Orleans Saints','NYG':'New York Giants',
+    'NYJ':'New York Jets','PHI':'Philadelphia Eagles','PIT':'Pittsburgh Steelers','SF':'San Francisco 49ers',
+    'SEA':'Seattle Seahawks','TB':'Tampa Bay Buccaneers','TEN':'Tennessee Titans','WAS':'Washington Commanders'
+}
+ROSTER_URL = None
+INJURY_ARCHIVE_URL = None
+NFL_INJURY_URL = None
+SHARP_URL = 'https://www.sharpfootballanalysis.com/betting/nfl-injury-report-this-week-all-32-teams/'
+ROTOWIRE_URL = 'https://web9.rotowire.com/football/nfl-depth-charts/'
+HEADERS = {'User-Agent':'Mozilla/5.0 (compatible; Madden27DataAudit/2.0)','Accept':'text/html,application/json,text/csv,*/*'}
+
+TEAM_ALIASES = {
+ 'Cardinals':'ARI','Arizona Cardinals':'ARI','Falcons':'ATL','Atlanta Falcons':'ATL',
+ 'Ravens':'BAL','Baltimore Ravens':'BAL','Bills':'BUF','Buffalo Bills':'BUF',
+ 'Panthers':'CAR','Carolina Panthers':'CAR','Bears':'CHI','Chicago Bears':'CHI',
+ 'Bengals':'CIN','Cincinnati Bengals':'CIN','Browns':'CLE','Cleveland Browns':'CLE',
+ 'Cowboys':'DAL','Dallas Cowboys':'DAL','Broncos':'DEN','Denver Broncos':'DEN',
+ 'Lions':'DET','Detroit Lions':'DET','Packers':'GB','Green Bay Packers':'GB',
+ 'Texans':'HOU','Houston Texans':'HOU','Colts':'IND','Indianapolis Colts':'IND',
+ 'Jaguars':'JAX','Jacksonville Jaguars':'JAX','Chiefs':'KC','Kansas City Chiefs':'KC',
+ 'Raiders':'LV','Las Vegas Raiders':'LV','Chargers':'LAC','Los Angeles Chargers':'LAC',
+ 'Rams':'LAR','Los Angeles Rams':'LAR','Dolphins':'MIA','Miami Dolphins':'MIA',
+ 'Vikings':'MIN','Minnesota Vikings':'MIN','Patriots':'NE','New England Patriots':'NE',
+ 'Saints':'NO','New Orleans Saints':'NO','Giants':'NYG','New York Giants':'NYG',
+ 'Jets':'NYJ','New York Jets':'NYJ','Eagles':'PHI','Philadelphia Eagles':'PHI',
+ 'Steelers':'PIT','Pittsburgh Steelers':'PIT','49ers':'SF','San Francisco 49ers':'SF',
+ 'Seahawks':'SEA','Seattle Seahawks':'SEA','Buccaneers':'TB','Tampa Bay Buccaneers':'TB',
+ 'Titans':'TEN','Tennessee Titans':'TEN','Commanders':'WAS','Washington Commanders':'WAS'
+}
+
+def utcnow(): return datetime.now(timezone.utc).isoformat()
+def norm(x): return re.sub(r'\s+',' ',str(x or '').strip()).lower()
+
+def resolve_schedule_context(today=None, timeout=30):
+    """Resolve the active NFL season/week from the published schedule; never guess."""
+    today = today or datetime.now(timezone.utc).date()
+    response = requests.get(SCHEDULE_URL, headers=HEADERS, timeout=timeout)
+    response.raise_for_status()
+    games = pd.read_csv(StringIO(response.text), low_memory=False)
+    required = {'season', 'game_type', 'week', 'gameday'}
+    missing = required - set(games.columns)
+    if missing:
+        raise ValueError(f'nflverse schedule missing required columns: {sorted(missing)}')
+    games['gameday_parsed'] = pd.to_datetime(games['gameday'], errors='coerce').dt.date
+    games['game_type'] = games['game_type'].astype(str).str.upper()
+    games = games[games['game_type'].isin(['REG', 'POST']) & games['gameday_parsed'].notna()].copy()
+    if games.empty:
+        raise ValueError('nflverse schedule contains no dated regular-season or postseason games.')
+    future = games[games['gameday_parsed'] >= today].sort_values(['gameday_parsed', 'season', 'week'])
+    if not future.empty:
+        first = future.iloc[0]
+        season = int(first['season'])
+        days_until = (first['gameday_parsed'] - today).days
+        if days_until <= 45:
+            return {'season': season, 'game_type': str(first['game_type']), 'week': int(first['week']),
+                    'weekly_report_expected': True, 'status': 'ACTIVE_NFL_WEEK',
+                    'next_game_date': first['gameday_parsed'].isoformat(), 'days_until_next_game': days_until,
+                    'schedule_url': SCHEDULE_URL}
+        return {'season': season, 'game_type': None, 'week': None,
+                'weekly_report_expected': False, 'status': 'OFFSEASON_NO_WEEKLY_REPORT_EXPECTED',
+                'next_game_date': first['gameday_parsed'].isoformat(), 'days_until_next_game': days_until,
+                'schedule_url': SCHEDULE_URL}
+    latest = games.sort_values(['gameday_parsed', 'season', 'week']).iloc[-1]
+    return {'season': int(latest['season']), 'game_type': None, 'week': None,
+            'weekly_report_expected': False, 'status': 'NO_FUTURE_REGULAR_OR_POSTSEASON_GAMES',
+            'next_game_date': None, 'days_until_next_game': None, 'schedule_url': SCHEDULE_URL}
+def get_bytes(url, timeout=45):
+    r=requests.get(url,headers=HEADERS,timeout=timeout); r.raise_for_status(); return r.content
+
+def download_csv(url, dest):
+    b=get_bytes(url); dest.write_bytes(b)
+    return pd.read_csv(dest, low_memory=False)
+
+def team_code_from_heading(s):
+    s=re.sub(r'\s+',' ',str(s or '')).strip()
+    s=re.sub(r'\s*\([^)]*\)\s*','',s)
+    if s in TEAM_ALIASES: return TEAM_ALIASES[s]
+    for alias,code in TEAM_ALIASES.items():
+        if alias.lower() in s.lower(): return code
+    return ''
+
+def find_team_for_table(table):
+    # Team title is normally the closest prior heading/strong label in the DOM.
+    for node in table.find_all_previous(['h1','h2','h3','h4','h5','strong','b'], limit=18):
+        code=team_code_from_heading(node.get_text(' ',strip=True))
+        if code: return code
+    # Fallback: inspect a bounded chunk immediately before the table.
+    prev=table.find_previous(string=re.compile(r'(Cardinals|Falcons|Ravens|Bills|Panthers|Bears|Bengals|Browns|Cowboys|Broncos|Lions|Packers|Texans|Colts|Jaguars|Chiefs|Raiders|Chargers|Rams|Dolphins|Vikings|Patriots|Saints|Giants|Jets|Eagles|Steelers|49ers|Seahawks|Buccaneers|Titans|Commanders)'))
+    return team_code_from_heading(str(prev)) if prev else ''
+
+def parse_weekly_injury_page(html, url, source_name):
+    soup=BeautifulSoup(html,'html.parser'); out=[]
+    for table in soup.find_all('table'):
+        team=find_team_for_table(table)
+        try: frames=pd.read_html(StringIO(str(table)))
+        except ValueError: continue
+        if not frames: continue
+        df=frames[0]
+        cols={str(c).strip().lower():c for c in df.columns}
+        pc=next((cols[k] for k in cols if 'player' in k),None)
+        if pc is None: continue
+        def col(keys): return next((cols[k] for k in cols if any(x in k for x in keys)),None)
+        for _,r in df.iterrows():
+            player=str(r.get(pc,'')).strip()
+            if not player or player.lower()=='nan': continue
+            out.append({
+              'season':SEASON,'week':WEEK,'team':team,'team_name':NFL_TEAMS.get(team,''),
+              'player':player,'position':str(r.get(col(['position','pos']),'')) if col(['position','pos']) else '',
+              'injury':str(r.get(col(['injur']),'')) if col(['injur']) else '',
+              'practice_status':str(r.get(col(['practice']),'')) if col(['practice']) else '',
+              'game_status':str(r.get(col(['game status','status']),'')) if col(['game status','status']) else '',
+              'source':source_name,'source_url':url,'retrieved_at':utcnow()
+            })
+    return out
+
+def main():
+    global SEASON, WEEK, GAME_TYPE, ROSTER_URL, INJURY_ARCHIVE_URL, NFL_INJURY_URL
+    ap=argparse.ArgumentParser(); ap.add_argument('--outdir',default='madden27_live_data')
+    ap.add_argument('--season',type=int,default=None,help='Optional explicit NFL season override; must be paired with --week.')
+    ap.add_argument('--week',type=int,default=None,help='Optional explicit NFL week override; must be paired with --season.')
+    ap.add_argument('--game-type',choices=['REG','POST'],default='REG')
+    ap.add_argument('--timeout',type=int,default=35)
+    args=ap.parse_args()
+    out=Path(args.outdir); out.mkdir(parents=True,exist_ok=True)
+    audit={'project':'MADDEN NFL 27 — 32-TEAM SPIDER WEB ENGINE','started_at':utcnow(),'sources':{},'errors':[],'warnings':[]}
+    try:
+        schedule_context=resolve_schedule_context(timeout=args.timeout)
+        if (args.season is None) != (args.week is None):
+            raise ValueError('Provide both --season and --week for a manual override, or neither for live schedule resolution.')
+        if args.season is not None:
+            schedule_context.update({'season':args.season,'week':args.week,'game_type':args.game_type,
+                                     'weekly_report_expected':True,'status':'MANUAL_SEASON_WEEK_OVERRIDE'})
+        SEASON=int(schedule_context['season']); WEEK=schedule_context['week']; GAME_TYPE=schedule_context['game_type']
+        ROSTER_URL=f'https://github.com/nflverse/nflverse-data/releases/download/rosters/roster_{SEASON}.csv'
+        INJURY_ARCHIVE_URL=f'https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_{SEASON}.csv'
+        NFL_INJURY_URL=(f'https://www.nfl.com/injuries/league/{SEASON}/{GAME_TYPE}{WEEK}' if schedule_context['weekly_report_expected'] else None)
+        audit.update({'season':SEASON,'week':WEEK,'game_type':GAME_TYPE,'schedule_context':schedule_context})
+        audit['sources']['nflverse_schedule']={'url':SCHEDULE_URL,'retrieved':True,'retrieved_at':utcnow(),'status':schedule_context['status']}
+    except Exception as e:
+        audit['errors'].append({'source':'nflverse_schedule','url':SCHEDULE_URL,'error':str(e)})
+        audit['completed_at']=utcnow()
+        (out/'live_data_pull_audit.json').write_text(json.dumps(audit,indent=2),encoding='utf-8')
+        print(json.dumps(audit,indent=2)); return 2
+    roster_df=None; injury_archive=None; live_injuries=[]; secondary_injuries=[]
+
+    # Current roster release from nflverse; raw file is preserved.
+    try:
+        roster_df=download_csv(ROSTER_URL,out/f'nflverse_roster_{SEASON}_raw.csv')
+        audit['sources']['nflverse_rosters']={'url':ROSTER_URL,'retrieved':True,'rows':len(roster_df),'columns':list(roster_df.columns),'retrieved_at':utcnow()}
+        low={str(c).lower():c for c in roster_df.columns}
+        if 'team' not in low or not any(x in low for x in ['full_name','player_name']):
+            raise ValueError(f'Unexpected roster schema: {list(roster_df.columns)}')
+        # Canonical normalized export; preserve every original source field too.
+        roster_df.to_csv(out/f'current_nfl_rosters_{SEASON}.csv',index=False)
+        roster_df.to_json(out/f'current_nfl_rosters_{SEASON}.json',orient='records',date_format='iso')
+        teams=set(roster_df[low['team']].dropna().astype(str).str.upper())
+        audit['sources']['nflverse_rosters']['team_coverage']=sorted(teams)
+        audit['sources']['nflverse_rosters']['team_count']=len(teams)
+        audit['sources']['nflverse_rosters']['all_32_teams_present']=len(teams & set(NFL_TEAMS))==32
+    except Exception as e:
+        audit['errors'].append({'source':'nflverse_rosters','url':ROSTER_URL,'error':str(e)})
+
+    # Resolve official injury rows with missing team headers only when the
+    # current nflverse roster gives one unique team for the exact player name.
+    if live_injuries and roster_df is not None:
+        roster_cols={str(c).lower():c for c in roster_df.columns}
+        name_col=next((roster_cols[k] for k in ('full_name','player_name') if k in roster_cols),None)
+        team_col=roster_cols.get('team')
+        roster_teams_by_name={}
+        if name_col is not None and team_col is not None:
+            for _,rr in roster_df[[name_col,team_col]].dropna().iterrows():
+                nm=norm(rr[name_col]); tm=str(rr[team_col]).upper().strip()
+                if nm and tm in NFL_TEAMS:
+                    roster_teams_by_name.setdefault(nm,set()).add(tm)
+        for injury in live_injuries:
+            if injury.get('team'):
+                injury['team_resolution']='OFFICIAL_REPORT_TEAM_HEADER'
+                continue
+            matches=roster_teams_by_name.get(norm(injury.get('player')),set())
+            if len(matches)==1:
+                injury['team']=next(iter(matches))
+                injury['team_name']=NFL_TEAMS.get(injury['team'],'')
+                injury['team_resolution']='MATCHED_TO_CURRENT_NFL_ROSTER'
+            elif len(matches)>1:
+                injury['team_resolution']='AMBIGUOUS_NAME_MATCH'
+            else:
+                injury['team_resolution']='UNMATCHED_TO_CURRENT_NFL_ROSTER'
+
+    # Archive is retained separately and freshness explicitly audited.
+    try:
+        injury_archive=download_csv(INJURY_ARCHIVE_URL,out/f'nflverse_injuries_{SEASON}_archive.csv')
+        dcol=next((c for c in injury_archive.columns if str(c).lower()=='date_modified'),None)
+        max_date=str(injury_archive[dcol].max()) if dcol else ''
+        audit['sources']['nflverse_injury_archive']={'url':INJURY_ARCHIVE_URL,'retrieved':True,'rows':len(injury_archive),'max_date_modified':max_date,'retrieved_at':utcnow()}
+        # Do not label it current unless its own latest update is on the report date.
+        audit['sources']['nflverse_injury_archive']['current_date_freshness_confirmed']=(datetime.now(timezone.utc).date().isoformat() in max_date)
+    except Exception as e:
+        audit['errors'].append({'source':'nflverse_injury_archive','url':INJURY_ARCHIVE_URL,'error':str(e)})
+
+    # Official current-week page first, general official page second. In the
+    # offseason no weekly report is expected; player injury status remains UNKNOWN.
+    if schedule_context['weekly_report_expected']:
+        try:
+            html=get_bytes(NFL_INJURY_URL).decode('utf-8','replace')
+            rows=parse_weekly_injury_page(html,NFL_INJURY_URL,'NFL.com_OFFICIAL')
+            if rows:
+                live_injuries=rows
+                audit['sources']['nfl_official_weekly_injuries']={'url':NFL_INJURY_URL,'retrieved':True,'rows':len(rows),'teams_with_rows':sorted({x['team'] for x in rows if x['team']}),'retrieved_at':utcnow()}
+            else:
+                audit['sources']['nfl_official_weekly_injuries']={'url':NFL_INJURY_URL,'retrieved':False,'status':'NO_PARSEABLE_INJURY_ROWS','retrieved_at':utcnow()}
+        except Exception as e:
+            audit['errors'].append({'source':'nfl_official_weekly_injuries','url':NFL_INJURY_URL,'error':str(e)})
+
+        # Secondary cross-check only; never overwrite official rows.
+        try:
+            html=get_bytes(SHARP_URL).decode('utf-8','replace')
+            secondary_injuries=parse_weekly_injury_page(html,SHARP_URL,'Sharp_Football_Analysis_secondary')
+            audit['sources']['sharp_weekly_injuries']={'url':SHARP_URL,'retrieved':True,'rows':len(secondary_injuries),'teams_with_rows':sorted({x['team'] for x in secondary_injuries if x['team']}),'retrieved_at':utcnow()}
+        except Exception as e: audit['errors'].append({'source':'sharp_weekly_injuries','url':SHARP_URL,'error':str(e)})
+    else:
+        audit['sources']['nfl_official_weekly_injuries']={'url':None,'retrieved':False,'status':'NO_CURRENT_WEEKLY_REPORT_EXPECTED','retrieved_at':utcnow()}
+        audit['warnings'].append('No active regular/postseason week is scheduled soon; current weekly injury designations are UNKNOWN, not healthy.')
+
+    if live_injuries:
+        official_df=pd.DataFrame(live_injuries)
+        official_df.to_csv(out/f'nfl_{GAME_TYPE.lower() if GAME_TYPE else "offseason"}_week{WEEK if WEEK is not None else "unknown"}_injuries_{SEASON}_official.csv',index=False)
+        official_df.to_json(out/f'nfl_{GAME_TYPE.lower() if GAME_TYPE else "offseason"}_week{WEEK if WEEK is not None else "unknown"}_injuries_{SEASON}_official.json',orient='records',date_format='iso')
+    if secondary_injuries:
+        pd.DataFrame(secondary_injuries).to_csv(out/f'nfl_{GAME_TYPE.lower() if GAME_TYPE else "offseason"}_week{WEEK if WEEK is not None else "unknown"}_injuries_{SEASON}_secondary.csv',index=False)
+    # Source disagreement report is a separate audit artifact.
+    if live_injuries and secondary_injuries:
+        a=pd.DataFrame(live_injuries); b=pd.DataFrame(secondary_injuries)
+        key=lambda d: d.assign(_key=d['team'].fillna('')+'|'+d['player'].map(norm))
+        aa=key(a).set_index('_key'); bb=key(b).set_index('_key')
+        common=aa.index.intersection(bb.index)
+        diffs=[]
+        for k in common:
+            for field in ['position','injury','practice_status','game_status']:
+                av=str(aa.loc[k].get(field,'')); bv=str(bb.loc[k].get(field,''))
+                if av!=bv: diffs.append({'team_player_key':k,'field':field,'nfl_official':av,'secondary':bv})
+        pd.DataFrame(diffs).to_csv(out/f'injury_source_conflicts_{GAME_TYPE}_{WEEK}_{SEASON}.csv',index=False)
+        audit['injury_source_conflicts']=len(diffs)
+
+    audit['completed_at']=utcnow()
+    audit['hard_status']={
+      'roster_imported':bool(roster_df is not None),
+      'roster_32_team_coverage':bool(audit.get('sources',{}).get('nflverse_rosters',{}).get('all_32_teams_present',False)),
+      'official_current_week_injury_imported':bool(live_injuries),
+      'official_injury_rows_with_resolved_team':sum(1 for x in live_injuries if x.get('team')),
+      'official_injury_rows_team_ambiguous':sum(1 for x in live_injuries if x.get('team_resolution')=='AMBIGUOUS_NAME_MATCH'),
+      'secondary_injury_crosscheck_imported':bool(secondary_injuries),
+      'all_data_populated':bool(roster_df is not None and len(set(roster_df.get('team',pd.Series(dtype=str)).dropna().astype(str).str.upper()) & set(NFL_TEAMS))==32 and (live_injuries or not schedule_context['weekly_report_expected'])),
+      'weekly_report_expected':bool(schedule_context['weekly_report_expected']),
+      'refresh_acceptable_for_open':bool(roster_df is not None and len(set(roster_df.get('team',pd.Series(dtype=str)).dropna().astype(str).str.upper()) & set(NFL_TEAMS))==32 and (bool(live_injuries) if schedule_context['weekly_report_expected'] else True))
+    }
+    audit['warnings'] += [
+      'Madden ratings roster snapshots remain separate from real-world NFL roster membership.',
+      'Missing injury rows mean UNKNOWN, not healthy.',
+      'nflverse injury archive is a historical/secondary feed unless date_modified confirms freshness for the resolved current date and week.',
+      'NFL.com weekly report is primary for practice participation and game designation; Sharp is secondary cross-check only.',
+      'RotoWire depth charts are a depth-chart/status cross-check, not the authoritative roster membership source.',
+      'A source fetch failure is recorded; no synthetic player rows are created.'
+    ]
+    (out/'live_data_pull_audit.json').write_text(json.dumps(audit,indent=2),encoding='utf-8')
+    print(json.dumps({'output_dir':str(out),'hard_status':audit['hard_status'],'sources':audit['sources'],'errors':audit['errors']},indent=2))
+    return 0 if audit['hard_status']['all_data_populated'] else 2
+
+if __name__=='__main__': raise SystemExit(main())
+
+----------------------------------------------------------------------------------------------------
