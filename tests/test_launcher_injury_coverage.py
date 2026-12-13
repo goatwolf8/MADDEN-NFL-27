@@ -22,7 +22,7 @@ class LauncherInjuryCoverageTests(unittest.TestCase):
         self.write_json(live_audit, {
             "season": 2026, "game_type": "REG", "week": 14,
             "sources": {"nfl_official_weekly_injuries": {
-                "url": "https://www.nfl.com/injuries/league/2026/REG14"
+                "url": "https://www.nfl.com/injuries/league/2026/reg14"
             }},
             "hard_status": {
                 "roster_32_team_coverage": True,
@@ -70,7 +70,7 @@ class LauncherInjuryCoverageTests(unittest.TestCase):
             paths = self.fixture_payloads(td)
             live = json.loads(Path(paths[2]).read_text(encoding="utf-8"))
             live["sources"]["nfl_official_weekly_injuries"]["url"] = (
-                "https://www.nfl.com/injuries/league/2025/REG14"
+                "https://www.nfl.com/injuries/league/2025/reg14"
             )
             Path(paths[2]).write_text(json.dumps(live), encoding="utf-8")
             with self.assertRaisesRegex(RuntimeError, "does not match the resolved"):
