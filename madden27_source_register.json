@@ -214,5 +214,3 @@
     "fallback_policy": "Use NFL.com weekly schedules if nflverse cannot be fetched or does not validate 32 latest-game rows. Never claim a live refresh if both sources fail."
   }
 }
-
-----------------------------------------------------------------------------------------------------
