@@ -1302,9 +1302,14 @@ def audit_league_station_team_duplicates(results: Sequence[SourceResult]) -> Dic
     key_parts = [r.frame["player_key"].dropna().astype(str) for r in team_results if "player_key" in r.frame]
     all_ids = pd.concat(id_parts, ignore_index=True) if id_parts else pd.Series(dtype=str)
     all_keys = pd.concat(key_parts, ignore_index=True) if key_parts else pd.Series(dtype=str)
+    total_rows = sum(len(r.frame) for r in team_results)
+    total_ids = sum(int(r.frame["player_id"].notna().sum()) for r in team_results if "player_id" in r.frame)
+    total_keys = sum(int(r.frame["player_key"].notna().sum()) for r in team_results if "player_key" in r.frame)
     return {
         "duplicate_player_ids": int(all_ids.duplicated().sum()),
         "duplicate_player_keys": int(all_keys.duplicated().sum()),
+        "missing_player_ids": int(total_rows - total_ids),
+        "missing_player_keys": int(total_rows - total_keys),
     }
 
 
@@ -1608,13 +1613,21 @@ def build_outputs(
         ls_page_audit[r.source_name] = {"extracted_rows": int(len(r.frame)), "reported_rows": reported,
             "row_count_matches": reported == len(r.frame) if reported is not None else False,
             "unique_player_ids": int(ids.nunique()), "duplicate_player_ids": int(ids.duplicated().sum()),
+            "missing_player_ids": int(len(r.frame) - r.frame["player_id"].notna().sum()) if "player_id" in r.frame else int(len(r.frame)),
+            "player_ids_complete": bool("player_id" in r.frame and r.frame["player_id"].notna().all() and ids.nunique() == len(r.frame)),
             "unique_player_keys": int(keys.nunique()), "duplicate_player_keys": int(keys.duplicated().sum()),
+            "missing_player_keys": int(len(r.frame) - r.frame["player_key"].notna().sum()) if "player_key" in r.frame else int(len(r.frame)),
             "iteration_values": sorted(r.frame["iteration"].dropna().astype(str).unique().tolist()) if "iteration" in r.frame else []}
     ls_global_duplicate_audit = audit_league_station_team_duplicates(results)
     ls_pages_have_no_duplicates = (
         all(x["duplicate_player_ids"] == 0 and x["duplicate_player_keys"] == 0 for x in ls_page_audit.values())
         and ls_global_duplicate_audit["duplicate_player_ids"] == 0
         and ls_global_duplicate_audit["duplicate_player_keys"] == 0
+        and ls_global_duplicate_audit["missing_player_ids"] == 0
+        and ls_global_duplicate_audit["missing_player_keys"] == 0
+    )
+    ls_pages_have_complete_ids = bool(ls_page_audit) and all(
+        x["player_ids_complete"] and x["missing_player_keys"] == 0 for x in ls_page_audit.values()
     )
     ls_pages_single_iteration = all(len(x["iteration_values"]) == 1 for x in ls_page_audit.values())
     ls_iteration_sets = {tuple(x["iteration_values"]) for x in ls_page_audit.values()}
@@ -1682,6 +1695,9 @@ def build_outputs(
         "league_station_team_pages_duplicate_free": ls_pages_have_no_duplicates,
         "league_station_team_pages_global_duplicate_player_ids": ls_global_duplicate_audit["duplicate_player_ids"],
         "league_station_team_pages_global_duplicate_player_keys": ls_global_duplicate_audit["duplicate_player_keys"],
+        "league_station_team_pages_missing_player_ids": ls_global_duplicate_audit["missing_player_ids"],
+        "league_station_team_pages_missing_player_keys": ls_global_duplicate_audit["missing_player_keys"],
+        "league_station_team_pages_player_ids_complete": ls_pages_have_complete_ids,
         "league_station_team_pages_single_iteration": ls_pages_single_iteration,
         "league_station_team_pages_same_iteration": ls_pages_same_iteration,
         "league_station_team_page_reported_counts": {r.source_name: int(r.frame["source_reported_player_count"].dropna().iloc[0]) if "source_reported_player_count" in r.frame and r.frame["source_reported_player_count"].notna().any() else None for r in results if r.source_name.startswith("league_station_team_")},
