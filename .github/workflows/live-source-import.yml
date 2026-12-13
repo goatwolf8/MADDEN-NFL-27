@@ -1,0 +1,56 @@
+name: Madden 27 Live Source Import
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/live-source-import.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install source import dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Pull current NFL roster and official Week injury report
+        id: nfl-live
+        continue-on-error: true
+        run: python madden27_live_data_pull.py --outdir madden27_live_data
+      - name: Import the current League Station 32-team snapshot
+        id: league-station
+        continue-on-error: true
+        run: python madden27_spider_web_engine.py --use-league-station-32-team-rosters --outdir madden27_league_station_import
+      - name: Upload raw source data and validation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: madden27-live-source-import
+          path: |
+            madden27_live_data/
+            madden27_league_station_import/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Report import outcomes
+        if: always()
+        run: |
+          echo "NFL live-data pull outcome: \${{ steps.nfl-live.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "League Station import outcome: \${{ steps.league-station.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f madden27_live_data/live_data_pull_audit.json ]; then
+            echo "NFL hard-status audit:" >> "$GITHUB_STEP_SUMMARY"
+            python -c "import json; print(json.dumps(json.load(open('madden27_live_data/live_data_pull_audit.json')).get('hard_status', {}), indent=2))" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f madden27_league_station_import/madden27_validation_report.json ]; then
+            echo "League Station validation report:" >> "$GITHUB_STEP_SUMMARY"
+            python -c "import json; p=json.load(open('madden27_league_station_import/madden27_validation_report.json')); keys=['league_station_team_pages_read','league_station_team_pages_match_hub_snapshot','league_station_pages_have_no_duplicates','league_station_pages_have_complete_ids','league_station_pages_single_iteration','league_station_pages_same_iteration','warnings']; print(json.dumps({k:p.get(k) for k in keys}, indent=2))" >> "$GITHUB_STEP_SUMMARY"
+          fi
