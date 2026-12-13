@@ -27,4 +27,17 @@ class LeagueStationPageParserTests(unittest.TestCase):
         self.assertEqual(result.frame.iloc[0]['speed_rating'],96)
         self.assertEqual(result.frame.iloc[0]['impact_blocking_rating'],46)
 
+
+    def test_team_page_extracts_current_week13_snapshot_date(self):
+        current_html = HTML.replace(
+            "Updated after the Week 12 ratings update, Dec 4, 2026",
+            "Updated after the Week 13 ratings update, Dec 11, 2026",
+        )
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "bengals.html"
+            path.write_text(current_html)
+            result = read_source("league_station_team_CIN", str(path))
+        self.assertEqual(set(result.frame["iteration"]), {"week_13_2026_12_11"})
+        self.assertEqual(len(result.frame), 2)
+
 if __name__=='__main__': unittest.main()
