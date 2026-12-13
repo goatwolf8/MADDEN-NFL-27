@@ -1,6 +1,6 @@
 import unittest
 
-from madden27_spider_web_engine import POSITION_GROUP_MAP, _ea_player_record
+from madden27_spider_web_engine import ATTRIBUTES, EA_STAT_MAP, POSITION_GROUP_MAP, _ea_player_record
 
 
 class EAPlayerMetadataTests(unittest.TestCase):
@@ -32,6 +32,11 @@ class EAPlayerMetadataTests(unittest.TestCase):
         self.assertIsNone(record["birth_day"])
         self.assertIsNone(record["birth_month"])
         self.assertIsNone(record["birth_year"])
+
+    def test_official_ea_stat_map_covers_all_54_canonical_attributes(self):
+        self.assertEqual(set(ATTRIBUTES) - set(EA_STAT_MAP.values()), set())
+        mapped_attributes = [value for value in EA_STAT_MAP.values() if value in set(ATTRIBUTES)]
+        self.assertEqual(len(mapped_attributes), len(set(mapped_attributes)))
 
     def test_legacy_and_special_teams_positions_are_classified(self):
         self.assertEqual(POSITION_GROUP_MAP["NT"], "DL")
