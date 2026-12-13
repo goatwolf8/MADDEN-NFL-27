@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from madden27_spider_web_engine import read_source, SourceResult, audit_league_station_team_duplicates
+from madden27_spider_web_engine import read_source, SourceResult, audit_league_station_team_duplicates, parse_league_station_hub_snapshot, league_station_pages_match_hub_snapshot
 
 HTML='''<!doctype html><html><body>
 <h1>Cincinnati Bengals Madden 27 Player Ratings</h1>
@@ -100,5 +100,21 @@ class LeagueStationPageParserTests(unittest.TestCase):
             audit_league_station_team_duplicates([page]),
             {"duplicate_player_ids": 0, "duplicate_player_keys": 0, "missing_player_ids": 1, "missing_player_keys": 0},
         )
+
+
+    def test_hub_snapshot_parser_extracts_week_and_date(self):
+        result = parse_league_station_hub_snapshot(
+            "The 50 highest-rated players after the Week 13 ratings update, Dec 11, 2026."
+        )
+        self.assertEqual(result["iteration"], "week_13_2026_12_11")
+
+    def test_team_pages_must_match_hub_snapshot_across_all_32_teams(self):
+        matching = {f"league_station_team_{i}": {"iteration_values": ["week_13_2026_12_11"]} for i in range(32)}
+        stale = dict(matching)
+        stale["league_station_team_31"] = {"iteration_values": ["week_12_2026_12_04"]}
+        self.assertTrue(league_station_pages_match_hub_snapshot("week_13_2026_12_11", matching))
+        self.assertFalse(league_station_pages_match_hub_snapshot("week_13_2026_12_11", stale))
+        self.assertFalse(league_station_pages_match_hub_snapshot(None, matching))
+        self.assertFalse(league_station_pages_match_hub_snapshot("week_13_2026_12_11", dict(list(matching.items())[:31])))
 
 if __name__=='__main__': unittest.main()
