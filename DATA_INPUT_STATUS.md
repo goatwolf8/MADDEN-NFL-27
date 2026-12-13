@@ -41,6 +41,8 @@ The launcher serves the HTML and CSV from the repository folder. It does not cla
 - Current NFL roster import resolves season/week from the live schedule and checks the exact `roster_{season}.csv` release asset timestamp before accepting it. The asset must be no older than 30 hours, and all 32 NFL teams must be represented.
 - Current-week injury import uses the exact NFL.com season/game-type/week URL. Launch validation requires all 32 team report tables, including a team's explicit no-player report when present. A partial injury table set does not count as a complete report.
 - League Station's 32 team pages remain a separate Madden ratings snapshot. The importer requires complete identities, exact page counts, and one iteration matching the hub's published snapshot.
+- The browser UI can still load the bundled 2,365-row partial player mirror for player-vs-player inspection and attach separately verified live NFL roster/injury context. It keeps Team vs Team and Team Overall blocked on partial or unverified master data.
+- The UI only labels a master dataset verified when its validation report is fresh (30-hour window), the EA base count matches the expected count, and all 32 League Station pages pass identity, row-count, single-iteration, and hub-snapshot checks. The browser independently checks the live NFL roster/injury audit age and loaded JSON row counts before displaying [VERIFIED].
 
 These are validation gates, not evidence that a live full refresh has succeeded. The latest verified bundled player file remains the 2,365-row third-party mirror above; the official EA 3,111-row base payload and a complete matching League Station 32-team snapshot remain unimported.
 
