@@ -1,6 +1,6 @@
 import unittest
 
-from madden27_live_data_pull import NFL_TEAMS, audit_weekly_injury_page_coverage
+from madden27_live_data_pull import NFL_TEAMS, audit_weekly_injury_page_coverage, nfl_injury_url_matches
 
 
 def injury_html(team_codes):
@@ -16,6 +16,16 @@ def injury_html(team_codes):
 
 
 class InjuryReportCoverageTests(unittest.TestCase):
+    def test_official_injury_redirect_must_preserve_exact_season_week_path(self):
+        requested = "https://www.nfl.com/injuries/league/2026/reg14"
+        self.assertTrue(nfl_injury_url_matches(requested, requested))
+        self.assertFalse(nfl_injury_url_matches(
+            requested, "https://www.nfl.com/injuries/league/2025/reg14"
+        ))
+        self.assertFalse(nfl_injury_url_matches(
+            requested, "https://example.com/injuries/league/2026/reg14"
+        ))
+
     def test_all_32_team_tables_pass_even_when_team_has_no_player_rows(self):
         audit = audit_weekly_injury_page_coverage(injury_html(sorted(NFL_TEAMS)))
         self.assertEqual(audit["team_table_count"], 32)
