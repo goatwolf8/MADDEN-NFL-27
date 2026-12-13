@@ -163,10 +163,10 @@ async function autoLoadData(){
     validationReport.league_station_team_pages_match_hub_snapshot===true&&
     Number.isFinite(reportAgeHours)&&reportAgeHours>=0&&reportAgeHours<=30
    );
-   applyPlayerData(data,'Auto-loaded Madden NFL 27 roster output',teamData);
    dataSourceLabel=fullEngineVerified
     ?'[VERIFIED] EA base roster and matching 32-team League Station snapshot passed the current validation report'
     :'[INCOMPLETE] Madden output loaded, but the current audit does not verify a fresh complete EA base roster plus all 32 matching League Station team pages';
+   applyPlayerData(data,dataSourceLabel,teamData);
   }else{
    const partial=await fetch('./data/third_party/ea_launch_mirror_2365.csv',{cache:'no-store'});
    if(!partial.ok){
