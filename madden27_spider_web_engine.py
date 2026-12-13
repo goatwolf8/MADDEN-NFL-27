@@ -662,6 +662,7 @@ def _ea_player_record(player: Dict[str, Any]) -> Dict[str, Any]:
         "full_name": f"{player.get('firstName', '')} {player.get('lastName', '')}".strip(),
         "position": position, "team_name": team_name, "team_short": team_short,
         "team_source_id": team_source_id, "team_source_abbreviation": team_source_abbreviation,
+        "team_source_label": team_name,
         "source_is_free_agent": source_is_free_agent, "is_free_agent": source_is_free_agent,
         "age": player.get("age"), "height_inches": player.get("height"),
         "weight_lbs": player.get("weight"), "college": player.get("college"),
