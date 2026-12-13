@@ -37,6 +37,7 @@ class UILiveContextFallbackTests(unittest.TestCase):
         self.assertIn("h.official_injury_report_32_team_coverage", html)
         self.assertIn("rosterFileMatches", html)
         self.assertIn("injuryFileMatches", html)
+        self.assertIn("officialSource.final_url_matches_requested===true", html)
 
 
 if __name__ == "__main__":
