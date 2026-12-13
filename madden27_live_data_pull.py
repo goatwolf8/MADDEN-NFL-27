@@ -442,8 +442,8 @@ def main():
           and audit.get('sources',{}).get('nflverse_rosters',{}).get('asset_freshness',{}).get('freshness_confirmed',False)
           and len(set(roster_df.get('team',pd.Series(dtype=str)).dropna().astype(str).str.upper()) & set(NFL_TEAMS))==32
           and (
-              bool(live_injuries)
-              and audit.get('sources',{}).get('nfl_official_weekly_injuries',{}).get('team_table_coverage',{}).get('all_32_team_tables_present',False)
+              official_injury_report_imported
+              and official_injury_coverage.get('all_32_team_tables_present',False)
               if schedule_context['weekly_report_expected'] else True
           )
       )
