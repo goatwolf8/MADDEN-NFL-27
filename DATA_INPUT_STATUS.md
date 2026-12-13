@@ -81,3 +81,12 @@ The League Station page headers are browser-verified as a matching Week 13 snaps
 - [UNKNOWN] EA long-snap rating remains absent for all 3,111 players; no value is imputed.
 - [INACCESSIBLE] League Station raw snapshot remains unimported: final artifact records 0/32 team pages read and 0 raw rows. The workflow's optional import step completed without blocking the core EA engine, but that does not mean the League Station data was imported. Preserve it as a separate dataset.
 - [VERIFIED] Automated project validation passed: Python compilation, test suite, and browser JavaScript syntax check.
+
+
+## Latest verified refresh — December 13, 2026 UTC (run 22)
+
+- [VERIFIED] Commit `7f76b0f` corrected the NFL weekly injury parser so the exact `Game Status` header is resolved separately from `Practice Status`. Regression tests cover both a populated game designation and a missing game-status column. The full validation workflow passed: Python compilation, all tests, and browser JavaScript syntax.
+- [VERIFIED] The refreshed NFL context is 2026 regular-season Week 14. The 3,100-row nflverse roster is fresh and covers all 32 teams. NFL.com returned 329 official injury rows for all 30 scheduled teams; ARI and DAL are bye teams, with zero ambiguous team resolutions. The official report does not provide a game designation for every player row; those blanks remain blank/unknown rather than being filled from practice participation or the secondary feed.
+- [VERIFIED] The official-versus-secondary injury conflict report contains 824 field-level differences in this refresh (previous audited run: 938). The current breakdown is 325 practice-status, 219 injury, 211 game-status, and 69 position differences. These are retained as conflicts, not erased or silently resolved.
+- [VERIFIED] EA base remains complete: 3,111 rows and unique IDs, 1,240 free-agent identities matched one-to-one, 32 team groups, 32 complete Team OVR profiles, and 53/54 modeled attributes populated. Long-snap rating remains [UNKNOWN]/NULL.
+- [INACCESSIBLE] League Station remains a separate, unimported Week 13 snapshot: 0/32 raw team pages and 0 player rows in the latest artifact. The GitHub runner received HTTP 403 from the hub and all team pages. The workflow summary correctly labels this `NOT_IMPORTED`; a successful core-engine workflow does not mean League Station succeeded.
