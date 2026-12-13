@@ -126,7 +126,7 @@ async function loadLiveNflContext(){
  const injuryAgeHours=(nowMs-injuryRetrievedMs)/3600000;
  const injuryVerified=!!(
   h.weekly_report_expected&&h.official_current_week_injury_imported&&
-  h.official_injury_report_32_team_coverage&&officialSource.url===expectedInjuryUrl&&
+  (h.official_injury_report_expected_team_coverage??h.official_injury_report_32_team_coverage)&&officialSource.url===expectedInjuryUrl&&
   officialSource.final_url_matches_requested===true&&injuryFileMatches&&injuryScopeMatches&&
   Number.isFinite(injuryAgeHours)&&injuryAgeHours>=0&&injuryAgeHours<=30
  );
