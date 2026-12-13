@@ -193,6 +193,11 @@ def parse_weekly_injury_page(html, url, source_name):
         for _,r in df.iterrows():
             player=str(r.get(pc,'')).strip()
             if not player or player.lower()=='nan': continue
+            if re.sub(r'\\s+', ' ', player).strip().casefold() in {
+                'no injuries reported', 'no injury reported', 'no players reported',
+                'no players to report', 'none reported',
+            }:
+                continue
             out.append({
               'season':SEASON,'week':WEEK,'team':team,'team_name':NFL_TEAMS.get(team,''),
               'player':player,'position':str(r.get(col(['position','pos']),'')) if col(['position','pos']) else '',
