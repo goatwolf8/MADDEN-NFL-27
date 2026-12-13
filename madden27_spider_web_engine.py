@@ -798,7 +798,7 @@ def validate_ea_base_source_uri(source_uri: str) -> None:
     if (parsed.scheme != "https" or parsed.netloc.lower() != "www.ea.com"
             or parsed.path.rstrip("/") != "/games/madden-nfl/ratings"):
         raise ValueError(
-            "EA base source URL must use https://www.ea.com/games/madden-nfl/ratings."
+            "EA base source URL must use the canonical HTTPS ratings URL https://www.ea.com/games/madden-nfl/ratings."
         )
     if query.get("iteration") != "1-base":
         raise ValueError(
