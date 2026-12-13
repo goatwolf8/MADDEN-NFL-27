@@ -151,28 +151,40 @@ async function autoLoadData(){
     const tr=await fetch('./madden27_output/madden27_team_overalls.json',{cache:'no-store'});
     if(tr.ok)teamData=await tr.json();
    }catch(_){}
-   let validationReport=null;
+   let validationReport=null,freeAgentAudit=null;
    try{
     const vr=await fetch('./madden27_output/madden27_validation_report.json',{cache:'no-store'});
     if(vr.ok)validationReport=await vr.json();
    }catch(_){}
+   try{
+    const fr=await fetch('./madden27_output/ea_free_agent_crosscheck.json',{cache:'no-store'});
+    if(fr.ok)freeAgentAudit=await fr.json();
+   }catch(_){}
    const reportAgeHours=validationReport?(Date.now()-Date.parse(validationReport.generated_at||''))/3600000:NaN;
+   const teamOvrVerified=!!(
+    teamData&&Array.isArray(teamData.teams)&&teamData.teams.length===32&&
+    teamData.teams.every(t=>t.team_overall_status==='COMPLETE_11_UNIT')&&
+    teamData.normalized_weight_sum===100
+   );
    const fullEngineVerified=!!(
     validationReport&&validationReport.ea_base_dataset_status==='VERIFIED_COMPLETE'&&
-    Number(validationReport.ea_base_rows_extracted)===Number(validationReport.expected_base_roster_count)&&
-    validationReport.league_station_team_pages_read===32&&
-    validationReport.league_station_team_page_count_matches===32&&
-    validationReport.league_station_team_page_total_matches_reported===true&&
-    validationReport.league_station_team_pages_duplicate_free===true&&
-    validationReport.league_station_team_pages_player_ids_complete===true&&
-    validationReport.league_station_team_pages_single_iteration===true&&
-    validationReport.league_station_team_pages_same_iteration===true&&
-    validationReport.league_station_team_pages_match_hub_snapshot===true&&
+    Number(validationReport.ea_base_rows_extracted)===3111&&
+    Number(validationReport.expected_base_roster_count)===3111&&
+    Number(validationReport.ea_base_unique_player_ids)===3111&&
+    Number(validationReport.ea_base_duplicate_player_ids)===0&&
+    Number(validationReport.ea_base_missing_team_assignments_non_free_agent)===0&&
+    Number(validationReport.ea_base_free_agent_count)===1240&&
+    Number(validationReport.ea_base_teams_with_player_records)===32&&
+    validationReport.ea_base_iteration_label_valid===true&&
+    freeAgentAudit&&freeAgentAudit.exact_one_to_one_match===true&&
+    freeAgentAudit.classification_authorized===true&&
+    Number(freeAgentAudit.matched_identity_count)===1240&&
+    teamOvrVerified&&
     Number.isFinite(reportAgeHours)&&reportAgeHours>=0&&reportAgeHours<=30
    );
    dataSourceLabel=fullEngineVerified
-    ?'[VERIFIED] EA base roster and matching 32-team League Station snapshot passed the current validation report'
-    :'[INCOMPLETE] Madden output loaded, but the current audit does not verify a fresh complete EA base roster plus all 32 matching League Station team pages';
+    ?'[VERIFIED] Complete 3,111-player EA launch roster; all 32 teams, 1,240 free agents reconciled by name/position/OVR, and 32 Team OVR profiles passed. League Station weekly snapshot is separate and not imported.'
+    :'[INCOMPLETE] Madden output loaded, but a fresh complete EA base, free-agent identity audit, or 32-team Team OVR validation is missing or failed. League Station weekly snapshot is separate.';
    applyPlayerData(data,dataSourceLabel,teamData);
   }else{
    const partial=await fetch('./data/third_party/ea_launch_mirror_2365.csv',{cache:'no-store'});
