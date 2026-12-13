@@ -21,10 +21,12 @@ from typing import Any
 import requests
 import pandas as pd
 from bs4 import BeautifulSoup
+from madden27_live_data_pull import resolve_schedule_context
 
-SEASON = 2026
-WEEK = 14
-NFL_INJURY_URL = "https://www.nfl.com/injuries/"
+SEASON = None
+WEEK = None
+GAME_TYPE = None
+NFL_INJURY_URL = None
 ATOZ_HUB = "https://atozsports.com/nfl-roster-builder/"
 TEAMS = [
  ("ARI","cardinals","Arizona Cardinals"),("ATL","falcons","Atlanta Falcons"),
@@ -111,8 +113,25 @@ def parse_injuries_from_tables(code, team_name, url, html):
     return rows
 
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('--outdir',default='madden27_status'); ap.add_argument('--delay',type=float,default=0.35); args=ap.parse_args()
+    global SEASON, WEEK, GAME_TYPE, NFL_INJURY_URL
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--outdir',default='madden27_status')
+    ap.add_argument('--delay',type=float,default=0.35)
+    args=ap.parse_args()
     out=Path(args.outdir); out.mkdir(parents=True,exist_ok=True)
+    try:
+        schedule_context=resolve_schedule_context()
+        SEASON=int(schedule_context['season'])
+        WEEK=schedule_context['week']
+        GAME_TYPE=schedule_context['game_type']
+        weekly_report_expected=bool(schedule_context['weekly_report_expected'])
+        NFL_INJURY_URL=(f"https://www.nfl.com/injuries/league/{SEASON}/{GAME_TYPE}{WEEK}" if weekly_report_expected else None)
+    except Exception as e:
+        audit={"generated_at":now(),"schedule_context_status":"FAILED","errors":[{"kind":"schedule_resolution","error":str(e)}]}
+        (out/'sync_audit.json').write_text(json.dumps(audit,indent=2),encoding='utf-8')
+        print(json.dumps(audit,indent=2))
+        return 2
+
     roster=[]; injuries=[]; team_audit=[]; errors=[]
     for i,(code,slug,name) in enumerate(TEAMS):
         ru=f"https://atozsports.com/nfl-roster-builder/teams/{slug}/roster/"
@@ -126,49 +145,66 @@ def main():
             errors.append({"team":code,"kind":"roster","url":ru,"error":str(e)})
             team_audit.append({"team":code,"team_name":name,"roster_url":ru,"roster_page_retrieved":False,"error":str(e)})
         if i<len(TEAMS)-1: time.sleep(args.delay)
-    # Official NFL Week 14 report is the sole primary source for game designation
-    # and practice participation. Do NOT merge older A-to-Z team injury pages;
-    # those can lag a week (the Cardinals page was still Week 13 on Dec 10).
+
     official_ok=False; official_count=0
-    try:
-        oh=get(NFL_INJURY_URL); soup=BeautifulSoup(oh,'html.parser')
-        official_tables=tables(oh)
-        for tab in official_tables:
-            cols={str(c).strip().lower():c for c in tab.columns}
-            pc=next((cols[k] for k in cols if 'player' in k),None)
-            if not pc: continue
-            for _,r in tab.iterrows():
-                player=str(r.get(pc,'')).strip()
-                if not player or player.lower()=='nan': continue
-                def pick(keys):
-                    c=next((cols[k] for k in cols if any(x in k for x in keys)),None)
-                    return str(r.get(c,'')) if c is not None else ''
-                injuries.append({"team":"","team_name":"","player":player,"position":pick(['position','pos']),"injury":pick(['injur']),"practice_status":pick(['practice']),"game_status":pick(['game status']),"week":WEEK,"season":SEASON,"source_url":NFL_INJURY_URL,"source_authority":"NFL_OFFICIAL"})
-                official_count+=1
-        official_ok=official_count>0
-    except Exception as e: errors.append({"kind":"official_nfl_injury_report","url":NFL_INJURY_URL,"error":str(e)})
-    # Resolve injury team affiliation from the independently collected current
-    # roster names. Ambiguous or unmatched names remain unresolved, never guessed.
+    if weekly_report_expected:
+        try:
+            oh=get(NFL_INJURY_URL)
+            for tab in tables(oh):
+                cols={str(c).strip().lower():c for c in tab.columns}
+                pc=next((cols[k] for k in cols if 'player' in k),None)
+                if not pc: continue
+                for _,r in tab.iterrows():
+                    player=str(r.get(pc,'')).strip()
+                    if not player or player.lower()=='nan': continue
+                    def pick(keys):
+                        c=next((cols[k] for k in cols if any(x in k for x in keys)),None)
+                        return str(r.get(c,'')) if c is not None else ''
+                    injuries.append({"team":"","team_name":"","player":player,"position":pick(['position','pos']),"injury":pick(['injur']),"practice_status":pick(['practice']),"game_status":pick(['game status']),"week":WEEK,"season":SEASON,"source_url":NFL_INJURY_URL,"source_authority":"NFL_OFFICIAL"})
+                    official_count+=1
+            official_ok=official_count>0
+            if not official_ok: errors.append({"kind":"official_nfl_injury_report","url":NFL_INJURY_URL,"error":"No parseable official injury rows returned."})
+        except Exception as e:
+            errors.append({"kind":"official_nfl_injury_report","url":NFL_INJURY_URL,"error":str(e)})
+
     roster_team_by_name={}
     for rec in roster:
         k=norm(rec.get('player'))
-        if not k: continue
-        roster_team_by_name.setdefault(k,set()).add((rec.get('team'),rec.get('team_name')))
+        if k: roster_team_by_name.setdefault(k,set()).add((rec.get('team'),rec.get('team_name')))
     for rec in injuries:
-        if rec.get('source_authority')=='NFL_OFFICIAL' and not rec.get('team'):
-            matches=roster_team_by_name.get(norm(rec.get('player')),set())
-            if len(matches)==1:
-                rec['team'],rec['team_name']=next(iter(matches))
-            elif len(matches)>1:
-                rec['team_resolution']='AMBIGUOUS_NAME_MATCH'
-            else:
-                rec['team_resolution']='UNMATCHED_TO_CURRENT_ROSTER'
+        matches=roster_team_by_name.get(norm(rec.get('player')),set())
+        if len(matches)==1: rec['team'],rec['team_name']=next(iter(matches))
+        elif len(matches)>1: rec['team_resolution']='AMBIGUOUS_NAME_MATCH'
+        else: rec['team_resolution']='UNMATCHED_TO_CURRENT_ROSTER'
+
     rdf=pd.DataFrame(roster).drop_duplicates(subset=['team','player','roster_status']) if roster else pd.DataFrame()
     idf=pd.DataFrame(injuries).drop_duplicates(subset=['team','player','week','season','source_url']) if injuries else pd.DataFrame()
-    if not rdf.empty: rdf.to_csv(out/'current_nfl_rosters_2026.csv',index=False)
-    if not idf.empty: idf.to_csv(out/'nfl_week14_injuries_2026.csv',index=False)
-    audit={"season":SEASON,"week":WEEK,"generated_at":now(),"roster_source":"A to Z Sports 2026 team roster pages (active roster, practice squad and reserve FAQ lists)","roster_hub":ATOZ_HUB,"injury_primary_source":"NFL.com official Week 14 injury report","injury_url":NFL_INJURY_URL,"team_count_expected":32,"team_roster_pages_retrieved":sum(bool(x.get('roster_page_retrieved')) for x in team_audit),"roster_pages_complete":sum(bool(x.get('roster_page_retrieved')) for x in team_audit)==32,"teams":team_audit,"roster_rows_parsed":len(rdf),"roster_team_coverage":sorted(rdf.team.unique().tolist()) if not rdf.empty else [],"injury_rows_parsed":len(idf),"official_injury_report_retrieved":official_ok,"official_injury_rows_parsed":official_count,"injury_team_resolution_coverage":sorted([x for x in idf.team.dropna().unique().tolist() if x]) if not idf.empty and 'team' in idf else [],"errors":errors,"warnings":["Do not treat missing injury rows as healthy.","A to Z team injury pages may lag the current week; they are deliberately excluded from the Week 14 injury import.","A to Z roster pages are separate from Madden ratings snapshots.","Reserve names without a precise reserve designation are classified reserve_unclassified.","Unmatched official injury rows remain team-unknown until independently reconciled.","Verify last updated timestamp before each game use."]}
+    if not rdf.empty: rdf.to_csv(out/f'current_nfl_rosters_{SEASON}.csv',index=False)
+    if not idf.empty:
+        injury_label=f"{GAME_TYPE.lower()}_week{WEEK}" if weekly_report_expected else "offseason"
+        idf.to_csv(out/f'nfl_{injury_label}_injuries_{SEASON}.csv',index=False)
+
+    audit={"season":SEASON,"week":WEEK,"game_type":GAME_TYPE,"schedule_context":schedule_context,
+      "generated_at":now(),"roster_source":"A to Z Sports current team roster pages (active roster, practice squad and reserve FAQ lists)",
+      "roster_hub":ATOZ_HUB,"injury_primary_source":"NFL.com official weekly injury report" if weekly_report_expected else None,
+      "injury_url":NFL_INJURY_URL,"weekly_report_expected":weekly_report_expected,"team_count_expected":32,
+      "team_roster_pages_retrieved":sum(bool(x.get('roster_page_retrieved')) for x in team_audit),
+      "roster_pages_complete":sum(bool(x.get('roster_page_retrieved')) for x in team_audit)==32,
+      "teams":team_audit,"roster_rows_parsed":len(rdf),
+      "roster_team_coverage":sorted(rdf.team.unique().tolist()) if not rdf.empty else [],
+      "injury_rows_parsed":len(idf),"official_injury_report_retrieved":official_ok,
+      "official_injury_rows_parsed":official_count,
+      "injury_team_resolution_coverage":sorted([x for x in idf.team.dropna().unique().tolist() if x]) if not idf.empty and 'team' in idf else [],
+      "errors":errors,"warnings":[
+        "Do not treat missing injury rows as healthy.",
+        "Weekly injury designations are UNKNOWN when no current weekly report is expected or the official report cannot be parsed.",
+        "A to Z roster pages are separate from Madden ratings snapshots.",
+        "Reserve names without a precise reserve designation are classified reserve_unclassified.",
+        "Unmatched official injury rows remain team-unknown until independently reconciled.",
+        "Verify source update timestamps before each game use."
+      ]}
     (out/'sync_audit.json').write_text(json.dumps(audit,indent=2),encoding='utf-8')
-    print(json.dumps({k:audit[k] for k in ['season','week','team_roster_pages_retrieved','roster_rows_parsed','injury_rows_parsed','official_injury_report_retrieved','official_injury_rows_parsed','errors']},indent=2))
-    return 0 if audit['team_roster_pages_retrieved']==32 and official_ok else 2
+    print(json.dumps({k:audit[k] for k in ['season','week','game_type','team_roster_pages_retrieved','roster_rows_parsed','injury_rows_parsed','official_injury_report_retrieved','official_injury_rows_parsed','errors']},indent=2))
+    return 0 if audit['team_roster_pages_retrieved']==32 and (official_ok if weekly_report_expected else True) else 2
+
 if __name__=='__main__': raise SystemExit(main())
