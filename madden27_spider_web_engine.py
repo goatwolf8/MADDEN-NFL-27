@@ -1016,8 +1016,16 @@ def read_source(source_name: str, source_uri: str, timeout: int = 30) -> SourceR
         frame["season"] = SEASON_DEFAULT
         page_text = text if "text" in locals() else ""
         reported_count = re.search(r"(\d+) players rated", page_text)
-        frame["source_reported_player_count"] = int(reported_count.group(1)) if reported_count else np.nan
+        page_reported_count = int(reported_count.group(1)) if reported_count else None
+        if "source_reported_player_count" not in frame:
+            frame["source_reported_player_count"] = page_reported_count if page_reported_count is not None else np.nan
+        elif page_reported_count is not None:
+            supplied_counts = pd.to_numeric(frame["source_reported_player_count"], errors="coerce").dropna().unique()
+            if len(supplied_counts) and (len(supplied_counts) != 1 or int(supplied_counts[0]) != page_reported_count):
+                raise ValueError(f"{source_name}: supplied row metadata conflicts with the page-reported player count.")
+
         snapshot = re.search(r"Updated after the (Week \d+) ratings update, ([A-Za-z]+ \d{1,2}, \d{4})", page_text)
+        page_iteration = None
         if snapshot:
             snapshot_week = re.sub(r"[^a-z0-9]+", "_", snapshot.group(1).lower()).strip("_")
             snapshot_date = None
@@ -1029,16 +1037,28 @@ def read_source(source_name: str, source_uri: str, timeout: int = 30) -> SourceR
                     continue
             if snapshot_date is None:
                 raise ValueError(f"Unrecognized League Station snapshot date: {snapshot.group(2)}")
-            frame["iteration"] = f"{snapshot_week}_{snapshot_date}"
-        else:
-            frame["iteration"] = "league_station_snapshot_unverified"
+            page_iteration = f"{snapshot_week}_{snapshot_date}"
+
+        # Browser-assisted extraction may arrive as CSV/JSON rather than raw
+        # HTML. Preserve supplied per-row count/iteration metadata; never
+        # invent either value when the source capture does not include it.
+        if "iteration" not in frame:
+            frame["iteration"] = page_iteration or "league_station_snapshot_unverified"
+        elif page_iteration:
+            supplied_iterations = frame["iteration"].dropna().astype(str).str.strip().unique()
+            if len(supplied_iterations) and (len(supplied_iterations) != 1 or supplied_iterations[0] != page_iteration):
+                raise ValueError(f"{source_name}: supplied iteration conflicts with the page snapshot.")
+
         # Preserve exact profile IDs when present; team pages may render some
         # player names as plain text, so unmatched IDs remain NULL.
         id_by_name = extract_league_station_player_ids(page_text)
         player_col = next((c for c in frame.columns if clean_col(c) == "full_name"), None)
         if id_by_name and player_col is not None:
             mapped_ids = frame[player_col].astype(str).str.strip().str.lower().map(id_by_name)
-            frame["player_id"] = frame["player_id"].fillna(mapped_ids) if "player_id" in frame else mapped_ids
+            if "player_id" in frame:
+                frame["player_id"] = frame["player_id"].fillna(mapped_ids)
+            else:
+                frame["player_id"] = mapped_ids
 
     frame = normalize_frame(frame, source_name, source_uri)
     if source_name.startswith("league_station_team_"):
