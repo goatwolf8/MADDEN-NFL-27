@@ -113,8 +113,10 @@ async function loadLiveNflContext(){
  const rosterAssetAgeHours=(nowMs-rosterAssetUpdatedMs)/3600000;
  const rosterMaxAgeHours=Number(rosterAsset.max_age_hours||30);
  const rosterFileMatches=rosterRows.length>0&&rosterRows.length===Number(rosterSource.rows||0);
+ const rosterTeamCodes=new Set(rosterRows.map(r=>String(r.team??r.team_abbr??'').toUpperCase()).filter(Boolean));
+ const rosterCoverageMatches=TEAMS.every(([abbr])=>rosterTeamCodes.has(abbr));
  const rosterVerified=!!(
-  h.roster_imported&&h.roster_asset_freshness_confirmed&&h.roster_32_team_coverage&&rosterFileMatches&&
+  h.roster_imported&&h.roster_asset_freshness_confirmed&&h.roster_32_team_coverage&&rosterFileMatches&&rosterCoverageMatches&&
   Number.isFinite(rosterAssetAgeHours)&&rosterAssetAgeHours>=0&&rosterAssetAgeHours<=rosterMaxAgeHours
  );
  const injuryFileMatches=injuryRows.length===Number(officialSource.rows||0);
