@@ -536,9 +536,17 @@ def normalize_frame(frame: pd.DataFrame, source_name: str, source_uri: str) -> p
         lambda r: r.get("team_name") if pd.notna(r.get("team_name")) and str(r.get("team_name")).strip()
         else next((name for abbr, name in NFL_TEAMS if abbr == r.get("team_short")), None), axis=1
     )
-    df["is_free_agent"] = (
-        df["team_short"].isin(["", "FA", "FREE AGENT", "NONE", "NAN"])
-    ).astype(int)
+    # A missing/unrecognized team is NOT proof that a player is a free agent.
+    # Only an explicit free-agent marker (or an explicit source flag) qualifies;
+    # otherwise missing team assignment must remain visible to the dataset audit.
+    raw_team_markers = raw_team.str.replace(r"[^A-Z0-9]+", " ", regex=True).str.strip()
+    explicit_free_agent = raw_team_markers.isin({"FA", "FREE AGENT", "FREE AGENTS"})
+    if "is_free_agent" in df.columns:
+        source_flag = df["is_free_agent"].fillna(False).astype(str).str.strip().str.lower().isin(
+            {"1", "true", "yes", "y"}
+        )
+        explicit_free_agent = explicit_free_agent | source_flag
+    df["is_free_agent"] = explicit_free_agent.astype(int)
 
     # Do not assume an unknown position is a DB. Leave it unclassified.
     df["position_group"] = df["position"].map(POSITION_GROUP_MAP)
