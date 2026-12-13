@@ -90,3 +90,11 @@ The League Station page headers are browser-verified as a matching Week 13 snaps
 - [VERIFIED] The official-versus-secondary injury conflict report contains 824 field-level differences in this refresh (previous audited run: 938). The current breakdown is 325 practice-status, 219 injury, 211 game-status, and 69 position differences. These are retained as conflicts, not erased or silently resolved.
 - [VERIFIED] EA base remains complete: 3,111 rows and unique IDs, 1,240 free-agent identities matched one-to-one, 32 team groups, 32 complete Team OVR profiles, and 53/54 modeled attributes populated. Long-snap rating remains [UNKNOWN]/NULL.
 - [INACCESSIBLE] League Station remains a separate, unimported Week 13 snapshot: 0/32 raw team pages and 0 player rows in the latest artifact. The GitHub runner received HTTP 403 from the hub and all team pages. The workflow summary correctly labels this `NOT_IMPORTED`; a successful core-engine workflow does not mean League Station succeeded.
+
+
+## League Station public snapshot recheck — December 13, 2026 UTC
+
+- [VERIFIED] A fresh public-index recheck now identifies the League Station Madden 27 hub as Week 13, Dec. 11, 2026. The main ratings page search result reports a search scope of 2,103 players (previous indexed snapshot showed 2,117). These are site search-scope figures, not downloaded roster-row totals.
+- [VERIFIED] The public hub's current indexed table exposes 50 leaderboard rows and the full 54-column ratings glossary. The page also states it provides player ratings by team and includes team selection; this does not provide a validated 32-team raw export.
+- [UNKNOWN] The 2,103 vs prior 2,117 search-scope difference is not yet explained. Do not infer a player departure, roster movement, or count reconciliation from the search index alone.
+- [INACCESSIBLE] The automated runner's raw 32-team import remains blocked by HTTP 403. No change to League Station import status; do not promote browser-indexed leaderboard data into the dataset.
