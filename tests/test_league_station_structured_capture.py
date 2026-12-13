@@ -1,9 +1,12 @@
 import csv
+import json
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
-from madden27_spider_web_engine import expand_league_station_combined_capture, read_source
+from madden27_spider_web_engine import expand_league_station_combined_capture, main, read_source
 
 
 class LeagueStationStructuredCaptureTests(unittest.TestCase):
@@ -86,6 +89,42 @@ class LeagueStationStructuredCaptureTests(unittest.TestCase):
         ])
         with self.assertRaisesRegex(ValueError, "extracted 2 player rows.*reports 3"):
             read_source("league_station_team_BUF", path)
+
+
+    def test_main_combined_capture_does_not_record_false_source_failure(self):
+        temp = tempfile.NamedTemporaryFile(mode="w", newline="", suffix=".csv", delete=False, encoding="utf-8")
+        with temp:
+            fields = [
+                "Player", "Position", "OVR", "Player ID", "team_short",
+                "source_reported_player_count", "iteration",
+            ]
+            writer = csv.DictWriter(temp, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows([
+                {
+                    "Player": "Buffalo Test QB", "Position": "QB", "OVR": 80,
+                    "Player ID": "3001", "team_short": "BUF",
+                    "source_reported_player_count": 1, "iteration": "week_13_2026_12_11",
+                },
+                {
+                    "Player": "Miami Test WR", "Position": "WR", "OVR": 79,
+                    "Player ID": "3002", "team_short": "MIA",
+                    "source_reported_player_count": 1, "iteration": "week_13_2026_12_11",
+                },
+            ])
+        self.addCleanup(Path(temp.name).unlink, missing_ok=True)
+
+        with tempfile.TemporaryDirectory() as outdir:
+            argv = [
+                "madden27_spider_web_engine.py", "--source",
+                f"league_station={temp.name}", "--outdir", outdir,
+            ]
+            with patch.object(sys, "argv", argv), patch(
+                "madden27_spider_web_engine.build_outputs", return_value={}
+            ):
+                self.assertEqual(main(), 0)
+            report = json.loads((Path(outdir) / "madden27_validation_report.json").read_text())
+            self.assertEqual(report["source_failures"], {})
 
 
 if __name__ == "__main__":
