@@ -105,21 +105,24 @@ async function loadLiveNflContext(){
  }
  attachCurrentNflContext(rosterRows,injuryRows);
  const nowMs=Date.now();
- const rosterAsset=((a.sources||{}).nflverse_rosters||{}).asset_freshness||{};
+ const rosterSource=(a.sources||{}).nflverse_rosters||{};
+ const rosterAsset=rosterSource.asset_freshness||{};
  const rosterAssetUpdatedMs=Date.parse(rosterAsset.asset_updated_at||'');
  const rosterAssetAgeHours=(nowMs-rosterAssetUpdatedMs)/3600000;
  const rosterMaxAgeHours=Number(rosterAsset.max_age_hours||30);
+ const rosterFileMatches=rosterRows.length>0&&rosterRows.length===Number(rosterSource.rows||0);
  const rosterVerified=!!(
-  h.roster_imported&&h.roster_asset_freshness_confirmed&&h.roster_32_team_coverage&&
+  h.roster_imported&&h.roster_asset_freshness_confirmed&&h.roster_32_team_coverage&&rosterFileMatches&&
   Number.isFinite(rosterAssetAgeHours)&&rosterAssetAgeHours>=0&&rosterAssetAgeHours<=rosterMaxAgeHours
  );
  const officialSource=(a.sources||{}).nfl_official_weekly_injuries||{};
+ const injuryFileMatches=injuryRows.length===Number(officialSource.rows||0);
  const expectedInjuryUrl=`https://www.nfl.com/injuries/league/${a.season}/${String(a.game_type||'').toLowerCase()}${a.week}`;
  const injuryRetrievedMs=Date.parse(officialSource.retrieved_at||'');
  const injuryAgeHours=(nowMs-injuryRetrievedMs)/3600000;
  const injuryVerified=!!(
   h.weekly_report_expected&&h.official_current_week_injury_imported&&
-  h.official_injury_report_32_team_coverage&&officialSource.url===expectedInjuryUrl&&
+  h.official_injury_report_32_team_coverage&&officialSource.url===expectedInjuryUrl&&injuryFileMatches&&
   Number.isFinite(injuryAgeHours)&&injuryAgeHours>=0&&injuryAgeHours<=30
  );
  const matched=players.filter(p=>p.current_nfl_roster_status&&p.current_nfl_roster_status!=='UNKNOWN_NO_EXACT_ROSTER_MATCH'&&p.current_nfl_roster_status!=='AMBIGUOUS_NAME_MATCH').length;
