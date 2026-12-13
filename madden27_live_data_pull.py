@@ -193,7 +193,7 @@ def parse_weekly_injury_page(html, url, source_name):
         for _,r in df.iterrows():
             player=str(r.get(pc,'')).strip()
             if not player or player.lower()=='nan': continue
-            if re.sub(r'\\s+', ' ', player).strip().casefold() in {
+            if re.sub(r'\s+', ' ', player).strip().casefold() in {
                 'no injuries reported', 'no injury reported', 'no players reported',
                 'no players to report', 'none reported',
             }:
@@ -238,7 +238,7 @@ def audit_weekly_injury_page_coverage(html):
         r'Buccaneers|Titans|Commanders)',
         re.IGNORECASE,
     )
-    for no_injury_text in soup.find_all(string=re.compile(r'No Injuries Reported', re.IGNORECASE)):
+    for no_injury_text in soup.find_all(string=re.compile(r'No\s+Injuries\s+Reported', re.IGNORECASE)):
         team_heading = no_injury_text.parent.find_previous(
             ['h1', 'h2', 'h3', 'h4', 'h5', 'strong', 'b']
         )
