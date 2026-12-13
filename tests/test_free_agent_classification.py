@@ -26,7 +26,7 @@ class FreeAgentClassificationTests(unittest.TestCase):
         row = self.normalize("", "Unknown Club")
         self.assertEqual(row["is_free_agent"], 0)
         self.assertEqual(row["team_short"], "")
-        self.assertTrue(pd.isna(row["team_name"]) is False)
+        self.assertEqual(row["team_name"], "Unknown Club")
 
     def test_unrecognized_team_code_is_not_free_agent(self):
         row = self.normalize("XYZ", "Unrecognized Club")
