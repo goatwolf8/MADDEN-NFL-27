@@ -30,6 +30,7 @@ def normalize_player_name(value: object) -> str:
     text = text.replace("’", "'").replace("‘", "'")
     text = unicodedata.normalize("NFKD", text)
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    text = re.sub(r"(?<=[a-z0-9])\\.(?=[a-z0-9])", "", text)
     text = re.sub(r"[^a-z0-9]+", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
@@ -67,7 +68,7 @@ def compare_ea_teamless_rows(ea_csv: Path, free_agent_names: list[str], expected
     missing = required - set(frame.columns)
     if missing:
         raise ValueError(f"EA base CSV is missing required columns: {sorted(missing)}")
-    team_short = frame["team_short"].fillna("").astype(str).str.strip()
+    team_short = frame["team_short"].astype("string").fillna("").str.strip()
     teamless = frame[team_short.eq("")]
     ea_names = teamless["full_name"].fillna("").astype(str).tolist()
     ea_keys = [normalize_player_name(name) for name in ea_names]
