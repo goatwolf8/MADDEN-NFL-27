@@ -2140,8 +2140,8 @@ def main() -> int:
             LOG.info("%s: extracted %d structured rows (%s)", name, len(result.frame), result.source_kind)
             expanded_results = expand_league_station_combined_capture(result)
             results.extend(expanded_results)
-            if len(expanded_results) > 1 or (expanded_results and expanded_results[0].source_name != source_name):
-                LOG.info("%s: split into %d independently audited team captures", source_name, len(expanded_results))
+            if len(expanded_results) > 1 or (expanded_results and expanded_results[0].source_name != name):
+                LOG.info("%s: split into %d independently audited team captures", name, len(expanded_results))
         except Exception as exc:
             failures[name] = f"{type(exc).__name__}: {exc}"
             LOG.error("%s extraction failed: %s", name, failures[name])
