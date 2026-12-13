@@ -28,5 +28,3 @@ class LeagueStationPageParserTests(unittest.TestCase):
         self.assertEqual(result.frame.iloc[0]['impact_blocking_rating'],46)
 
 if __name__=='__main__': unittest.main()
-
-----------------------------------------------------------------------------------------------------
