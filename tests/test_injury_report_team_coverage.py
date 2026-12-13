@@ -22,6 +22,17 @@ class InjuryReportCoverageTests(unittest.TestCase):
         self.assertTrue(audit["all_32_team_tables_present"])
         self.assertEqual(audit["missing_teams"], [])
 
+    def test_explicit_no_injuries_reported_text_counts_as_team_coverage(self):
+        html = (
+            "<!doctype html><html><body>"
+            "<h2>Buffalo Bills</h2><p>No Injuries Reported</p>"
+            "</body></html>"
+        )
+        audit = audit_weekly_injury_page_coverage(html)
+        self.assertIn("BUF", audit["teams_with_tables"])
+        self.assertEqual(audit["team_table_count"], 1)
+        self.assertIn("BUF", audit["missing_teams"]) is False
+
     def test_missing_team_table_is_reported(self):
         teams = sorted(NFL_TEAMS)
         teams.remove("BUF")
