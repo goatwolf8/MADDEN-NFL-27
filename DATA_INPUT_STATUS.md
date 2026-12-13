@@ -51,3 +51,9 @@ Roster-source schedule reference: https://nflreadr.nflverse.com/articles/nflvers
 ## Upgrade path
 
 Replace this fallback only after the full EA `iteration=1-base` payload is retrieved, imported, and audited. Preserve this third-party snapshot as a separate historical input; do not merge its rows into EA's official base iteration.
+
+## Current real-world NFL source check — December 12, 2026 (local)
+
+- [VERIFIED] The nflverse `roster_2026.csv` release asset is timestamped `2026-12-12T17:02:05Z`. At this check it is approximately 12.5 hours old, inside the engine's 30-hour freshness limit. This verifies asset metadata only; it does not mean the roster CSV has been downloaded or imported.
+- [VERIFIED] The official NFL Week 14 injury page is live at `https://www.nfl.com/injuries/league/2026/reg14`. Its page header identifies the 2026 season and Week 14 and lists the scheduled Week 14 matchups. The URL matches the engine's canonical lower-case season/game-type/week path.
+- [NOT YET VERIFIED] The live roster CSV and NFL.com injury HTML have not been imported in this check. The importer must still confirm all 32 roster teams, exact NFL.com final URL, parsed injury-report team coverage, and source retrieval timestamps before the launcher can accept the live context.
