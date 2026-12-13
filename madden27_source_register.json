@@ -1,0 +1,218 @@
+{
+  "project": "MADDEN NFL 27 \u2014 32-TEAM SPIDER WEB ENGINE",
+  "original_sources": [
+    {
+      "number": 1,
+      "group": "League Station",
+      "url": "https://share.google/sk9EsWs1poeFROrYt",
+      "status": "[INACCESSIBLE] exact redirect mapping not established"
+    },
+    {
+      "number": 2,
+      "group": "League Station",
+      "url": "https://share.google/GZJPWd3em1BiVQu8X",
+      "status": "[INACCESSIBLE] exact redirect mapping not established"
+    },
+    {
+      "number": 3,
+      "group": "League Station",
+      "url": "https://share.google/Sa0Gq6GdEOoZrILEz",
+      "status": "[INACCESSIBLE] exact redirect mapping not established"
+    },
+    {
+      "number": 4,
+      "group": "League Station",
+      "url": "https://share.google/h7u4O4jSBwBV1gXgx",
+      "status": "[INACCESSIBLE] exact redirect mapping not established"
+    },
+    {
+      "number": 5,
+      "group": "League Station",
+      "url": "https://share.google/gomG9rOZ4PTulWgxw",
+      "status": "[INACCESSIBLE] exact redirect mapping not established"
+    },
+    {
+      "number": 6,
+      "group": "League Station",
+      "url": "https://share.google/NqbE6gr1RlSPxGXVH",
+      "status": "[INACCESSIBLE] exact redirect mapping not established"
+    },
+    {
+      "number": 7,
+      "group": "League Station",
+      "url": "https://share.google/RWF7GGBclTcRuZdsm",
+      "status": "[INACCESSIBLE] exact redirect mapping not established"
+    },
+    {
+      "number": 8,
+      "group": "League Station",
+      "url": "https://share.google/asMaAWPCqj1i0lKyU",
+      "status": "[INACCESSIBLE] exact redirect mapping not established"
+    },
+    {
+      "number": 9,
+      "group": "Madden 27 Ratings",
+      "url": "https://share.google/pXBF4KEtYHRfxTkM2",
+      "status": "[INACCESSIBLE] exact redirect mapping not established"
+    },
+    {
+      "number": 10,
+      "group": "EA",
+      "url": "https://share.google/HDUn72Ec5vbhUxP5T",
+      "status": "[INACCESSIBLE] exact redirect mapping not established"
+    },
+    {
+      "number": 11,
+      "group": "Unidentified additional source",
+      "url": "https://share.google/x18TVPZmEP2N4EEJ3",
+      "status": "[UNKNOWN] publisher and destination not confirmed"
+    },
+    {
+      "number": 12,
+      "group": "NFL Savant",
+      "url": "https://share.google/17dI2hktQ0KdDae1M",
+      "status": "[INACCESSIBLE] exact redirect mapping not established"
+    },
+    {
+      "number": 13,
+      "group": "Madden Prodigy",
+      "url": "https://share.google/ZxMq772upJUYN1A1u",
+      "status": "[INACCESSIBLE] exact redirect mapping not established"
+    }
+  ],
+  "league_station_candidate_public_pages": [
+    {
+      "section": "Madden Hub",
+      "url": "https://www.leaguestation.com/madden",
+      "mapping_to_short_link": "[UNKNOWN]"
+    },
+    {
+      "section": "Player Ratings",
+      "url": "https://www.leaguestation.com/madden/ratings",
+      "mapping_to_short_link": "[UNKNOWN]"
+    },
+    {
+      "section": "Team Matchups",
+      "url": "https://www.leaguestation.com/matchups",
+      "mapping_to_short_link": "[UNKNOWN]"
+    },
+    {
+      "section": "Player vs Player",
+      "url": "https://www.leaguestation.com/matchups/players",
+      "mapping_to_short_link": "[UNKNOWN]"
+    },
+    {
+      "section": "99 Club",
+      "url": "https://www.leaguestation.com/madden/99-club",
+      "mapping_to_short_link": "[UNKNOWN]"
+    },
+    {
+      "section": "Madden History",
+      "url": "https://www.leaguestation.com/madden/history",
+      "mapping_to_short_link": "[UNKNOWN]"
+    },
+    {
+      "section": "Speed Inflation",
+      "url": "https://www.leaguestation.com/madden/speed-inflation",
+      "mapping_to_short_link": "[UNKNOWN]"
+    },
+    {
+      "section": "Madden Ratings Guide",
+      "url": "https://www.leaguestation.com/guides/madden-ratings",
+      "mapping_to_short_link": "[UNKNOWN]"
+    }
+  ],
+  "additional_research_sources": [
+    {
+      "name": "NFL.com Official Standings",
+      "url": "https://www.nfl.com/standings/division/2026/reg",
+      "data_use": "Official W-L-T, division standings, points, streaks; primary authority for standings."
+    },
+    {
+      "name": "NFL.com Conference Standings",
+      "url": "https://www.nfl.com/standings/conference/2026/reg",
+      "data_use": "Official conference rank and conference ordering."
+    },
+    {
+      "name": "NFL.com Week 13 Results",
+      "url": "https://www.nfl.com/news/2026-nfl-season-week-13-what-we-learned-from-sunday-s-games",
+      "data_use": "Completed-game result cross-check and week-boundary validation."
+    },
+    {
+      "name": "NFL Savant",
+      "url": "https://nflsavant.com/",
+      "data_use": "Supplemental NFL player/team statistical splits and play-level research; not a Madden ratings authority."
+    },
+    {
+      "name": "Balls Don't Lie",
+      "url": "https://www.balldontlie.io/",
+      "data_use": "Supplemental structured sports statistics API; verify NFL coverage and field semantics before use. Not a Madden ratings authority."
+    },
+    {
+      "name": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/National_Football_League",
+      "data_use": "Background and historical cross-check only; not primary for current records, rosters, injuries, or Madden ratings."
+    },
+    {
+      "name": "Beautiful Soup",
+      "url": "https://www.crummy.com/software/BeautifulSoup/bs4/doc/",
+      "data_use": "HTML parsing library for permitted public pages; a tool, not a sports data source."
+    },
+    {
+      "name": "Madden NFL 27 third-party ratings mirror (partial CSV)",
+      "url": "https://github.com/zachxwalton/madden-ratings-breakdown/blob/main/scraper/output/madden27_ratings.csv",
+      "data_use": "Partial third-party mirror only. Repository README reports 2,365 players / 82 columns, 746 below EA current base query count of 3,111. CSV labels the iteration Launch Ratings. Do not treat as complete or canonical EA base; retain as a separate source iteration unless reconciled against the official payload."
+    },
+    {
+      "name": "Recharge.com Madden 27 Launch Ratings Database",
+      "url": "https://www.recharge.com/blog/en-gb/madden-27-ratings-database?p=52110",
+      "data_use": "Independent third-party launch snapshot, dated 2026-09-14. Page claims all 3,111 EA launch players, including 1,240 free agents and all 54 attributes; says only one EA iteration (Launch Ratings). Useful count/completeness cross-check, not an official EA source. Web text extraction does not expose the full player payload; do not mark imported."
+    },
+    {
+      "name": "Madden.tools Week 13 Player Database",
+      "url": "https://madden.tools/players",
+      "data_use": "Third-party latest-iteration-only Madden 27 database. Page currently reports 3,150 players across 32 teams plus free agents, with 1,178 free agents and team-level counts totaling 1,972 rostered players. Useful current-iteration coverage cross-check; distinct from EA 3,111-player launch/base snapshot. Full row payload not imported."
+    },
+    {
+      "name": "League Station Madden 27 Week 12 Ratings",
+      "url": "https://www.leaguestation.com/madden/ratings?week=launch",
+      "data_use": "Third-party Week 12 (Dec. 4, 2026) player ratings snapshot with 2,103 searchable rows. The extracted visible table headers map 49 of the engine\u2019s 54 attributes; five fields (injury, kick return, long snap, kick power, kick accuracy) are not present in the extracted header list. Import as a separate iteration; missing fields remain NULL and affected Spider Web axes are withheld. Confirm actual live HTML parse and page counts before marking the weekly snapshot complete."
+    },
+    {
+      "name": "Madden Ratings Hub Week 12",
+      "url": "https://madden-ratings-data.vercel.app/",
+      "data_use": "Third-party archive page reports 1,971 Week 12 player rows and offers CSV/JSON/Excel download controls. Current HTML extraction does not expose the download payload. Distinct weekly snapshot; not the 3,111-player launch/base roster."
+    }
+  ],
+  "nfl_records_refresh_sources": {
+    "standings_primary": [
+      {
+        "source": "NFL.com Division Standings",
+        "url": "https://www.nfl.com/standings/division/2026/reg",
+        "role": "Official W-L-T, division order, scoring totals, streaks"
+      },
+      {
+        "source": "NFL.com Conference Standings",
+        "url": "https://www.nfl.com/standings/conference/2026/reg",
+        "role": "Official conference ranks"
+      }
+    ],
+    "latest_game_results": [
+      {
+        "source": "nflverse games.csv",
+        "url": "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv",
+        "priority": 1,
+        "role": "Structured schedule/results feed"
+      },
+      {
+        "source": "NFL.com weekly schedules",
+        "url": "https://www.nfl.com/schedules/2026/by-week/week-14",
+        "priority": 2,
+        "role": "Automatic fallback when nflverse is blocked or incomplete; parse FINAL only"
+      }
+    ],
+    "fallback_policy": "Use NFL.com weekly schedules if nflverse cannot be fetched or does not validate 32 latest-game rows. Never claim a live refresh if both sources fail."
+  }
+}
+
+----------------------------------------------------------------------------------------------------
