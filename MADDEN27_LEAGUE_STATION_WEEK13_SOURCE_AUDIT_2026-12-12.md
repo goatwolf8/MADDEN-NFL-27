@@ -73,3 +73,16 @@ A fresh source check still finds team pages on mixed iterations:
 - Philadelphia Eagles: **Week 13, Dec 11, 2026** — https://www.leaguestation.com/madden/ratings/madden-27/philadelphia-eagles
 
 **Result:** [VERIFIED] At least three team pages are stale relative to the hub. The 32-team League Station import must remain blocked; do not combine Week 12 pages with the Week 13 snapshot. This is source-page evidence, not a claim that all 32 pages were rechecked individually.
+
+## Latest indexed-source spot-check — December 12, 2026
+
+The hub still advertises the Week 13 / Dec. 11, 2026 snapshot. A fresh targeted check of team pages confirms that the mixed-iteration problem remains:
+
+- [VERIFIED] Philadelphia Eagles: Week 13, Dec. 11, 2026 — https://www.leaguestation.com/madden/ratings/madden-27/philadelphia-eagles
+- [VERIFIED] Kansas City Chiefs: Week 12, Dec. 4, 2026 — https://www.leaguestation.com/madden/ratings/madden-27/kansas-city-chiefs
+- [VERIFIED] Los Angeles Rams: Week 12, Dec. 4, 2026 — https://www.leaguestation.com/madden/ratings/madden-27/los-angeles-rams
+- [VERIFIED] Los Angeles Chargers: Week 12, Dec. 4, 2026 — https://www.leaguestation.com/madden/ratings/madden-27/los-angeles-chargers
+- [VERIFIED] New York Jets: Week 12, Dec. 4, 2026 — https://www.leaguestation.com/madden/ratings/madden-27/new-york-jets
+- [VERIFIED] Cincinnati Bengals: the current indexed page content is surfaced, but the result excerpt used in this check did not expose its update-week header; do not count it as Week 13 without parsing the page header.
+
+**Updated conclusion:** at least four specifically checked team pages (KC, LAR, LAC, NYJ) are confirmed Week 12 while the hub is Week 13. Eagles is confirmed Week 13. This remains a spot-check, not a full 32-page audit. The importer must continue to reject the full League Station snapshot until all 32 pages are fetched and each page's parsed iteration exactly matches the hub iteration.
