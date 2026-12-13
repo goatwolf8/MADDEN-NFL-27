@@ -88,7 +88,71 @@ function attachCurrentNflContext(rosterRows,injuryRows){const rosterByName=new M
 function rosterDisplay(p){return p?(p.current_nfl_roster_status==='UNKNOWN_NO_EXACT_ROSTER_MATCH'?'UNKNOWN — no exact roster match':p.current_nfl_roster_status==='AMBIGUOUS_NAME_MATCH'?'UNKNOWN — ambiguous name':`${p.current_nfl_team} · ${p.current_nfl_roster_status}`):'—';}
 function injuryDisplay(p){if(!p)return'—';const x=p.current_nfl_injury_report;if(!x||x.status!=='ENTRY')return x?.status==='AMBIGUOUS_NAME_MATCH'?'UNKNOWN — ambiguous name':x?.status==='UNKNOWN_NO_VERIFIED_TEAM_MATCH'?'UNKNOWN — no verified current-team match':'UNKNOWN — no official report entry';return [x.injury,x.practice_status,x.game_status].filter(Boolean).join(' · ')||'Official report entry; details unavailable';}
 async function loadData(){const f=$('playersFile').files[0];if(!f){status('Choose a player JSON or CSV file first.',true);return;}try{const txt=await f.text();let data=f.name.toLowerCase().endsWith('.csv')?parseCSV(txt):JSON.parse(txt);const tf=$('teamsFile').files[0];const teamData=tf?JSON.parse(await tf.text()):null;applyPlayerData(data,f.name,teamData);}catch(e){status(`Import failed: ${e.message}`,true);}}
-async function autoLoadData(){try{const response=await fetch('./madden27_output/madden27_master.json',{cache:'no-store'});if(!response.ok){const partial=await fetch('./data/third_party/ea_launch_mirror_2365.csv',{cache:'no-store'});if(!partial.ok){status('No verified full Madden data or bundled partial input was found. Import a source CSV/JSON or add the verified EA output.',true);return;}const csv=await partial.text();applyPlayerData(parseCSV(csv),'PARTIAL THIRD-PARTY Launch Ratings mirror · 2,365 records');return;}const data=await response.json();let teamData=null;try{const tr=await fetch('./madden27_output/madden27_team_overalls.json',{cache:'no-store'});if(tr.ok)teamData=await tr.json();}catch(_){}applyPlayerData(data,'Auto-loaded EA Madden 27 roster',teamData);try{const lr=await fetch('./madden27_live_data/live_data_pull_audit.json',{cache:'no-store'});if(lr.ok){const a=await lr.json(),h=a.hard_status||{};let rosterRows=[],injuryRows=[];try{const rr=await fetch(`./madden27_live_data/current_nfl_rosters_${a.season}.json`,{cache:'no-store'});if(rr.ok)rosterRows=await rr.json();}catch(_){}if(h.weekly_report_expected&&a.week!==null&&a.week!==undefined&&a.game_type){try{const ir=await fetch(`./madden27_live_data/nfl_${String(a.game_type).toLowerCase()}_week${a.week}_injuries_${a.season}_official.json`,{cache:'no-store'});if(ir.ok)injuryRows=await ir.json();}catch(_){}}attachCurrentNflContext(rosterRows,injuryRows);const roster=h.roster_32_team_coverage?'NFL roster refresh: 32/32 teams':'NFL roster refresh: INCOMPLETE';const injury=h.weekly_report_expected?(h.official_current_week_injury_imported?`Official NFL ${a.game_type||''} Week ${a.week} report imported; players without an entry remain UNKNOWN`:'Official current-week injury report NOT VERIFIED; injury statuses UNKNOWN'):'No active weekly injury report expected; injury statuses UNKNOWN';const matched=players.filter(p=>p.current_nfl_roster_status&&p.current_nfl_roster_status!=='UNKNOWN_NO_EXACT_ROSTER_MATCH'&&p.current_nfl_roster_status!=='AMBIGUOUS_NAME_MATCH').length;status(`Madden ratings: ${players.length.toLocaleString()} total records across ${[...new Set(players.map(p=>p.iteration))].length} separate snapshots; selected ${activeIteration}: ${activePlayerRows().length.toLocaleString()} records. ${roster}. ${injury}. Exact-name NFL roster matches: ${matched}. Madden ratings remain separate from live NFL roster and injury fields. Refreshed: ${a.completed_at||a.started_at||'not recorded'}. Team OVR uses only the selected Madden iteration and the raw-weight weighted-average formula; all 11 unit scores are required.`);}}catch(e){status(`EA ratings auto-loaded. NFL live-status audit unavailable: ${e.message}. Injury statuses remain UNKNOWN.`,true);}}catch(e){status(`Automatic data load unavailable: ${e.message}. Run the launcher or import a verified JSON/CSV file.`,true);}}
+async function loadLiveNflContext(){
+ const lr=await fetch('./madden27_live_data/live_data_pull_audit.json',{cache:'no-store'});
+ if(!lr.ok)throw new Error('live NFL audit file is unavailable');
+ const a=await lr.json(),h=a.hard_status||{};
+ let rosterRows=[],injuryRows=[];
+ try{
+  const rr=await fetch(`./madden27_live_data/current_nfl_rosters_${a.season}.json`,{cache:'no-store'});
+  if(rr.ok)rosterRows=await rr.json();
+ }catch(_){}
+ if(h.weekly_report_expected&&a.week!==null&&a.week!==undefined&&a.game_type){
+  try{
+   const ir=await fetch(`./madden27_live_data/nfl_${String(a.game_type).toLowerCase()}_week${a.week}_injuries_${a.season}_official.json`,{cache:'no-store'});
+   if(ir.ok)injuryRows=await ir.json();
+  }catch(_){}
+ }
+ attachCurrentNflContext(rosterRows,injuryRows);
+ const rosterVerified=!!(h.roster_asset_freshness_confirmed&&h.roster_32_team_coverage);
+ const officialSource=(a.sources||{}).nfl_official_weekly_injuries||{};
+ const expectedInjuryUrl=`https://www.nfl.com/injuries/league/${a.season}/${String(a.game_type||'').toLowerCase()}${a.week}`;
+ const injuryVerified=!!(
+  h.weekly_report_expected&&h.official_current_week_injury_imported&&
+  h.official_injury_report_32_team_coverage&&officialSource.url===expectedInjuryUrl
+ );
+ const matched=players.filter(p=>p.current_nfl_roster_status&&p.current_nfl_roster_status!=='UNKNOWN_NO_EXACT_ROSTER_MATCH'&&p.current_nfl_roster_status!=='AMBIGUOUS_NAME_MATCH').length;
+ return {
+  audit:a,matched,rosterRows:rosterRows.length,injuryRows:injuryRows.length,
+  rosterStatus:rosterVerified?'[VERIFIED] Current-season roster asset fresh; 32/32 teams':'[UNKNOWN] NFL roster freshness or 32-team coverage failed',
+  injuryStatus:h.weekly_report_expected
+   ?(injuryVerified?`[VERIFIED] NFL.com ${a.game_type} Week ${a.week} injury report covers all 32 teams`:'[UNKNOWN] Current-week official injury report is incomplete, stale, or mismatched')
+   :'[UNKNOWN] No active weekly report expected; injury statuses remain UNKNOWN'
+ };
+}
+async function autoLoadData(){
+ try{
+  const response=await fetch('./madden27_output/madden27_master.json',{cache:'no-store'});
+  let dataSourceLabel,teamData=null;
+  if(response.ok){
+   const data=await response.json();
+   try{
+    const tr=await fetch('./madden27_output/madden27_team_overalls.json',{cache:'no-store'});
+    if(tr.ok)teamData=await tr.json();
+   }catch(_){}
+   applyPlayerData(data,'Auto-loaded EA Madden 27 roster',teamData);
+   dataSourceLabel='[VERIFIED SOURCE FILE] Auto-loaded EA Madden 27 roster output';
+  }else{
+   const partial=await fetch('./data/third_party/ea_launch_mirror_2365.csv',{cache:'no-store'});
+   if(!partial.ok){
+    status('No verified full Madden data or bundled partial input was found. Import a source CSV/JSON or add the verified EA output.',true);
+    return;
+   }
+   const csv=await partial.text();
+   applyPlayerData(parseCSV(csv),'PARTIAL THIRD-PARTY Launch Ratings mirror · 2,365 records');
+   dataSourceLabel='[PARTIAL] Third-party Launch Ratings mirror · 2,365 records; not the complete EA base roster';
+  }
+  try{
+   const live=await loadLiveNflContext();
+   const a=live.audit;
+   status(`${dataSourceLabel}. Madden ratings: ${players.length.toLocaleString()} total records across ${[...new Set(players.map(p=>p.iteration))].length} separate snapshots; selected ${activeIteration}: ${activePlayerRows().length.toLocaleString()} records. ${live.rosterStatus}. ${live.injuryStatus}. Exact-name NFL roster matches: ${live.matched}. Current roster rows: ${live.rosterRows}; official injury rows: ${live.injuryRows}. Madden ratings remain separate from live NFL roster and injury fields. Refreshed: ${a.completed_at||a.started_at||'not recorded'}. Team OVR uses only the selected Madden iteration and raw-weight weighted-average formula; all 11 unit scores are required.`);
+  }catch(e){
+   status(`${dataSourceLabel}. NFL live-status audit unavailable: ${e.message}. Current roster and injury statuses remain UNKNOWN.`,true);
+  }
+ }catch(e){
+  status(`Automatic data load unavailable: ${e.message}. Run the launcher or import a verified JSON/CSV file.`,true);
+ }
+}
 function renderRadar(a,b,unit,targetId='radar'){const target=$(targetId);const spec=AXES[unit];if(!spec){target.innerHTML='<p class="muted">Radar requires a player unit.</p>';return;}const labels=Object.keys(spec),aa=axesFor(a,unit),bb=b?axesFor(b,unit):{};const av=labels.map(k=>aa[k]),bv=labels.map(k=>bb[k]);if(av.some(v=>v===null)|| (b&&bv.some(v=>v===null))){target.innerHTML='<p class="muted">At least one required axis is missing. The chart is withheld rather than drawing missing values as zero.</p>';return;}const n=labels.length,cx=210,cy=190,r=140,pt=(i,v)=>{const t=-Math.PI/2+i*2*Math.PI/n,rr=r*v/100;return[cx+rr*Math.cos(t),cy+rr*Math.sin(t)]},poly=vals=>vals.map((v,i)=>pt(i,v).join(',')).join(' ');let grid='';[20,40,60,80,100].forEach(v=>{grid+=`<circle cx="${cx}" cy="${cy}" r="${r*v/100}" fill="none" stroke="#294056" stroke-width="1"/>`;});let labelsSvg=labels.map((k,i)=>{const [x,y]=pt(i,116);return`<text x="${x}" y="${y}" fill="#a9bdd0" font-size="10" text-anchor="middle" dominant-baseline="middle">${esc(k.replaceAll('_',' '))}</text>`}).join('');target.innerHTML=`<svg viewBox="0 0 420 390" role="img" aria-label="Player attribute radar">${grid}<polygon points="${poly(av)}" fill="#25d8ee" fill-opacity=".14" stroke="#25d8ee" stroke-width="2.5"/>${b?`<polygon points="${poly(bv)}" fill="#ff806f" fill-opacity=".12" stroke="#ff806f" stroke-width="2.5"/>`:''}${labelsSvg}</svg>`;}
 function renderUnitSpider(targetId,statusId,units,ta,tb){const target=$(targetId),statusEl=$(statusId);const av=units.map(u=>ta.scores[u]),bv=units.map(u=>tb.scores[u]);const n=units.length,cx=250,cy=205,r=132,labelR=169;const pt=(i,v,rr=r)=>{const t=-Math.PI/2+i*2*Math.PI/n,rad=rr*v/100;return[cx+rad*Math.cos(t),cy+rad*Math.sin(t)]};const poly=vals=>vals.map((v,i)=>pt(i,v).join(',')).join(' ');let svg='';[20,40,60,80,100].forEach(v=>{svg+=`<circle cx="${cx}" cy="${cy}" r="${r*v/100}" fill="none" stroke="#294056" stroke-width="1"/>`;});svg+=units.map((u,i)=>{const [x,y]=pt(i,100);return`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#294056" stroke-width="1"/>`;}).join('');const labels=units.map((u,i)=>{const [x,y]=pt(i,100,labelR);return`<text x="${x}" y="${y}" fill="#a9bdd0" font-size="11" text-anchor="middle" dominant-baseline="middle">${esc(u)}</text>`}).join('');const aComplete=av.every(v=>v!==null&&v!==undefined),bComplete=bv.every(v=>v!==null&&v!==undefined);if(aComplete)svg+=`<polygon points="${poly(av)}" fill="#25d8ee" fill-opacity=".14" stroke="#25d8ee" stroke-width="2.5"/>`;if(bComplete)svg+=`<polygon points="${poly(bv)}" fill="#ff806f" fill-opacity=".12" stroke="#ff806f" stroke-width="2.5"/>`;target.innerHTML=`<svg viewBox="0 0 500 410" role="img" aria-label="${esc(units.join(', '))} unit overall radar">${svg}${labels}</svg>`;const missingA=units.filter((u,i)=>av[i]===null||av[i]===undefined),missingB=units.filter((u,i)=>bv[i]===null||bv[i]===undefined);const msg=[];msg.push(`${ta.name}: ${aComplete?'[CALCULATED] complete':`[INCOMPLETE] missing ${missingA.join(', ')}`}`);msg.push(`${tb.name}: ${bComplete?'[CALCULATED] complete':`[INCOMPLETE] missing ${missingB.join(', ')}`}`);statusEl.textContent=msg.join(' · ');}
 function renderTeamSpiderWebs(ta,tb){renderUnitSpider('teamSpider','teamSpiderStatus',Object.keys(WEIGHTS),ta,tb);renderUnitSpider('offenseSpider','offenseSpiderStatus',['QB','RB','WR','TE','OL'],ta,tb);renderUnitSpider('defenseSpider','defenseSpiderStatus',['DL','EDGE','LB','CB','S'],ta,tb);$('teamSpiderMeta').textContent=`${ta.name} vs ${tb.name} · 11 units`;}
