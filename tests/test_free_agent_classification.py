@@ -1,0 +1,50 @@
+import unittest
+
+import pandas as pd
+
+from madden27_spider_web_engine import normalize_frame
+
+
+class FreeAgentClassificationTests(unittest.TestCase):
+    def normalize(self, team_short, team_name=None, is_free_agent=None):
+        row = {
+            "player_id": 17,
+            "full_name": "Test Player",
+            "position": "QB",
+            "team_short": team_short,
+            "team_name": team_name,
+        }
+        if is_free_agent is not None:
+            row["is_free_agent"] = is_free_agent
+        return normalize_frame(
+            pd.DataFrame([row]),
+            "ea_base",
+            "https://www.ea.com/games/madden-nfl/ratings?iteration=1-base",
+        ).iloc[0]
+
+    def test_missing_team_is_not_silently_classified_as_free_agent(self):
+        row = self.normalize("", "Unknown Club")
+        self.assertEqual(row["is_free_agent"], 0)
+        self.assertEqual(row["team_short"], "")
+        self.assertTrue(pd.isna(row["team_name"]) is False)
+
+    def test_unrecognized_team_code_is_not_free_agent(self):
+        row = self.normalize("XYZ", "Unrecognized Club")
+        self.assertEqual(row["is_free_agent"], 0)
+        self.assertEqual(row["team_short"], "XYZ")
+
+    def test_explicit_free_agent_team_marker_is_recognized(self):
+        row = self.normalize("FA", "Free Agent")
+        self.assertEqual(row["is_free_agent"], 1)
+
+    def test_free_agent_marker_in_team_name_is_recognized(self):
+        row = self.normalize("", "Free Agents")
+        self.assertEqual(row["is_free_agent"], 1)
+
+    def test_explicit_source_flag_is_preserved(self):
+        row = self.normalize("", "Unknown Club", True)
+        self.assertEqual(row["is_free_agent"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
