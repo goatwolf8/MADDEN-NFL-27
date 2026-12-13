@@ -1,6 +1,6 @@
 import unittest
 import pandas as pd
-from madden27_spider_web_engine import normalize_ea_iteration_scope, normalize_frame
+from madden27_spider_web_engine import normalize_ea_iteration_scope, normalize_frame, validate_ea_base_source_uri
 
 class EAIterationScopeTests(unittest.TestCase):
     def test_base_query_overrides_marketing_label_but_preserves_it(self):
@@ -9,6 +9,13 @@ class EAIterationScopeTests(unittest.TestCase):
         result=normalize_ea_iteration_scope(frame,source)
         self.assertEqual(result['iteration'].tolist(),['base','base','base'])
         self.assertEqual(result['source_iteration_label'].tolist(),['Launch Ratings','Launch Ratings',''])
+
+    def test_ea_base_reader_requires_explicit_base_query(self):
+        validate_ea_base_source_uri('https://www.ea.com/games/madden-nfl/ratings?iteration=1-base')
+        with self.assertRaisesRegex(ValueError, 'must explicitly include iteration=1-base'):
+            validate_ea_base_source_uri('https://www.ea.com/games/madden-nfl/ratings')
+        with self.assertRaisesRegex(ValueError, 'must explicitly include iteration=1-base'):
+            validate_ea_base_source_uri('https://www.ea.com/games/madden-nfl/ratings?iteration=week-13')
 
     def test_non_base_iteration_is_not_rewritten(self):
         frame=pd.DataFrame({'iteration':['Week 13','Launch Ratings']})
