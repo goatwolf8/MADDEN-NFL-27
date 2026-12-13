@@ -1082,6 +1082,39 @@ def read_source(source_name: str, source_uri: str, timeout: int = 30) -> SourceR
     return SourceResult(source_name, source_uri, kind, frame, retrieved)
 
 
+
+def expand_league_station_combined_capture(result: SourceResult) -> List[SourceResult]:
+    """Split a combined browser-extracted League Station CSV/JSON into audited team pages."""
+    if result.source_name != "league_station":
+        return [result]
+    frame = result.frame.copy()
+    if "team_short" not in frame:
+        raise ValueError("Combined League Station capture must include a team/team abbreviation column.")
+    teams_in_capture = sorted(frame["team_short"].fillna("").astype(str).str.upper().str.strip().unique())
+    valid_teams = {abbr for abbr, _ in NFL_TEAMS}
+    unknown = sorted(set(teams_in_capture) - valid_teams - {""})
+    if unknown or "" in teams_in_capture:
+        raise ValueError(f"Combined League Station capture has missing or unknown team assignments: {unknown or ['blank']}")
+    if "source_reported_player_count" not in frame or "iteration" not in frame:
+        raise ValueError("Combined League Station capture must include per-row source_reported_player_count and iteration metadata.")
+    expanded: List[SourceResult] = []
+    for abbr in teams_in_capture:
+        team_frame = frame.loc[frame["team_short"].astype(str).str.upper().str.strip() == abbr].copy()
+        reported = pd.to_numeric(team_frame["source_reported_player_count"], errors="coerce").dropna().unique()
+        iterations = team_frame["iteration"].dropna().astype(str).str.strip().unique()
+        if len(reported) != 1 or int(reported[0]) != len(team_frame):
+            raise ValueError(
+                f"League Station {abbr}: extracted {len(team_frame)} rows but per-row page count "
+                f"metadata is missing, ambiguous, or does not match."
+            )
+        if len(iterations) != 1 or iterations[0] != "week_13_2026_12_11":
+            raise ValueError(f"League Station {abbr}: expected one Week 13 / 2026-12-11 snapshot, found {iterations.tolist()}.")
+        source_name = f"league_station_team_{abbr}"
+        team_frame["source_name"] = source_name
+        expanded.append(SourceResult(source_name, result.source_uri, result.source_kind, team_frame, result.retrieved_at))
+    return expanded
+
+
 def radar_profile(row: pd.Series) -> Dict[str, Any]:
     group = row.get("position_group")
     if not isinstance(group, str) or group not in RADAR_AXES:
@@ -2105,7 +2138,10 @@ def main() -> int:
             LOG.info("Extracting %s from %s", name, uri)
             result = read_source(name, uri, timeout=args.timeout)
             LOG.info("%s: extracted %d structured rows (%s)", name, len(result.frame), result.source_kind)
-            results.append(result)
+            expanded_results = expand_league_station_combined_capture(result)
+            results.extend(expanded_results)
+            if len(expanded_results) > 1 or (expanded_results and expanded_results[0].source_name != source_name):
+                LOG.info("%s: split into %d independently audited team captures", source_name, len(expanded_results))
         except Exception as exc:
             failures[name] = f"{type(exc).__name__}: {exc}"
             LOG.error("%s extraction failed: %s", name, failures[name])
