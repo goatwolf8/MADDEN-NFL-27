@@ -38,3 +38,8 @@ python madden27_partial_launcher.py
 \`\`\`
 
 The fallback is not labeled official EA data. See [DATA_INPUT_STATUS.md](DATA_INPUT_STATUS.md) for the input and source audit.
+
+
+## Latest refresh — December 13, 2026
+
+The latest full validation passed, including the injury-status parser regression tests. The NFL Week 14 feed contains 329 official rows for all 30 scheduled teams, with ARI and DAL on bye. The current official-versus-secondary audit retains 824 field-level differences for review. League Station remains **[NOT_IMPORTED]/[INACCESSIBLE]** (0/32 raw pages; runner receives HTTP 403); the successful core-engine workflow does not imply a League Station import.
