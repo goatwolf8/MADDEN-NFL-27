@@ -30,7 +30,7 @@ def normalize_player_name(value: object) -> str:
     text = text.replace("’", "'").replace("‘", "'")
     text = unicodedata.normalize("NFKD", text)
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
-    text = re.sub(r"(?<=[a-z0-9])\\.(?=[a-z0-9])", "", text)
+    text = re.sub(r"(?<=[a-z0-9])\.(?=[a-z0-9])", "", text)
     text = re.sub(r"[^a-z0-9]+", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
