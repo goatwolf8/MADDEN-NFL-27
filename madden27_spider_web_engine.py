@@ -843,6 +843,24 @@ def read_source(source_name: str, source_uri: str, timeout: int = 30) -> SourceR
             frame["player_id"] = frame["player_id"].fillna(mapped_ids) if "player_id" in frame else mapped_ids
 
     frame = normalize_frame(frame, source_name, source_uri)
+    if source_name.startswith("league_station_team_"):
+        reported_values = pd.to_numeric(frame["source_reported_player_count"], errors="coerce").dropna().unique()
+        if len(reported_values) != 1:
+            raise ValueError(
+                f"{source_name}: League Station page did not expose one unambiguous "
+                "'players rated' count; refusing to accept a possibly truncated table."
+            )
+        reported_count = int(reported_values[0])
+        if len(frame) != reported_count:
+            raise ValueError(
+                f"{source_name}: extracted {len(frame)} player rows but the page reports "
+                f"{reported_count} players rated; refusing to accept a partial/truncated table."
+            )
+        if not frame["iteration"].astype(str).str.match(r"^week_\\d+_\\d{4}_\\d{2}_\\d{2}$").all():
+            raise ValueError(
+                f"{source_name}: League Station page snapshot week/date is unverified; "
+                "refusing to mix an undated snapshot into the weekly roster."
+            )
     return SourceResult(source_name, source_uri, kind, frame, retrieved)
 
 
