@@ -768,6 +768,16 @@ def collect_ea_rating_pages(
     return all_items, total
 
 
+def validate_ea_base_source_uri(source_uri: str) -> None:
+    """Require EA's explicit base iteration; never silently import the current-week page."""
+    query = dict(parse_qsl(urlparse(source_uri).query, keep_blank_values=True))
+    if query.get("iteration") != "1-base":
+        raise ValueError(
+            "EA base source URL must explicitly include iteration=1-base; "
+            "the default/current-week ratings page is not the base roster."
+        )
+
+
 def read_ea_public_ratings(source_uri: str, timeout: int = 30) -> SourceResult:
     """Read EA's public ratings page through its current public Next.js data pages.
 
@@ -777,6 +787,7 @@ def read_ea_public_ratings(source_uri: str, timeout: int = 30) -> SourceResult:
     Every page is checked for stable totals, exact row coverage, and unique IDs.
     No authentication or access-control bypass is attempted.
     """
+    validate_ea_base_source_uri(source_uri)
     home = "https://www.ea.com/games/madden-nfl/ratings"
     session = requests.Session()
     session.headers.update({
