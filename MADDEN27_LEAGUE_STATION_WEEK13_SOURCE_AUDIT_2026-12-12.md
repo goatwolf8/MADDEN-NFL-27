@@ -12,11 +12,11 @@
 - [VERIFIED] The repository already contains 32 team-specific URLs in `LEAGUE_STATION_TEAM_URLS`, and the launcher passes `--use-league-station-32-team-rosters`.
 - [VERIFIED] The currently linked Cincinnati team page reports **58 players** and identifies its table as Week 12, Dec. 4, 2026. The Kansas City and Los Angeles Rams team-page search results also explicitly show Week 12, Dec. 4. Team-page results must not be labelled Week 13 merely because the hub has advanced.
 - [VERIFIED] The 49 visible attribute headers remain consistent with the previously audited schema mapping. The source does not expose the five engine fields `injury_rating`, `kick_return_rating`, `long_snap_rating`, `kick_power_rating`, and `kick_accuracy_rating`; those must remain NULL for this source.
-- [INCOMPLETE] 29 of 32 team-page counts have been surfaced from indexed pages, but these are Week 12 team-page counts, not a verified Week 13 roster snapshot. The 29 observed counts total **1,787**; three team counts remain unverified. Do not use this subtotal as a Week 13 total or extrapolate the 32-team total.
+- [INCOMPLETE] 29 of 32 team-page counts have been surfaced from indexed pages, but the indexed pages do not all establish the same update week/date. The 29 observed counts total **1,787** arithmetically, but that subtotal is not a valid unified snapshot total. Three team counts remain unverified. Do not use the subtotal as a Week 13 total or extrapolate the 32-team total.
 - [UNKNOWN] Full 32-page Week 13 row extraction, duplicate/player-ID reconciliation, exact 32-team row total, and successful import into the project database.
 - [UNKNOWN] Whether all 2,117 searchable hub players are represented in the 32 team pages; the hub's count is a search-index count, not a completed import audit.
 
-## Independently surfaced Week 12 team-page counts (not Week 13)
+## Independently surfaced team-page counts (mixed/individually dated; not a reconciled snapshot)
 
 | Team | Players reported |
 |---|---:|
@@ -44,7 +44,7 @@
 | San Francisco 49ers | 66 |
 | Tampa Bay Buccaneers | 55 |
 | Washington Commanders | 62 |
-| Baltimore Ravens | 63 |\n| Green Bay Packers | 62 |\n| Minnesota Vikings | 60 |\n| New Orleans Saints | 60 |\n| Tennessee Titans | 62 |\n| **29-team subtotal** | **1,787** |
+| Baltimore Ravens | 63 |\n| Green Bay Packers | 62 |\n| Minnesota Vikings | 60 |\n| New Orleans Saints | 60 |\n| Tennessee Titans | 62 |\n| **29-page arithmetic subtotal (not snapshot-validated)** | **1,787** |
 
 ## Engineering implications
 
