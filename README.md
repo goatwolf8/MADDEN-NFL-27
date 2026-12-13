@@ -11,7 +11,7 @@ python -m pip install -r requirements.txt
 python madden27_launcher.py
 \`\`\`
 
-The launcher refreshes the current-season NFL roster, the exact current-week NFL.com injury report, and the official EA \`iteration=1-base\` Madden ratings. It then reconciles EA's teamless launch records against Player Ratings Pro using a one-to-one composite identity of normalized player name, position, and launch OVR. Only a successful exact match can set the derived free-agent flags.
+The launcher refreshes the current-season NFL roster, the exact current-week NFL.com injury report, live 32-team standings/latest-game records, and the official EA \`iteration=1-base\` Madden ratings. It then reconciles EA's teamless launch records against Player Ratings Pro using a one-to-one composite identity of normalized player name, position, and launch OVR. Only a successful exact match can set the derived free-agent flags.
 
 The launcher rebuilds the canonical EA dataset from that audited classification and requires:
 - 3,111 unique EA player IDs with the \`Launch Ratings\` base iteration.
