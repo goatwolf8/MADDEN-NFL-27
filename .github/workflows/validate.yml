@@ -1,7 +1,7 @@
 name: Validate Madden Spider Web Engine
 on:
   push:
-    branches: [main]
+    branches: [main, "work/league-station-week13-import"]
   workflow_dispatch:
 
 permissions:
