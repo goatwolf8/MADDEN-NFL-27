@@ -95,5 +95,3 @@ if old_status not in s:
 s=s.replace(old_status,new_status,1)
 html.write_text(s)
 print('Updated JSON with 32 verified last games; patched HTML display and integrity warning.')
-
-----------------------------------------------------------------------------------------------------
