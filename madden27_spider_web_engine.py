@@ -767,7 +767,7 @@ def collect_ea_rating_pages(
             + ". Refusing to combine different Madden snapshots."
         )
     observed_label = next(iter(observed_iteration_labels))
-    normalize_label = lambda value: re.sub(r"\\s+", " ", str(value or "")).strip().casefold()
+    normalize_label = lambda value: re.sub(r"\s+", " ", str(value or "")).strip().casefold()
     if normalize_label(observed_label) != normalize_label(expected_iteration_label):
         raise RuntimeError(
             f"EA returned iteration label {observed_label!r}; expected "
