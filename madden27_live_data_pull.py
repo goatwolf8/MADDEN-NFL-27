@@ -212,11 +212,15 @@ def audit_weekly_injury_page_coverage(html):
         re.IGNORECASE,
     )
     for no_injury_text in soup.find_all(string=re.compile(r'No Injuries Reported', re.IGNORECASE)):
-        previous_team_text = no_injury_text.find_previous(string=team_text_pattern)
-        if previous_team_text:
-            team = team_code_from_heading(str(previous_team_text))
-            if team:
-                teams.add(team)
+        team_heading = no_injury_text.parent.find_previous(
+            ['h1', 'h2', 'h3', 'h4', 'h5', 'strong', 'b'], limit=18
+        )
+        team = team_code_from_heading(team_heading.get_text(' ', strip=True)) if team_heading else ''
+        if not team:
+            previous_team_text = no_injury_text.parent.find_previous(string=team_text_pattern)
+            team = team_code_from_heading(str(previous_team_text)) if previous_team_text else ''
+        if team:
+            teams.add(team)
 
     expected = set(NFL_TEAMS)
     return {
