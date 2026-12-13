@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from madden27_spider_web_engine import normalize_frame
+from madden27_spider_web_engine import SourceResult, merge_sources, normalize_frame
 
 
 class FreeAgentClassificationTests(unittest.TestCase):
@@ -27,6 +27,44 @@ class FreeAgentClassificationTests(unittest.TestCase):
         self.assertEqual(row["is_free_agent"], 0)
         self.assertEqual(row["team_short"], "")
         self.assertEqual(row["team_name"], "Unknown Club")
+
+    def test_missing_team_stays_unknown_after_source_merge(self):
+        frame = normalize_frame(
+            pd.DataFrame([{
+                "player_id": 18, "full_name": "Unknown Team Player", "position": "QB",
+                "team_short": "", "team_name": "Unknown Club",
+            }]),
+            "ea_base",
+            "https://www.ea.com/games/madden-nfl/ratings?iteration=1-base",
+        )
+        result = SourceResult(
+            "ea_base", "https://www.ea.com/games/madden-nfl/ratings?iteration=1-base",
+            "test", frame, "2026-12-13T00:00:00+00:00",
+        )
+        merged, _, _ = merge_sources([result])
+        self.assertEqual(int(merged.iloc[0]["is_free_agent"]), 0)
+        self.assertEqual(merged.iloc[0]["team_short"], "")
+
+    def test_explicit_free_agent_marker_survives_source_merge(self):
+        frame = normalize_frame(
+            pd.DataFrame([{
+                "player_id": 19, "full_name": "Explicit Free Agent", "position": "QB",
+                "team_short": "FA", "team_name": "Free Agent",
+            }]),
+            "ea_base",
+            "https://www.ea.com/games/madden-nfl/ratings?iteration=1-base",
+        )
+        result = SourceResult(
+            "ea_base", "https://www.ea.com/games/madden-nfl/ratings?iteration=1-base",
+            "test", frame, "2026-12-13T00:00:00+00:00",
+        )
+        merged, _, _ = merge_sources([result])
+        self.assertEqual(int(merged.iloc[0]["is_free_agent"]), 1)
+
+    def test_ny_giants_ea_team_label_maps_to_canonical_nyg(self):
+        row = self.normalize("", "NY Giants")
+        self.assertEqual(row["team_short"], "NYG")
+        self.assertEqual(row["is_free_agent"], 0)
 
     def test_unrecognized_team_code_is_not_free_agent(self):
         row = self.normalize("XYZ", "Unrecognized Club")
