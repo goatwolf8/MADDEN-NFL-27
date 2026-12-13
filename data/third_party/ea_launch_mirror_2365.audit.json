@@ -63,5 +63,32 @@
     "auto_load": "Loads this CSV only when verified full JSON output is absent.",
     "allowed": "Player-vs-player profiles and attribute radars where all required attributes exist.",
     "blocked": "Team-vs-team and Team Overall comparisons until a complete verified input is loaded."
-  }
+  },
+  "unit_counts": {
+    "QB": 109,
+    "RB": 163,
+    "WR": 278,
+    "TE": 154,
+    "OL": 429,
+    "DL": 245,
+    "EDGE": 215,
+    "LB": 214,
+    "CB": 248,
+    "S": 207,
+    "ST": 103
+  },
+  "complete_six_axis_radar_rows_by_unit": {
+    "QB": 109,
+    "RB": 163,
+    "WR": 278,
+    "TE": 154,
+    "OL": 429,
+    "DL": 245,
+    "EDGE": 215,
+    "LB": 214,
+    "CB": 248,
+    "S": 207,
+    "ST": 0
+  },
+  "radar_limitation": "All 10 non-special-teams groups have complete six-axis inputs for every player in this snapshot. All 103 ST records lack long_snap_rating, so the ST Precision_Snap axis and complete ST six-axis radar are blocked."
 }
