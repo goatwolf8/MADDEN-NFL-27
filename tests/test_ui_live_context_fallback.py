@@ -20,6 +20,14 @@ class UILiveContextFallbackTests(unittest.TestCase):
         self.assertNotIn("||!q.team_short", html)
         self.assertIn("partialDataset=/PARTIAL|INCOMPLETE/i", html)
 
+    def test_bye_teams_are_not_shown_as_missing_injury_reports(self):
+        html = Path("Madden27_Spider_Web_Engine.html").read_text(encoding="utf-8")
+        self.assertIn("BYE_WEEK_NO_REPORT_EXPECTED", html)
+        self.assertIn("BYE WEEK — no official injury report expected", html)
+        self.assertIn("byeTeams=h.official_injury_report_bye_teams||coverage.bye_teams||[]", html)
+        self.assertIn("scheduled teams;", html)
+        self.assertNotIn("injury report covers all 32 teams", html)
+
     def test_master_output_requires_fresh_full_ea_and_league_station_audit(self):
         html = Path("Madden27_Spider_Web_Engine.html").read_text(encoding="utf-8")
         self.assertIn("madden27_validation_report.json", html)
