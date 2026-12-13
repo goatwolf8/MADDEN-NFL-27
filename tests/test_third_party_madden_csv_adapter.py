@@ -28,5 +28,3 @@ class ThirdPartyMaddenCSVAdapterTests(unittest.TestCase):
         for field,value in expected.items(): self.assertEqual(row[field],value,field)
 
 if __name__=='__main__': unittest.main()
-
-----------------------------------------------------------------------------------------------------
