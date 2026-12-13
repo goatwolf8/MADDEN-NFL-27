@@ -324,7 +324,15 @@ def main():
       'official_injury_rows_with_resolved_team':sum(1 for x in live_injuries if x.get('team')),
       'official_injury_rows_team_ambiguous':sum(1 for x in live_injuries if x.get('team_resolution')=='AMBIGUOUS_NAME_MATCH'),
       'secondary_injury_crosscheck_imported':bool(secondary_injuries),
-      'all_data_populated':bool(roster_df is not None and len(set(roster_df.get('team',pd.Series(dtype=str)).dropna().astype(str).str.upper()) & set(NFL_TEAMS))==32 and (live_injuries or not schedule_context['weekly_report_expected'])),
+      'all_data_populated':bool(
+          roster_df is not None
+          and len(set(roster_df.get('team',pd.Series(dtype=str)).dropna().astype(str).str.upper()) & set(NFL_TEAMS))==32
+          and (
+              bool(live_injuries)
+              and audit.get('sources',{}).get('nfl_official_weekly_injuries',{}).get('team_table_coverage',{}).get('all_32_team_tables_present',False)
+              if schedule_context['weekly_report_expected'] else True
+          )
+      ),
       'weekly_report_expected':bool(schedule_context['weekly_report_expected']),
       'refresh_acceptable_for_open':bool(
           roster_df is not None
