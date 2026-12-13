@@ -145,7 +145,7 @@ jobs:
           expected = p.get("league_station_team_pages_expected", 32) or 32
           rows = p.get("league_station_team_page_rows", 0) or 0
           fields = p.get("league_station_attribute_fields_with_data_count", 0) or 0
-          checks = ["league_station_pages_have_no_duplicates", "league_station_pages_have_complete_ids", "league_station_pages_single_iteration", "league_station_pages_same_iteration"]
+          checks = ["league_station_team_pages_duplicate_free", "league_station_team_pages_player_ids_complete", "league_station_team_pages_single_iteration", "league_station_team_pages_same_iteration"]
           complete = read_count == 32 and p.get("league_station_team_pages_match_hub_snapshot") is True and all(p.get(k) is True for k in checks)
           status = "VERIFIED_IMPORTED" if complete else ("NOT_IMPORTED" if read_count == 0 or rows == 0 else "INCOMPLETE")
           print("### League Station import status")
@@ -173,7 +173,7 @@ jobs:
           fi
           if [ -f madden27_league_station_import/madden27_validation_report.json ]; then
             echo "League Station validation report:" >> "$GITHUB_STEP_SUMMARY"
-            python -c "import json; p=json.load(open('madden27_league_station_import/madden27_validation_report.json')); keys=['league_station_team_pages_read','league_station_team_pages_match_hub_snapshot','league_station_pages_have_no_duplicates','league_station_pages_have_complete_ids','league_station_pages_single_iteration','league_station_pages_same_iteration','warnings','source_failures']; print(json.dumps({k:p.get(k) for k in keys}, indent=2))" >> "$GITHUB_STEP_SUMMARY"
+            python -c "import json; p=json.load(open('madden27_league_station_import/madden27_validation_report.json')); keys=['league_station_team_pages_read','league_station_team_pages_match_hub_snapshot','league_station_team_pages_duplicate_free','league_station_team_pages_player_ids_complete','league_station_team_pages_single_iteration','league_station_team_pages_same_iteration','warnings','source_failures']; print(json.dumps({k:p.get(k) for k in keys}, indent=2))" >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Validate core engine datasets and report optional source gaps
         if: always()
@@ -241,7 +241,7 @@ jobs:
               print('WARNING: League Station weekly ratings snapshot remains [INCOMPLETE]/[INACCESSIBLE]; it is separate from the verified EA base engine.')
           else:
               ls = json.loads(ls_path.read_text())
-              required_ls = ['league_station_team_pages_match_hub_snapshot','league_station_pages_have_no_duplicates','league_station_pages_have_complete_ids','league_station_pages_single_iteration','league_station_pages_same_iteration']
+              required_ls = ['league_station_team_pages_match_hub_snapshot','league_station_team_pages_duplicate_free','league_station_team_pages_player_ids_complete','league_station_team_pages_single_iteration','league_station_team_pages_same_iteration']
               if ls.get('league_station_team_pages_read') != 32 or any(ls.get(key) is not True for key in required_ls):
                   print('WARNING: League Station weekly ratings snapshot remains [INCOMPLETE]; no League Station rows are promoted into the EA base dataset.')
           if failures:
