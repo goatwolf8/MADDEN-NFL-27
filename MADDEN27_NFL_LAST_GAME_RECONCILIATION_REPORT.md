@@ -27,5 +27,3 @@ Real NFL game results and records are not inputs to Madden player ratings, unit 
 ## Remaining caveat
 
 The 32-team through-Week-13 historical standings snapshot still needs a dedicated historical audit. This update does not claim that the complete current Week 14 standings have been refreshed.
-
-----------------------------------------------------------------------------------------------------
