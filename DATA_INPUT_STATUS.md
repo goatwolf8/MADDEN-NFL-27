@@ -61,3 +61,14 @@ The verified EA `iteration=1-base` dataset now passes the row, unique-ID, free-a
 - [VERIFIED] Player Ratings Pro's 1,240-player launch free-agent list passed exact one-to-one reconciliation against the EA teamless records using normalized name, position, and launch OVR. The audit report records `exact_one_to_one_match=true`, `classification_authorized=true`, and `matched_identity_count=1240`. Source: https://www.playerratingspro.com/madden/2027/free-agents/
 
 The League Station page headers are browser-verified as a matching Week 13 snapshot across all 32 teams, with 1,979 reported player rows. The automated GitHub Actions runner receives HTTP 403 from the hub and all 32 team pages, so the raw team data was not imported. No League Station rows were fabricated or accepted.
+
+## Latest full refresh verification — December 13, 2026 UTC (run 20)
+
+- [VERIFIED] GitHub Actions live-source import completed successfully, including the canonical rebuild and publication of both browser-side EA audit files. Final validation passed.
+- [VERIFIED] Official EA base: 3,111 rows, 3,111 unique IDs, zero duplicate IDs, all 32 team groups, 1,240 free agents matched one-to-one by normalized name/position/launch OVR, and zero unexplained teamless non-free-agent rows.
+- [VERIFIED] Team OVR: 32/32 profiles complete across all 11 units; normalized weights total 100.0.
+- [VERIFIED] Current NFL roster: 2026 roster release downloaded with 3,100 source rows, 32/32 team coverage, and a 13.34-hour asset age at retrieval (inside the 30-hour gate).
+- [VERIFIED] Official NFL Week 14 injury report: 329 rows, zero ambiguous team resolutions, complete coverage for all 30 scheduled teams; ARI and DAL are correctly listed as bye teams. Secondary injury cross-check imported.
+- [UNKNOWN] EA long-snap rating remains absent for all 3,111 players; no value is imputed.
+- [INACCESSIBLE] League Station raw snapshot remains unimported: final artifact records 0/32 team pages read and 0 raw rows. The workflow's optional import step completed without blocking the core EA engine, but that does not mean the League Station data was imported. Preserve it as a separate dataset.
+- [VERIFIED] Automated project validation passed: Python compilation, test suite, and browser JavaScript syntax check.
