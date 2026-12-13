@@ -349,7 +349,7 @@ NFL_TEAMS = [
 ]
 TEAM_NAME_TO_ABBR = {name.upper(): abbr for abbr, name in NFL_TEAMS}
 TEAM_NAME_TO_ABBR.update({abbr: abbr for abbr, _ in NFL_TEAMS})
-TEAM_NAME_TO_ABBR.update({"JAC": "JAX", "OAK": "LV", "SD": "LAC", "STL": "LAR", "WSH": "WAS", "GNB": "GB", "KAN": "KC", "NWE": "NE", "NOR": "NO", "TAM": "TB", "NY JETS": "NYJ", "LA CHARGERS": "LAC", "LA RAMS": "LAR"})
+TEAM_NAME_TO_ABBR.update({"JAC": "JAX", "OAK": "LV", "SD": "LAC", "STL": "LAR", "WSH": "WAS", "GNB": "GB", "KAN": "KC", "NWE": "NE", "NOR": "NO", "TAM": "TB", "NY JETS": "NYJ", "NY GIANTS": "NYG", "LA CHARGERS": "LAC", "LA RAMS": "LAR"})
 TEAM_NAME_TO_ABBR.update({
     "CARDINALS": "ARI", "FALCONS": "ATL", "RAVENS": "BAL", "BILLS": "BUF",
     "PANTHERS": "CAR", "BEARS": "CHI", "BENGALS": "CIN", "BROWNS": "CLE",
@@ -611,6 +611,12 @@ def _ea_player_record(player: Dict[str, Any]) -> Dict[str, Any]:
     team_obj = player.get("team") or {}
     team_name = team_obj.get("label", "") if isinstance(team_obj, dict) else str(team_obj)
     team_short = TEAM_NAME_TO_ABBR.get(str(team_name).upper(), "")
+    team_source_id = team_obj.get("id") if isinstance(team_obj, dict) else None
+    team_source_abbreviation = (
+        team_obj.get("abbreviation") or team_obj.get("shortName") or team_obj.get("code")
+        if isinstance(team_obj, dict) else None
+    )
+    source_is_free_agent = player.get("isFreeAgent", player.get("is_free_agent"))
     pos_obj = player.get("position") or {}
     position = pos_obj.get("id", "") if isinstance(pos_obj, dict) else str(pos_obj)
     abilities = {f"ability_{i}": "" for i in range(1, 7)}
@@ -650,6 +656,8 @@ def _ea_player_record(player: Dict[str, Any]) -> Dict[str, Any]:
         "last_name": player.get("lastName", ""),
         "full_name": f"{player.get('firstName', '')} {player.get('lastName', '')}".strip(),
         "position": position, "team_name": team_name, "team_short": team_short,
+        "team_source_id": team_source_id, "team_source_abbreviation": team_source_abbreviation,
+        "source_is_free_agent": source_is_free_agent,
         "age": player.get("age"), "height_inches": player.get("height"),
         "weight_lbs": player.get("weight"), "college": player.get("college"),
         "years_pro": player.get("yearsPro"), "jersey_num": player.get("jerseyNum"),
@@ -1422,11 +1430,17 @@ def merge_sources(results: Sequence[SourceResult]) -> Tuple[pd.DataFrame, List[D
     merged = pd.DataFrame(list(rows_by_key.values()))
     if not merged.empty:
         merged["player_key"] = merged["player_key"].astype(str)
-        # Recompute free-agent flag after any source fills team.
-        merged["team_short"] = merged["team_short"].fillna("").astype(str).str.upper()
-        merged["is_free_agent"] = merged["team_short"].isin(
-            ["", "FA", "FREE AGENT", "NONE", "NAN"]
-        ).astype(int)
+        # Recompute only from explicit free-agent evidence; a blank team is UNKNOWN.
+        merged["team_short"] = merged["team_short"].fillna("").astype(str).str.upper().str.strip()
+        raw_team_markers = merged["team_short"].str.replace(r"[^A-Z0-9]+", " ", regex=True).str.strip()
+        team_name_markers = merged["team_name"].fillna("").astype(str).str.upper().str.replace(
+            r"[^A-Z0-9]+", " ", regex=True
+        ).str.strip()
+        explicit_markers = raw_team_markers.isin({"FA", "FREE AGENT", "FREE AGENTS"}) | team_name_markers.isin(
+            {"FA", "FREE AGENT", "FREE AGENTS"}
+        )
+        source_flags = pd.to_numeric(merged["is_free_agent"], errors="coerce").fillna(0).gt(0)
+        merged["is_free_agent"] = (explicit_markers | source_flags).astype(int)
         merged["position_group"] = merged["position"].map(POSITION_GROUP_MAP)
 
     # MUT records are serialized separately; no standard roster contamination.
@@ -1931,7 +1945,7 @@ def build_outputs(
         report["warnings"].append("One or more team overall scores are unavailable because required unit starter-slot OVR groups are incomplete. Partial-unit normalization is prohibited.")
     if ea_base_source_present and free_agents == 0:
         report["warnings"].append(
-            "No free agents detected in the EA base snapshot. Confirm the base source includes free agents."
+            "No explicit free-agent markers were detected in the EA base snapshot; blank team assignments remain UNKNOWN, not free agents."
         )
     if report["players_with_all_54_attributes"] < total:
         report["warnings"].append(
