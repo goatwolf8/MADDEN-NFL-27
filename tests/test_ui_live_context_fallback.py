@@ -13,6 +13,13 @@ class UILiveContextFallbackTests(unittest.TestCase):
         self.assertGreater(live_context_load, partial_load)
         self.assertNotIn("return;", function[partial_load:live_context_load])
 
+    def test_ui_does_not_infer_free_agent_status_from_missing_team(self):
+        html = Path("Madden27_Spider_Web_Engine.html").read_text(encoding="utf-8")
+        self.assertIn("explicitFreeAgentLabel", html)
+        self.assertIn("'FREE AGENT','FREE AGENTS'", html)
+        self.assertNotIn("||!q.team_short", html)
+        self.assertIn("partialDataset=/PARTIAL|INCOMPLETE/i", html)
+
     def test_master_output_requires_fresh_full_ea_and_league_station_audit(self):
         html = Path("Madden27_Spider_Web_Engine.html").read_text(encoding="utf-8")
         self.assertIn("madden27_validation_report.json", html)
