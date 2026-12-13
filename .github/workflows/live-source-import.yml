@@ -6,11 +6,14 @@ on:
     paths:
       - ".github/workflows/live-source-import.yml"
       - "madden27_live_data_pull.py"
-      - "madden27_spider_web_engine.py"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: madden27-live-source-import
+  cancel-in-progress: true
 
 jobs:
   live-import:
@@ -29,6 +32,33 @@ jobs:
         id: nfl-live
         continue-on-error: true
         run: python madden27_live_data_pull.py --outdir madden27_live_data
+      - name: Commit only a fully validated live NFL context
+        if: steps.nfl-live.outcome == 'success'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          audit = json.loads(Path('madden27_live_data/live_data_pull_audit.json').read_text())
+          hard = audit.get('hard_status', {})
+          required = [
+              'roster_imported', 'roster_asset_freshness_confirmed', 'roster_32_team_coverage',
+              'official_current_week_injury_imported', 'official_injury_report_expected_team_coverage',
+              'all_data_populated', 'refresh_acceptable_for_open',
+          ]
+          missing = [key for key in required if hard.get(key) is not True]
+          if missing or hard.get('official_injury_rows_team_ambiguous') != 0:
+              raise SystemExit(f'Refusing to commit unverified NFL context. Failed gates: {missing}; ambiguous injury rows: {hard.get("official_injury_rows_team_ambiguous")}')
+          print('All live NFL context gates passed; safe to commit.')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add madden27_live_data/
+          if git diff --cached --quiet; then
+            echo "Validated NFL context unchanged; no commit needed."
+          else
+            git commit -m "Refresh validated NFL Week live context"
+            git push origin HEAD:main
+          fi
       - name: Import official EA launch ratings base dataset
         id: ea-base
         continue-on-error: true
@@ -60,7 +90,7 @@ jobs:
           fi
           if [ -f madden27_ea_base_import/madden27_validation_report.json ]; then
             echo "EA base validation:" >> "$GITHUB_STEP_SUMMARY"
-            python -c "import json; p=json.load(open('madden27_ea_base_import/madden27_validation_report.json')); keys=['ea_base_dataset_status','ea_base_rows_extracted','ea_base_expected_rows','ea_base_iteration_label_valid','ea_base_source_iteration_labels','source_failures']; print(json.dumps({k:p.get(k) for k in keys}, indent=2))" >> "$GITHUB_STEP_SUMMARY"
+            python -c "import json; p=json.load(open('madden27_ea_base_import/madden27_validation_report.json')); keys=['ea_base_dataset_status','ea_base_rows_extracted','ea_base_expected_rows','ea_base_iteration_label_valid','ea_base_source_iteration_labels','ea_base_missing_team_assignments_non_free_agent','ea_base_free_agent_count','ea_base_source_team_id_distribution','ea_base_source_free_agent_flag_distribution']; print(json.dumps({k:p.get(k) for k in keys}, indent=2))" >> "$GITHUB_STEP_SUMMARY"
           fi
           if [ -f madden27_league_station_import/madden27_validation_report.json ]; then
             echo "League Station validation report:" >> "$GITHUB_STEP_SUMMARY"
