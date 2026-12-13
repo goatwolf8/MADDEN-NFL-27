@@ -32,5 +32,3 @@ All generated player fixtures exist only inside test code and are not part of th
 - Full 32-team roster/unit completeness remains incomplete until real records are imported and audited.
 - The original dynamic weekly player-versus-player matchup scoring/tally rules remain incomplete; the weekly schedule selector alone is not that formula.
 - No GitHub commit or push is included.
-
-----------------------------------------------------------------------------------------------------
