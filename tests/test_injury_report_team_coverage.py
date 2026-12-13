@@ -53,6 +53,21 @@ class InjuryReportCoverageTests(unittest.TestCase):
         rows = parse_weekly_injury_page(html, "https://www.nfl.com/injuries/league/2026/reg14", "NFL.com_OFFICIAL")
         self.assertEqual(rows, [])
 
+    def test_no_injury_text_with_extra_whitespace_is_recognized(self):
+        html = (
+            "<!doctype html><html><body><h2>Buffalo Bills</h2>"
+            "<p>No   Injuries\\nReported</p>"
+            "<table><thead><tr><th>Player</th><th>Pos</th><th>Injury</th></tr></thead>"
+            "<tbody><tr><td>  no   injuries reported  </td><td></td><td></td></tr></tbody></table>"
+            "</body></html>"
+        )
+        coverage = audit_weekly_injury_page_coverage(html)
+        rows = parse_weekly_injury_page(
+            html, "https://www.nfl.com/injuries/league/2026/reg14", "NFL.com_OFFICIAL"
+        )
+        self.assertIn("BUF", coverage["teams_with_no_injuries_reported"])
+        self.assertEqual(rows, [])
+
     def test_empty_team_table_does_not_count_as_a_report(self):
         html = (
             "<!doctype html><html><body><h2>Buffalo Bills</h2>"
