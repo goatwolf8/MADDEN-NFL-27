@@ -12,7 +12,8 @@
 - Columns: **82**
 - NFL teams represented: **32/32**
 - Free-agent rows: **0**
-- Engine attribute coverage: **53/54**; long-snap rating is absent for all rows.\n- Complete six-axis player radars: QB 109/109, RB 163/163, WR 278/278, TE 154/154, OL 429/429, DL 245/245, EDGE 215/215, LB 214/214, CB 248/248, S 207/207, ST 0/103 (long-snap field missing).
+- Engine attribute coverage: **53/54**; long-snap rating is absent for all rows.
+- Complete six-axis player radars: QB 109/109, RB 163/163, WR 278/278, TE 154/154, OL 429/429, DL 245/245, EDGE 215/215, LB 214/214, CB 248/248, S 207/207, ST 0/103 (long-snap field missing).
 - EA's separately observed base-iteration page count: **3,111**.
 - Difference: **746 rows**.
 
