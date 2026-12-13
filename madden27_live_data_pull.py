@@ -519,7 +519,7 @@ def main():
       'refresh_acceptable_for_open':bool(
           roster_df is not None
           and audit.get('sources',{}).get('nflverse_rosters',{}).get('asset_freshness',{}).get('freshness_confirmed',False)
-          and len(set(roster_df.get('team',pd.Series(dtype=str)).dropna().astype(str).str.upper()) & set(NFL_TEAMS))==32
+          and set(roster_df.get('team',pd.Series(dtype=str)).dropna().astype(str).str.upper()) == set(NFL_TEAMS)
           and (
               official_injury_report_imported
               and official_injury_coverage.get('all_32_team_tables_present',False)
