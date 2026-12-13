@@ -56,6 +56,8 @@ def validate_refreshes() -> None:
         raise RuntimeError("Live NFL records file is missing, stale, or incomplete. The app will not open.")
     live = read_json(LIVE_AUDIT)
     live_status = live.get("hard_status", {})
+    if not live_status.get("roster_asset_freshness_confirmed"):
+        raise RuntimeError("Current-season nflverse roster asset is stale or its update timestamp is unverified. The app will not open.")
     if not live_status.get("roster_32_team_coverage"):
         raise RuntimeError("Current NFL roster refresh did not verify all 32 teams. The app will not open.")
     if live_status.get("weekly_report_expected") and not live_status.get("official_current_week_injury_imported"):
