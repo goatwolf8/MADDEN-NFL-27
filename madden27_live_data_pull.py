@@ -66,19 +66,62 @@ TEAM_ALIASES = {
 def utcnow(): return datetime.now(timezone.utc).isoformat()
 def norm(x): return re.sub(r'\s+',' ',str(x or '').strip()).lower()
 
-def resolve_schedule_context(today=None, timeout=30):
-    """Resolve the active NFL season/week from the published schedule; never guess."""
-    today = today or datetime.now(timezone.utc).date()
+NFLVERSE_TEAM_CODE_ALIASES = {'LA': 'LAR'}
+
+
+def normalize_nfl_team_code(value):
+    """Normalize nflverse's current LA Rams alias to the engine's canonical LAR code."""
+    code = str(value or '').strip().upper()
+    return NFLVERSE_TEAM_CODE_ALIASES.get(code, code)
+
+
+def load_schedule_games(timeout=30):
     response = requests.get(SCHEDULE_URL, headers=HEADERS, timeout=timeout)
     response.raise_for_status()
     games = pd.read_csv(StringIO(response.text), low_memory=False)
-    required = {'season', 'game_type', 'week', 'gameday'}
+    required = {'season', 'game_type', 'week', 'gameday', 'home_team', 'away_team'}
     missing = required - set(games.columns)
     if missing:
         raise ValueError(f'nflverse schedule missing required columns: {sorted(missing)}')
+    games['season'] = pd.to_numeric(games['season'], errors='coerce')
+    games['week'] = pd.to_numeric(games['week'], errors='coerce')
     games['gameday_parsed'] = pd.to_datetime(games['gameday'], errors='coerce').dt.date
     games['game_type'] = games['game_type'].astype(str).str.upper()
-    games = games[games['game_type'].isin(['REG', 'POST']) & games['gameday_parsed'].notna()].copy()
+    return games[games['game_type'].isin(['REG', 'POST']) & games['gameday_parsed'].notna()].copy()
+
+
+def scheduled_team_scope_from_games(games, season, game_type, week):
+    """Return teams with a scheduled game and bye teams for the exact NFL week."""
+    selected = games[
+        (games['season'] == int(season))
+        & (games['game_type'].astype(str).str.upper() == str(game_type).upper())
+        & (games['week'] == int(week))
+    ]
+    if selected.empty:
+        raise ValueError(f'nflverse schedule has no games for {season} {game_type} week {week}.')
+    scheduled = set()
+    for column in ('home_team', 'away_team'):
+        scheduled.update(
+            normalize_nfl_team_code(value)
+            for value in selected[column].dropna().astype(str)
+            if normalize_nfl_team_code(value)
+        )
+    unknown = scheduled - set(NFL_TEAMS)
+    if unknown:
+        raise ValueError(f'Schedule contains unrecognized team codes for {season} {game_type} week {week}: {sorted(unknown)}')
+    if not scheduled:
+        raise ValueError(f'Schedule contains no recognized teams for {season} {game_type} week {week}.')
+    return {
+        'scheduled_teams': sorted(scheduled),
+        'scheduled_team_count': len(scheduled),
+        'bye_teams': sorted(set(NFL_TEAMS) - scheduled),
+    }
+
+
+def resolve_schedule_context(today=None, timeout=30):
+    """Resolve the active NFL season/week and its scheduled-team scope; never guess."""
+    today = today or datetime.now(timezone.utc).date()
+    games = load_schedule_games(timeout=timeout)
     if games.empty:
         raise ValueError('nflverse schedule contains no dated regular-season or postseason games.')
     future = games[games['gameday_parsed'] >= today].sort_values(['gameday_parsed', 'season', 'week'])
@@ -87,18 +130,23 @@ def resolve_schedule_context(today=None, timeout=30):
         season = int(first['season'])
         days_until = (first['gameday_parsed'] - today).days
         if days_until <= 45:
-            return {'season': season, 'game_type': str(first['game_type']), 'week': int(first['week']),
+            game_type = str(first['game_type']).upper()
+            week = int(first['week'])
+            scope = scheduled_team_scope_from_games(games, season, game_type, week)
+            return {'season': season, 'game_type': game_type, 'week': week,
                     'weekly_report_expected': True, 'status': 'ACTIVE_NFL_WEEK',
                     'next_game_date': first['gameday_parsed'].isoformat(), 'days_until_next_game': days_until,
-                    'schedule_url': SCHEDULE_URL}
+                    'schedule_url': SCHEDULE_URL, **scope}
         return {'season': season, 'game_type': None, 'week': None,
                 'weekly_report_expected': False, 'status': 'OFFSEASON_NO_WEEKLY_REPORT_EXPECTED',
                 'next_game_date': first['gameday_parsed'].isoformat(), 'days_until_next_game': days_until,
-                'schedule_url': SCHEDULE_URL}
+                'schedule_url': SCHEDULE_URL, 'scheduled_teams': [], 'scheduled_team_count': 0,
+                'bye_teams': sorted(NFL_TEAMS)}
     latest = games.sort_values(['gameday_parsed', 'season', 'week']).iloc[-1]
     return {'season': int(latest['season']), 'game_type': None, 'week': None,
             'weekly_report_expected': False, 'status': 'NO_FUTURE_REGULAR_OR_POSTSEASON_GAMES',
-            'next_game_date': None, 'days_until_next_game': None, 'schedule_url': SCHEDULE_URL}
+            'next_game_date': None, 'days_until_next_game': None, 'schedule_url': SCHEDULE_URL,
+            'scheduled_teams': [], 'scheduled_team_count': 0, 'bye_teams': sorted(NFL_TEAMS)}
 ROSTER_RELEASE_API = 'https://api.github.com/repos/nflverse/nflverse-data/releases/tags/rosters'
 ROSTER_MAX_AGE_HOURS = 30
 
@@ -208,8 +256,12 @@ def parse_weekly_injury_page(html, url, source_name):
             })
     return out
 
-def audit_weekly_injury_page_coverage(html):
-    """Count populated official team tables and explicit no-injury status sections."""
+def audit_weekly_injury_page_coverage(html, expected_team_codes=None):
+    """Count official team reports against the teams scheduled in this exact NFL week."""
+    expected = set(expected_team_codes) if expected_team_codes is not None else set(NFL_TEAMS)
+    unknown_expected = expected - set(NFL_TEAMS)
+    if not expected or unknown_expected:
+        raise ValueError(f'Expected injury-report team scope is invalid: {sorted(unknown_expected)}')
     soup = BeautifulSoup(html, 'html.parser')
     teams = set()
     teams_with_player_tables = set()
@@ -250,20 +302,27 @@ def audit_weekly_injury_page_coverage(html):
             teams.add(team)
             teams_with_no_injuries.add(team)
 
-    expected = set(NFL_TEAMS)
+    all_teams = set(NFL_TEAMS)
+    missing = expected - teams
+    unexpected = teams - expected
     return {
         'team_table_count': len(teams),
         'teams_with_tables': sorted(teams),
         'teams_with_player_tables': sorted(teams_with_player_tables),
         'teams_with_no_injuries_reported': sorted(teams_with_no_injuries),
-        'missing_teams': sorted(expected - teams),
-        'all_32_team_tables_present': teams == expected,
+        'expected_teams': sorted(expected),
+        'expected_team_count': len(expected),
+        'bye_teams': sorted(all_teams - expected),
+        'missing_teams': sorted(missing),
+        'unexpected_teams': sorted(unexpected),
+        'all_expected_team_reports_present': teams == expected,
+        'all_32_team_tables_present': teams == all_teams,
     }
 
 
 def official_injury_report_is_imported(rows, coverage):
-    """Accept player rows or a complete explicit 32-team no-injury report."""
-    return bool(rows) or bool((coverage or {}).get('all_32_team_tables_present'))
+    """Accept only a complete report for every team scheduled to play this week."""
+    return bool((coverage or {}).get('all_expected_team_reports_present'))
 
 
 def resolve_injury_team_affiliations(live_injuries, roster_df):
@@ -312,6 +371,8 @@ def main():
         if args.season is not None:
             schedule_context.update({'season':args.season,'week':args.week,'game_type':args.game_type,
                                      'weekly_report_expected':True,'status':'MANUAL_SEASON_WEEK_OVERRIDE'})
+            manual_games = load_schedule_games(timeout=args.timeout)
+            schedule_context.update(scheduled_team_scope_from_games(manual_games,args.season,args.game_type,args.week))
         SEASON=int(schedule_context['season']); WEEK=schedule_context['week']; GAME_TYPE=schedule_context['game_type']
         ROSTER_URL=f'https://github.com/nflverse/nflverse-data/releases/download/rosters/roster_{SEASON}.csv'
         INJURY_ARCHIVE_URL=f'https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_{SEASON}.csv'
@@ -338,13 +399,19 @@ def main():
         low={str(c).lower():c for c in roster_df.columns}
         if 'team' not in low or not any(x in low for x in ['full_name','player_name']):
             raise ValueError(f'Unexpected roster schema: {list(roster_df.columns)}')
-        # Canonical normalized export; preserve every original source field too.
+        # Keep the original release untouched; normalize the app-facing team code.
+        raw_team_codes = sorted(roster_df[low['team']].dropna().astype(str).str.upper().unique().tolist())
+        roster_df[low['team']] = roster_df[low['team']].map(normalize_nfl_team_code)
         roster_df.to_csv(out/f'current_nfl_rosters_{SEASON}.csv',index=False)
         roster_df.to_json(out/f'current_nfl_rosters_{SEASON}.json',orient='records',date_format='iso')
         teams=set(roster_df[low['team']].dropna().astype(str).str.upper())
+        audit['sources']['nflverse_rosters']['source_team_codes']=raw_team_codes
+        audit['sources']['nflverse_rosters']['team_code_aliases_applied']={
+            code: normalize_nfl_team_code(code) for code in raw_team_codes if normalize_nfl_team_code(code) != code
+        }
         audit['sources']['nflverse_rosters']['team_coverage']=sorted(teams)
         audit['sources']['nflverse_rosters']['team_count']=len(teams)
-        audit['sources']['nflverse_rosters']['all_32_teams_present']=len(teams & set(NFL_TEAMS))==32
+        audit['sources']['nflverse_rosters']['all_32_teams_present']=teams == set(NFL_TEAMS)
     except Exception as e:
         audit['errors'].append({'source':'nflverse_rosters','url':ROSTER_URL,'error':str(e)})
 
@@ -371,7 +438,7 @@ def main():
                 )
             html=injury_response.text
             rows=parse_weekly_injury_page(html,NFL_INJURY_URL,'NFL.com_OFFICIAL')
-            coverage=audit_weekly_injury_page_coverage(html)
+            coverage=audit_weekly_injury_page_coverage(html,schedule_context.get('scheduled_teams'))
             if rows:
                 live_injuries=rows
                 audit['sources']['nfl_official_weekly_injuries']={
@@ -380,11 +447,11 @@ def main():
                     'team_table_coverage':coverage,'retrieved_at':utcnow()
                 }
             else:
-                no_injury_report_complete=bool(coverage.get('all_32_team_tables_present'))
+                no_injury_report_complete=bool(coverage.get('all_expected_team_reports_present'))
                 audit['sources']['nfl_official_weekly_injuries']={
                     'url':NFL_INJURY_URL,'final_url':final_injury_url,'final_url_matches_requested':True,
                     'retrieved':no_injury_report_complete,'rows':0,
-                    'status':'ALL_32_TEAMS_EXPLICITLY_REPORTED_NO_INJURIES' if no_injury_report_complete else 'NO_PARSEABLE_INJURY_ROWS',
+                    'status':'ALL_SCHEDULED_TEAMS_EXPLICITLY_REPORTED_NO_INJURIES' if no_injury_report_complete else 'NO_PARSEABLE_INJURY_ROWS',
                     'team_table_coverage':coverage,'retrieved_at':utcnow()
                 }
         except Exception as e:
@@ -431,18 +498,20 @@ def main():
       'roster_asset_freshness_confirmed':bool(audit.get('sources',{}).get('nflverse_rosters',{}).get('asset_freshness',{}).get('freshness_confirmed',False)),
       'roster_32_team_coverage':bool(audit.get('sources',{}).get('nflverse_rosters',{}).get('all_32_teams_present',False)),
       'official_current_week_injury_imported':official_injury_report_imported,
+      'official_injury_report_expected_team_coverage':bool(audit.get('sources',{}).get('nfl_official_weekly_injuries',{}).get('team_table_coverage',{}).get('all_expected_team_reports_present',False)),
       'official_injury_report_32_team_coverage':bool(audit.get('sources',{}).get('nfl_official_weekly_injuries',{}).get('team_table_coverage',{}).get('all_32_team_tables_present',False)),
-      'official_injury_report_missing_teams':audit.get('sources',{}).get('nfl_official_weekly_injuries',{}).get('team_table_coverage',{}).get('missing_teams',sorted(NFL_TEAMS)),
+      'official_injury_report_missing_teams':audit.get('sources',{}).get('nfl_official_weekly_injuries',{}).get('team_table_coverage',{}).get('missing_teams',schedule_context.get('scheduled_teams',sorted(NFL_TEAMS))),
+      'official_injury_report_bye_teams':audit.get('sources',{}).get('nfl_official_weekly_injuries',{}).get('team_table_coverage',{}).get('bye_teams',schedule_context.get('bye_teams',[])),
       'official_injury_rows_with_resolved_team':sum(1 for x in live_injuries if x.get('team')),
       'official_injury_rows_team_ambiguous':sum(1 for x in live_injuries if x.get('team_resolution')=='AMBIGUOUS_NAME_MATCH'),
       'secondary_injury_crosscheck_imported':bool(secondary_injuries),
       'all_data_populated':bool(
           roster_df is not None
           and audit.get('sources',{}).get('nflverse_rosters',{}).get('asset_freshness',{}).get('freshness_confirmed',False)
-          and len(set(roster_df.get('team',pd.Series(dtype=str)).dropna().astype(str).str.upper()) & set(NFL_TEAMS))==32
+          and set(roster_df.get('team',pd.Series(dtype=str)).dropna().astype(str).str.upper()) == set(NFL_TEAMS)
           and (
               official_injury_report_imported
-              and official_injury_coverage.get('all_32_team_tables_present',False)
+              and official_injury_coverage.get('all_expected_team_reports_present',False)
               if schedule_context['weekly_report_expected'] else True
           )
       ),
