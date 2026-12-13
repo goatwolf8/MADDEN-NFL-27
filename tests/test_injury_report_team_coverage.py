@@ -56,7 +56,7 @@ class InjuryReportCoverageTests(unittest.TestCase):
     def test_no_injury_text_with_extra_whitespace_is_recognized(self):
         html = (
             "<!doctype html><html><body><h2>Buffalo Bills</h2>"
-            "<p>No   Injuries\\nReported</p>"
+            "<p>No   Injuries\nReported</p>"
             "<table><thead><tr><th>Player</th><th>Pos</th><th>Injury</th></tr></thead>"
             "<tbody><tr><td>  no   injuries reported  </td><td></td><td></td></tr></tbody></table>"
             "</body></html>"
