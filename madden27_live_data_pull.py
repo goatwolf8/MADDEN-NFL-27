@@ -522,7 +522,7 @@ def main():
           and set(roster_df.get('team',pd.Series(dtype=str)).dropna().astype(str).str.upper()) == set(NFL_TEAMS)
           and (
               official_injury_report_imported
-              and official_injury_coverage.get('all_32_team_tables_present',False)
+              and official_injury_coverage.get('all_expected_team_reports_present',False)
               if schedule_context['weekly_report_expected'] else True
           )
       )
