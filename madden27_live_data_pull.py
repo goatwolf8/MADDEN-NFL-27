@@ -300,5 +300,3 @@ def main():
     return 0 if audit['hard_status']['all_data_populated'] else 2
 
 if __name__=='__main__': raise SystemExit(main())
-
-----------------------------------------------------------------------------------------------------
