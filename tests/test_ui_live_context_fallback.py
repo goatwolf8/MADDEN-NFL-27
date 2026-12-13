@@ -13,6 +13,14 @@ class UILiveContextFallbackTests(unittest.TestCase):
         self.assertGreater(live_context_load, partial_load)
         self.assertNotIn("return;", function[partial_load:live_context_load])
 
+    def test_master_output_requires_fresh_full_ea_and_league_station_audit(self):
+        html = Path("Madden27_Spider_Web_Engine.html").read_text(encoding="utf-8")
+        self.assertIn("madden27_validation_report.json", html)
+        self.assertIn("ea_base_dataset_status==='VERIFIED_COMPLETE'", html)
+        self.assertIn("league_station_team_pages_match_hub_snapshot===true", html)
+        self.assertIn("reportAgeHours<=30", html)
+        self.assertIn("[INCOMPLETE] Madden output loaded", html)
+
     def test_ui_does_not_label_stale_roster_or_injury_audit_verified(self):
         html = Path("Madden27_Spider_Web_Engine.html").read_text(encoding="utf-8")
         self.assertIn("rosterAssetAgeHours<=rosterMaxAgeHours", html)
