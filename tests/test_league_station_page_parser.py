@@ -109,12 +109,16 @@ class LeagueStationPageParserTests(unittest.TestCase):
         self.assertEqual(result["iteration"], "week_13_2026_12_11")
 
     def test_team_pages_must_match_hub_snapshot_across_all_32_teams(self):
-        matching = {f"league_station_team_{i}": {"iteration_values": ["week_13_2026_12_11"]} for i in range(32)}
+        from madden27_spider_web_engine import LEAGUE_STATION_TEAM_URLS
+        matching = {f"league_station_team_{abbr}": {"iteration_values": ["week_13_2026_12_11"]} for abbr in LEAGUE_STATION_TEAM_URLS}
         stale = dict(matching)
-        stale["league_station_team_31"] = {"iteration_values": ["week_12_2026_12_04"]}
+        stale["league_station_team_WAS"] = {"iteration_values": ["week_12_2026_12_04"]}
         self.assertTrue(league_station_pages_match_hub_snapshot("week_13_2026_12_11", matching))
         self.assertFalse(league_station_pages_match_hub_snapshot("week_13_2026_12_11", stale))
         self.assertFalse(league_station_pages_match_hub_snapshot(None, matching))
         self.assertFalse(league_station_pages_match_hub_snapshot("week_13_2026_12_11", dict(list(matching.items())[:31])))
+        wrong_team_set = dict(matching)
+        wrong_team_set["league_station_team_FAKE"] = wrong_team_set.pop("league_station_team_WAS")
+        self.assertFalse(league_station_pages_match_hub_snapshot("week_13_2026_12_11", wrong_team_set))
 
 if __name__=='__main__': unittest.main()
