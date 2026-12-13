@@ -650,13 +650,67 @@ def normalize_ea_iteration_scope(frame: pd.DataFrame, source_uri: str) -> pd.Dat
     return out
 
 
+def collect_ea_rating_pages(
+    first_payload: Dict[str, Any],
+    fetch_page: Any,
+    page_size: int = 100,
+) -> Tuple[List[Dict[str, Any]], int]:
+    """Collect every EA page and reject short, drifting, duplicate, or unidentified rows."""
+    def page_details(payload: Dict[str, Any], page_number: int) -> Dict[str, Any]:
+        details = payload.get("pageProps", {}).get("ratingDetails", {})
+        if not isinstance(details, dict):
+            raise RuntimeError(f"EA page {page_number} did not contain ratingDetails.")
+        return details
+
+    first_details = page_details(first_payload, 1)
+    total = int(first_details.get("totalItems") or 0)
+    if total <= 0:
+        raise RuntimeError("EA ratings response did not provide ratingDetails.totalItems.")
+    reported_page_size = first_details.get("pageSize") or first_details.get("itemsPerPage")
+    if reported_page_size is not None:
+        page_size = int(reported_page_size)
+    if page_size <= 0:
+        raise RuntimeError(f"EA returned invalid page size: {page_size}.")
+
+    all_items: List[Dict[str, Any]] = []
+    pages = (total + page_size - 1) // page_size
+    for page_number in range(1, pages + 1):
+        payload = first_payload if page_number == 1 else fetch_page(page_number)
+        details = page_details(payload, page_number)
+        page_total = int(details.get("totalItems") or 0)
+        if page_total != total:
+            raise RuntimeError(
+                f"EA totalItems changed on page {page_number}: expected {total}, received {page_total}."
+            )
+        items = details.get("items")
+        if not isinstance(items, list):
+            raise RuntimeError(f"EA page {page_number} did not return a player items list.")
+        expected_on_page = min(page_size, total - (page_number - 1) * page_size)
+        if len(items) != expected_on_page:
+            raise RuntimeError(
+                f"EA page {page_number} returned {len(items)} rows; expected {expected_on_page}. "
+                "Refusing to treat a partial pagination response as a complete roster."
+            )
+        all_items.extend(items)
+
+    if len(all_items) != total:
+        raise RuntimeError(f"EA returned {len(all_items)} rows across pages; metadata reports {total}.")
+    ids = [str(item.get("id") or "").strip() for item in all_items]
+    if any(not player_id for player_id in ids):
+        raise RuntimeError("EA base payload contains player rows with missing IDs.")
+    if len(set(ids)) != len(ids):
+        raise RuntimeError("EA base payload contains duplicate player IDs across pages.")
+    return all_items, total
+
+
 def read_ea_public_ratings(source_uri: str, timeout: int = 30) -> SourceResult:
     """Read EA's public ratings page through its current public Next.js data pages.
 
     The build identifier is discovered from the public page at runtime. Page
-    count is read from EA's response; no fixed player count or page count is
-    assumed. Requests are paced and no authentication or access-control bypass
-    is attempted.
+    count is read from EA's response; page size is read from the payload when
+    available and otherwise defaults to the observed endpoint's 100-row page.
+    Every page is checked for stable totals, exact row coverage, and unique IDs.
+    No authentication or access-control bypass is attempted.
     """
     home = "https://www.ea.com/games/madden-nfl/ratings"
     session = requests.Session()
@@ -666,7 +720,7 @@ def read_ea_public_ratings(source_uri: str, timeout: int = 30) -> SourceResult:
     })
     page = session.get(home, timeout=timeout)
     page.raise_for_status()
-    match = re.search(r"/_next/static/([^/]+)/_buildManifest\.js", page.text)
+    match = re.search(r"/_next/static/([^/]+)/_buildManifest\\.js", page.text)
     if not match:
         raise RuntimeError("EA ratings page did not expose a readable Next.js build ID; use a permitted EA CSV/JSON export.")
     build_id = match.group(1)
@@ -678,33 +732,22 @@ def read_ea_public_ratings(source_uri: str, timeout: int = 30) -> SourceResult:
         template += "&" + query_tail
     first = session.get(template.format(page=1), timeout=timeout)
     first.raise_for_status()
-    payload = first.json()
-    details = payload.get("pageProps", {}).get("ratingDetails", {})
-    total = int(details.get("totalItems") or 0)
-    if not total:
-        raise RuntimeError("EA ratings response did not provide ratingDetails.totalItems.")
-    items = list(details.get("items") or [])
-    pages = (total + 99) // 100
-    for page_number in range(2, pages + 1):
+
+    def fetch_page(page_number: int) -> Dict[str, Any]:
         time.sleep(1)
         response = session.get(template.format(page=page_number), timeout=timeout)
         response.raise_for_status()
-        page_items = response.json().get("pageProps", {}).get("ratingDetails", {}).get("items", [])
-        items.extend(page_items)
-    seen, unique = set(), []
-    for player in items:
-        player_id = player.get("id")
-        key = str(player_id) if player_id not in (None, "") else json.dumps(player, sort_keys=True)
-        if key not in seen:
-            seen.add(key)
-            unique.append(player)
-    frame = pd.DataFrame([_ea_player_record(p) for p in unique])
+        return response.json()
+
+    items, total = collect_ea_rating_pages(first.json(), fetch_page)
+    frame = pd.DataFrame([_ea_player_record(player) for player in items])
     frame = normalize_ea_iteration_scope(frame, source_uri)
     frame = normalize_frame(frame, "ea_base", source_uri)
     if len(frame) != total:
-        LOG.warning("EA reported %s player rows but %s unique records were retrieved.", total, len(frame))
+        raise RuntimeError(
+            f"EA reported {total} players but normalization produced {len(frame)} records."
+        )
     return SourceResult("ea_base", source_uri, "ea_next_data_json", frame, utc_now())
-
 
 def parse_league_station_hub_snapshot(page_text: str) -> Dict[str, str]:
     """Extract the hub's explicitly published current Madden update iteration."""
