@@ -30,7 +30,9 @@ class LauncherInjuryCoverageTests(unittest.TestCase):
                 "roster_asset_freshness_confirmed": True,
                 "weekly_report_expected": True,
                 "official_current_week_injury_imported": True,
+                "official_injury_report_expected_team_coverage": True,
                 "official_injury_report_32_team_coverage": True,
+                "official_injury_report_bye_teams": [],
                 "official_injury_report_missing_teams": [],
                 "refresh_acceptable_for_open": True,
             },
@@ -70,11 +72,22 @@ class LauncherInjuryCoverageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             paths = self.fixture_payloads(td)
             live = json.loads(Path(paths[2]).read_text(encoding="utf-8"))
-            live["hard_status"]["official_injury_report_32_team_coverage"] = False
+            live["hard_status"]["official_injury_report_expected_team_coverage"] = False
             live["hard_status"]["official_injury_report_missing_teams"] = ["BUF"]
             Path(paths[2]).write_text(json.dumps(live), encoding="utf-8")
             with self.assertRaisesRegex(RuntimeError, "coverage is incomplete"):
                 self.validate_with(paths)
+
+    def test_launch_validation_accepts_complete_scheduled_team_coverage_with_byes(self):
+        with tempfile.TemporaryDirectory() as td:
+            paths = self.fixture_payloads(td)
+            live = json.loads(Path(paths[2]).read_text(encoding="utf-8"))
+            live["hard_status"]["official_injury_report_expected_team_coverage"] = True
+            live["hard_status"]["official_injury_report_32_team_coverage"] = False
+            live["hard_status"]["official_injury_report_bye_teams"] = ["ARI", "DAL"]
+            live["hard_status"]["official_injury_report_missing_teams"] = []
+            Path(paths[2]).write_text(json.dumps(live), encoding="utf-8")
+            self.validate_with(paths)
 
     def test_launch_validation_rejects_nfl_com_redirect_mismatch(self):
         with tempfile.TemporaryDirectory() as td:
