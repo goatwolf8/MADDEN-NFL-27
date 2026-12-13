@@ -86,3 +86,33 @@ The hub still advertises the Week 13 / Dec. 11, 2026 snapshot. A fresh targeted 
 - [VERIFIED] Cincinnati Bengals: the current indexed page content is surfaced, but the result excerpt used in this check did not expose its update-week header; do not count it as Week 13 without parsing the page header.
 
 **Updated conclusion:** at least four specifically checked team pages (KC, LAR, LAC, NYJ) are confirmed Week 12 while the hub is Week 13. Eagles is confirmed Week 13. This remains a spot-check, not a full 32-page audit. The importer must continue to reject the full League Station snapshot until all 32 pages are fetched and each page's parsed iteration exactly matches the hub iteration.
+
+## Full 32-team page-header recheck — December 12, 2026
+
+[VERIFIED] The hub currently publishes **Week 13, Dec. 11, 2026**. I followed the hub's own team links and checked the update header on every one of the 32 team pages. All 32 now report the same Week 13 / Dec. 11 snapshot. This supersedes the stale-page spot-checks above; those pages have since refreshed.
+
+| Team | Reported players | Team | Reported players |
+|---|---:|---|---:|
+| Arizona Cardinals | 67 | Atlanta Falcons | 64 |
+| Baltimore Ravens | 63 | Buffalo Bills | 56 |
+| Carolina Panthers | 63 | Chicago Bears | 64 |
+| Cincinnati Bengals | 58 | Cleveland Browns | 62 |
+| Dallas Cowboys | 59 | Denver Broncos | 60 |
+| Detroit Lions | 67 | Green Bay Packers | 62 |
+| Houston Texans | 65 | Indianapolis Colts | 60 |
+| Jacksonville Jaguars | 64 | Kansas City Chiefs | 62 |
+| Las Vegas Raiders | 58 | Los Angeles Chargers | 65 |
+| Los Angeles Rams | 65 | Miami Dolphins | 63 |
+| Minnesota Vikings | 60 | New England Patriots | 61 |
+| New Orleans Saints | 60 | New York Giants | 64 |
+| New York Jets | 60 | Philadelphia Eagles | 56 |
+| Pittsburgh Steelers | 61 | San Francisco 49ers | 66 |
+| Seattle Seahawks | 65 | Tampa Bay Buccaneers | 55 |
+| Tennessee Titans | 62 | Washington Commanders | 62 |
+
+**Reported-count arithmetic:** 32/32 team pages; **1,979 total player rows** across the published team-page counts. Every page header checked reads `Updated after the Week 13 ratings update, Dec 11, 2026`.
+
+**Important boundary:** this verifies the current public page headers and each page's reported player count. It does **not** yet prove the importer extracted every row, that each extracted count matches its page header, or that player IDs/keys are complete and globally unique. The 32-team snapshot is now eligible for a full import attempt; it is not yet an imported/validated dataset. Keep the launcher gate in place until the raw page import passes row-count, identity, duplicate, and schema audits.
+
+Hub: https://www.leaguestation.com/madden/ratings?week=launch
+Canonical team page URLs remain defined in `LEAGUE_STATION_TEAM_URLS` in `madden27_spider_web_engine.py`.
