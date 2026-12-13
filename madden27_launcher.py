@@ -70,6 +70,8 @@ def validate_refreshes() -> None:
         official_source = live.get("sources", {}).get("nfl_official_weekly_injuries", {})
         if official_source.get("url") != expected_injury_url:
             raise RuntimeError("NFL.com injury report URL does not match the resolved season/game-type/week.")
+        if official_source.get("final_url_matches_requested") is not True:
+            raise RuntimeError("NFL.com redirected away from the exact requested season/game-type/week injury report.")
         if not live_status.get("official_injury_report_32_team_coverage"):
             missing = live_status.get("official_injury_report_missing_teams", [])
             raise RuntimeError(
