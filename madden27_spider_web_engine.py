@@ -755,12 +755,13 @@ def collect_ea_rating_pages(
         iteration = item.get("iteration")
         label = iteration.get("label") if isinstance(iteration, dict) else iteration
         iteration_labels.append(str(label or "").strip())
-    if any(not label for label in iteration_labels):
-        raise RuntimeError("EA base payload contains player rows with missing iteration labels.")
-    if len(set(iteration_labels)) != 1:
+    observed_iteration_labels = {label for label in iteration_labels if label}
+    if not observed_iteration_labels:
+        raise RuntimeError("EA base payload did not expose any iteration labels to verify the requested snapshot.")
+    if len(observed_iteration_labels) != 1:
         raise RuntimeError(
             "EA iteration label changed across pages: "
-            + ", ".join(sorted(set(iteration_labels)))
+            + ", ".join(sorted(observed_iteration_labels))
             + ". Refusing to combine different Madden snapshots."
         )
     return all_items, total
