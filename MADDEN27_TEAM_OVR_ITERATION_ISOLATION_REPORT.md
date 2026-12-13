@@ -27,5 +27,3 @@ The prior Team OVR path grouped all merged player rows by team without first res
 ## Remaining limitation
 
 [INCOMPLETE] The real 3,111-player EA base payload is still not present in the project runtime. These tests use synthetic records only to validate isolation behavior; no synthetic players were added to production data.
-
-----------------------------------------------------------------------------------------------------
