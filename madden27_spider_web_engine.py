@@ -720,7 +720,7 @@ def read_ea_public_ratings(source_uri: str, timeout: int = 30) -> SourceResult:
     })
     page = session.get(home, timeout=timeout)
     page.raise_for_status()
-    match = re.search(r"/_next/static/([^/]+)/_buildManifest\\.js", page.text)
+    match = re.search(r"/_next/static/([^/]+)/_buildManifest\.js", page.text)
     if not match:
         raise RuntimeError("EA ratings page did not expose a readable Next.js build ID; use a permitted EA CSV/JSON export.")
     build_id = match.group(1)
