@@ -661,10 +661,19 @@ def _ea_player_record(player: Dict[str, Any]) -> Dict[str, Any]:
                 birth_month, birth_day, birth_year = month, day, parsed_year
             except ValueError:
                 pass
+    first_name = str(player.get("firstName") or player.get("first_name") or "").strip()
+    last_name = str(player.get("lastName") or player.get("last_name") or "").strip()
+    full_name = " ".join(value for value in (first_name, last_name) if value).strip()
+    if not full_name:
+        for name_field in ("fullName", "full_name", "displayName", "playerName", "name", "label"):
+            candidate = str(player.get(name_field) or "").strip()
+            if candidate:
+                full_name = candidate
+                break
+
     record = {
-        "player_id": player.get("id"), "first_name": player.get("firstName", ""),
-        "last_name": player.get("lastName", ""),
-        "full_name": f"{player.get('firstName', '')} {player.get('lastName', '')}".strip(),
+        "player_id": player.get("id"), "first_name": first_name,
+        "last_name": last_name, "full_name": full_name,
         "position": position, "team_name": team_name, "team_short": team_short,
         "ea_source_team_id": ea_source_team_id, "ea_source_team_abbreviation": ea_source_team_abbreviation,
         "ea_source_team_label": team_name,
