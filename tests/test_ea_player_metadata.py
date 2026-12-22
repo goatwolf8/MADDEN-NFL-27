@@ -21,6 +21,21 @@ class EAPlayerMetadataTests(unittest.TestCase):
         self.assertEqual(record["running_style"], "Traditional")
         self.assertEqual(record["team_short"], "BUF")
 
+    def test_alternate_public_name_field_preserves_player_record(self):
+        player = {
+            "id": 99,
+            "firstName": "",
+            "lastName": "",
+            "displayName": "Recovered Public Name",
+            "team": {"label": "Buffalo Bills"},
+            "position": {"id": "LS"},
+            "stats": {},
+        }
+        record = _ea_player_record(player)
+        self.assertEqual(record["full_name"], "Recovered Public Name")
+        self.assertEqual(record["player_id"], 99)
+        self.assertEqual(record["team_short"], "BUF")
+
     def test_two_digit_birth_year_uses_documented_source_cutoff(self):
         player = {"birthdate": "03/14/07", "stats": {}}
         record = _ea_player_record(player)
