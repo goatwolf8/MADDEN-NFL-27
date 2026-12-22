@@ -196,6 +196,26 @@ def nfl_injury_url_matches(requested_url, final_url):
     )
 
 
+def nfl_injury_redirect_is_prior_week(requested_url, final_url):
+    """True only when NFL.com redirects the exact requested season/type to an earlier week."""
+    requested = urlparse(str(requested_url or ""))
+    final = urlparse(str(final_url or ""))
+    requested_match = re.search(r"/(reg|post)(\d+)$", requested.path.rstrip("/"), re.IGNORECASE)
+    final_match = re.search(r"/(reg|post)(\d+)$", final.path.rstrip("/"), re.IGNORECASE)
+    if not (
+        requested.scheme == "https"
+        and requested.netloc.lower() == "www.nfl.com"
+        and final.scheme == requested.scheme
+        and final.netloc.lower() == requested.netloc.lower()
+        and requested_match
+        and final_match
+        and requested.path.split("/")[-2] == final.path.split("/")[-2]
+        and requested_match.group(1).lower() == final_match.group(1).lower()
+    ):
+        return False
+    return int(final_match.group(2)) < int(requested_match.group(2))
+
+
 def get_response(url, timeout=45):
     response = requests.get(url, headers=HEADERS, timeout=timeout)
     response.raise_for_status()
