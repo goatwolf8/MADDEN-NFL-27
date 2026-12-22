@@ -887,7 +887,18 @@ def read_ea_public_ratings(source_uri: str, timeout: int = 30, source_name: str 
         return response.json()
 
     items, total = collect_ea_rating_pages(first.json(), fetch_page, expected_iteration_label=expected_label)
-    frame = pd.DataFrame([_ea_player_record(player) for player in items])
+    records = [_ea_player_record(player) for player in items]
+    unnamed = [
+        {"player_id": raw.get("id"), "raw_keys": sorted(raw.keys()), "raw_record": raw}
+        for raw, normalized in zip(items, records)
+        if not str(normalized.get("full_name") or "").strip()
+    ]
+    if unnamed:
+        raise RuntimeError(
+            f"EA returned {len(unnamed)} player rows without a recoverable name; "
+            f"first raw row: {json.dumps(unnamed[0], ensure_ascii=False, default=str)}"
+        )
+    frame = pd.DataFrame(records)
     if canonical_iteration:
         raw_labels = frame["iteration"].apply(
             lambda value: value.get("label") if isinstance(value, dict) else value
