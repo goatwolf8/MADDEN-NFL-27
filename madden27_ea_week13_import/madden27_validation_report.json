@@ -1,0 +1,813 @@
+{
+  "generated_at": "2026-12-22T23:56:01.617608+00:00",
+  "project": "MADDEN NFL 27 \u2014 32-TEAM SPIDER WEB ENGINE",
+  "madden_game_version": "Madden NFL 27",
+  "roster_season_default": 2026,
+  "original_13_source_links": [
+    {
+      "number": 1,
+      "group": "League Station",
+      "url": "https://share.google/sk9EsWs1poeFROrYt"
+    },
+    {
+      "number": 2,
+      "group": "League Station",
+      "url": "https://share.google/GZJPWd3em1BiVQu8X"
+    },
+    {
+      "number": 3,
+      "group": "League Station",
+      "url": "https://share.google/Sa0Gq6GdEOoZrILEz"
+    },
+    {
+      "number": 4,
+      "group": "League Station",
+      "url": "https://share.google/h7u4O4jSBwBV1gXgx"
+    },
+    {
+      "number": 5,
+      "group": "League Station",
+      "url": "https://share.google/gomG9rOZ4PTulWgxw"
+    },
+    {
+      "number": 6,
+      "group": "League Station",
+      "url": "https://share.google/NqbE6gr1RlSPxGXVH"
+    },
+    {
+      "number": 7,
+      "group": "League Station",
+      "url": "https://share.google/RWF7GGBclTcRuZdsm"
+    },
+    {
+      "number": 8,
+      "group": "League Station",
+      "url": "https://share.google/asMaAWPCqj1i0lKyU"
+    },
+    {
+      "number": 9,
+      "group": "Madden 27 Ratings",
+      "url": "https://share.google/pXBF4KEtYHRfxTkM2"
+    },
+    {
+      "number": 10,
+      "group": "EA",
+      "url": "https://share.google/HDUn72Ec5vbhUxP5T"
+    },
+    {
+      "number": 11,
+      "group": "Unidentified additional source",
+      "url": "https://share.google/x18TVPZmEP2N4EEJ3"
+    },
+    {
+      "number": 12,
+      "group": "NFL Savant",
+      "url": "https://share.google/17dI2hktQ0KdDae1M"
+    },
+    {
+      "number": 13,
+      "group": "Madden Prodigy",
+      "url": "https://share.google/ZxMq772upJUYN1A1u"
+    }
+  ],
+  "expected_base_roster_count": 1979,
+  "actual_merged_standard_player_count_all_snapshots": 1979,
+  "actual_ea_base_roster_count": 0,
+  "difference_vs_expected_base_roster": null,
+  "records_by_iteration": {
+    "week_13_2026_12_11": 1979
+  },
+  "ea_base_source_iteration_labels": [],
+  "ea_base_iteration_label_valid": false,
+  "ea_base_iteration_scope_rule": "When the requested EA URL explicitly contains iteration=1-base, canonical iteration is set to base from the query; the EA display label is preserved separately as source_iteration_label.",
+  "ea_base_rows_extracted": 0,
+  "ea_base_dataset_status": "NOT_IMPORTED",
+  "ea_base_rowset_status": "NOT_IMPORTED",
+  "ea_base_unique_player_ids": 0,
+  "ea_base_missing_player_ids": 0,
+  "ea_base_missing_names": 0,
+  "ea_base_duplicate_player_ids": 0,
+  "ea_base_duplicate_player_keys": 0,
+  "ea_base_missing_team_assignments_non_free_agent": 0,
+  "ea_base_invalid_team_assignments_non_free_agent": 0,
+  "ea_base_unclassified_position_count": 0,
+  "ea_base_unknown_position_values": [],
+  "ea_base_teams_with_player_records": 0,
+  "ea_base_missing_teams": [
+    "ARI",
+    "ATL",
+    "BAL",
+    "BUF",
+    "CAR",
+    "CHI",
+    "CIN",
+    "CLE",
+    "DAL",
+    "DEN",
+    "DET",
+    "GB",
+    "HOU",
+    "IND",
+    "JAX",
+    "KC",
+    "LV",
+    "LAC",
+    "LAR",
+    "MIA",
+    "MIN",
+    "NE",
+    "NO",
+    "NYG",
+    "NYJ",
+    "PHI",
+    "PIT",
+    "SF",
+    "SEA",
+    "TB",
+    "TEN",
+    "WAS"
+  ],
+  "ea_base_player_records_by_team": {
+    "ARI": 0,
+    "ATL": 0,
+    "BAL": 0,
+    "BUF": 0,
+    "CAR": 0,
+    "CHI": 0,
+    "CIN": 0,
+    "CLE": 0,
+    "DAL": 0,
+    "DEN": 0,
+    "DET": 0,
+    "GB": 0,
+    "HOU": 0,
+    "IND": 0,
+    "JAX": 0,
+    "KC": 0,
+    "LV": 0,
+    "LAC": 0,
+    "LAR": 0,
+    "MIA": 0,
+    "MIN": 0,
+    "NE": 0,
+    "NO": 0,
+    "NYG": 0,
+    "NYJ": 0,
+    "PHI": 0,
+    "PIT": 0,
+    "SF": 0,
+    "SEA": 0,
+    "TB": 0,
+    "TEN": 0,
+    "WAS": 0
+  },
+  "ea_base_position_distribution": {},
+  "ea_base_attribute_non_null_counts": {
+    "speed_rating": 0,
+    "accel_rating": 0,
+    "agility_rating": 0,
+    "change_of_direction_rating": 0,
+    "strength_rating": 0,
+    "jumping_rating": 0,
+    "stamina_rating": 0,
+    "injury_rating": 0,
+    "toughness_rating": 0,
+    "awareness_rating": 0,
+    "throw_power_rating": 0,
+    "throw_acc_short_rating": 0,
+    "throw_acc_mid_rating": 0,
+    "throw_acc_deep_rating": 0,
+    "throw_on_run_rating": 0,
+    "throw_under_pressure_rating": 0,
+    "play_action_rating": 0,
+    "break_sack_rating": 0,
+    "carrying_rating": 0,
+    "truck_rating": 0,
+    "stiff_arm_rating": 0,
+    "spin_move_rating": 0,
+    "juke_move_rating": 0,
+    "break_tackle_rating": 0,
+    "bcv_rating": 0,
+    "kick_return_rating": 0,
+    "catching_rating": 0,
+    "catch_in_traffic_rating": 0,
+    "spec_catch_rating": 0,
+    "short_route_running_rating": 0,
+    "med_route_running_rating": 0,
+    "deep_route_running_rating": 0,
+    "release_rating": 0,
+    "run_block_rating": 0,
+    "run_block_power_rating": 0,
+    "run_block_finesse_rating": 0,
+    "pass_block_rating": 0,
+    "pass_block_power_rating": 0,
+    "pass_block_finesse_rating": 0,
+    "lead_block_rating": 0,
+    "impact_blocking_rating": 0,
+    "tackle_rating": 0,
+    "hit_power_rating": 0,
+    "power_moves_rating": 0,
+    "finesse_moves_rating": 0,
+    "block_shedding_rating": 0,
+    "pursuit_rating": 0,
+    "play_recognition_rating": 0,
+    "man_cover_rating": 0,
+    "zone_cover_rating": 0,
+    "press_rating": 0,
+    "long_snap_rating": 0,
+    "kick_power_rating": 0,
+    "kick_accuracy_rating": 0
+  },
+  "ea_base_attribute_missing_counts": {
+    "speed_rating": 0,
+    "accel_rating": 0,
+    "agility_rating": 0,
+    "change_of_direction_rating": 0,
+    "strength_rating": 0,
+    "jumping_rating": 0,
+    "stamina_rating": 0,
+    "injury_rating": 0,
+    "toughness_rating": 0,
+    "awareness_rating": 0,
+    "throw_power_rating": 0,
+    "throw_acc_short_rating": 0,
+    "throw_acc_mid_rating": 0,
+    "throw_acc_deep_rating": 0,
+    "throw_on_run_rating": 0,
+    "throw_under_pressure_rating": 0,
+    "play_action_rating": 0,
+    "break_sack_rating": 0,
+    "carrying_rating": 0,
+    "truck_rating": 0,
+    "stiff_arm_rating": 0,
+    "spin_move_rating": 0,
+    "juke_move_rating": 0,
+    "break_tackle_rating": 0,
+    "bcv_rating": 0,
+    "kick_return_rating": 0,
+    "catching_rating": 0,
+    "catch_in_traffic_rating": 0,
+    "spec_catch_rating": 0,
+    "short_route_running_rating": 0,
+    "med_route_running_rating": 0,
+    "deep_route_running_rating": 0,
+    "release_rating": 0,
+    "run_block_rating": 0,
+    "run_block_power_rating": 0,
+    "run_block_finesse_rating": 0,
+    "pass_block_rating": 0,
+    "pass_block_power_rating": 0,
+    "pass_block_finesse_rating": 0,
+    "lead_block_rating": 0,
+    "impact_blocking_rating": 0,
+    "tackle_rating": 0,
+    "hit_power_rating": 0,
+    "power_moves_rating": 0,
+    "finesse_moves_rating": 0,
+    "block_shedding_rating": 0,
+    "pursuit_rating": 0,
+    "play_recognition_rating": 0,
+    "man_cover_rating": 0,
+    "zone_cover_rating": 0,
+    "press_rating": 0,
+    "long_snap_rating": 0,
+    "kick_power_rating": 0,
+    "kick_accuracy_rating": 0
+  },
+  "ea_base_players_with_all_54_attributes": 0,
+  "ea_base_players_with_any_attribute_missing": 0,
+  "ea_base_free_agent_count": null,
+  "ea_base_source_team_id_distribution": {},
+  "ea_base_source_team_abbreviation_distribution": {},
+  "ea_base_source_team_label_distribution": {},
+  "ea_base_source_free_agent_flag_distribution": {},
+  "ea_base_free_agent_independent_crosscheck": {
+    "expected_from_recharge_page": 1240,
+    "matches": null,
+    "authority": "third-party cross-check only; not a required EA source constraint"
+  },
+  "free_agent_count_detected": null,
+  "source_row_counts": {
+    "ea_week13": 1979
+  },
+  "source_types": {
+    "ea_week13": "ea_next_data_json"
+  },
+  "unique_player_keys": 1979,
+  "duplicate_player_keys": 0,
+  "radar_status_counts": {
+    "COMPLETE_6_AXIS": 1876,
+    "PARTIAL_RADAR": 103
+  },
+  "attribute_non_null_counts": {
+    "speed_rating": 1979,
+    "accel_rating": 1979,
+    "agility_rating": 1979,
+    "change_of_direction_rating": 1979,
+    "strength_rating": 1979,
+    "jumping_rating": 1979,
+    "stamina_rating": 1979,
+    "injury_rating": 1979,
+    "toughness_rating": 1979,
+    "awareness_rating": 1979,
+    "throw_power_rating": 1979,
+    "throw_acc_short_rating": 1979,
+    "throw_acc_mid_rating": 1979,
+    "throw_acc_deep_rating": 1979,
+    "throw_on_run_rating": 1979,
+    "throw_under_pressure_rating": 1979,
+    "play_action_rating": 1979,
+    "break_sack_rating": 1979,
+    "carrying_rating": 1979,
+    "truck_rating": 1979,
+    "stiff_arm_rating": 1979,
+    "spin_move_rating": 1979,
+    "juke_move_rating": 1979,
+    "break_tackle_rating": 1979,
+    "bcv_rating": 1979,
+    "kick_return_rating": 1979,
+    "catching_rating": 1979,
+    "catch_in_traffic_rating": 1979,
+    "spec_catch_rating": 1979,
+    "short_route_running_rating": 1979,
+    "med_route_running_rating": 1979,
+    "deep_route_running_rating": 1979,
+    "release_rating": 1979,
+    "run_block_rating": 1979,
+    "run_block_power_rating": 1979,
+    "run_block_finesse_rating": 1979,
+    "pass_block_rating": 1979,
+    "pass_block_power_rating": 1979,
+    "pass_block_finesse_rating": 1979,
+    "lead_block_rating": 1979,
+    "impact_blocking_rating": 1979,
+    "tackle_rating": 1979,
+    "hit_power_rating": 1979,
+    "power_moves_rating": 1979,
+    "finesse_moves_rating": 1979,
+    "block_shedding_rating": 1979,
+    "pursuit_rating": 1979,
+    "play_recognition_rating": 1979,
+    "man_cover_rating": 1979,
+    "zone_cover_rating": 1979,
+    "press_rating": 1979,
+    "long_snap_rating": 0,
+    "kick_power_rating": 1979,
+    "kick_accuracy_rating": 1979
+  },
+  "source_attribute_coverage": {
+    "ea_week13": {
+      "speed_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "accel_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "agility_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "change_of_direction_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "strength_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "jumping_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "stamina_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "injury_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "toughness_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "awareness_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "throw_power_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "throw_acc_short_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "throw_acc_mid_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "throw_acc_deep_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "throw_on_run_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "throw_under_pressure_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "play_action_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "break_sack_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "carrying_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "truck_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "stiff_arm_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "spin_move_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "juke_move_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "break_tackle_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "bcv_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "kick_return_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "catching_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "catch_in_traffic_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "spec_catch_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "short_route_running_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "med_route_running_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "deep_route_running_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "release_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "run_block_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "run_block_power_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "run_block_finesse_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "pass_block_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "pass_block_power_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "pass_block_finesse_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "lead_block_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "impact_blocking_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "tackle_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "hit_power_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "power_moves_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "finesse_moves_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "block_shedding_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "pursuit_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "play_recognition_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "man_cover_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "zone_cover_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "press_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "long_snap_rating": {
+        "non_null": 0,
+        "missing": 1979,
+        "coverage_pct": 0.0
+      },
+      "kick_power_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      },
+      "kick_accuracy_rating": {
+        "non_null": 1979,
+        "missing": 0,
+        "coverage_pct": 100.0
+      }
+    }
+  },
+  "players_with_all_54_attributes": 0,
+  "attribute_ranking_scope": "same position_group + same iteration; descending raw Madden attribute; rank 1 is highest; ties use minimum rank; missing values are unranked",
+  "players_with_any_attribute_rank": 1979,
+  "attribute_rank_values_stored": 104887,
+  "players_with_any_attribute_missing": 1979,
+  "source_conflict_count": 0,
+  "mut_cards_are_separate": true,
+  "canonical_team_records": 32,
+  "league_station_team_pages_expected": 32,
+  "league_station_team_pages_read": 0,
+  "league_station_team_page_rows": 0,
+  "league_station_team_page_reported_total": 0,
+  "league_station_team_page_total_matches_reported": null,
+  "league_station_attribute_fields_with_data": [],
+  "league_station_attribute_fields_with_data_count": 0,
+  "league_station_missing_attribute_fields": [
+    "accel_rating",
+    "agility_rating",
+    "awareness_rating",
+    "bcv_rating",
+    "block_shedding_rating",
+    "break_sack_rating",
+    "break_tackle_rating",
+    "carrying_rating",
+    "catch_in_traffic_rating",
+    "catching_rating",
+    "change_of_direction_rating",
+    "deep_route_running_rating",
+    "finesse_moves_rating",
+    "hit_power_rating",
+    "impact_blocking_rating",
+    "injury_rating",
+    "juke_move_rating",
+    "jumping_rating",
+    "kick_accuracy_rating",
+    "kick_power_rating",
+    "kick_return_rating",
+    "lead_block_rating",
+    "long_snap_rating",
+    "man_cover_rating",
+    "med_route_running_rating",
+    "pass_block_finesse_rating",
+    "pass_block_power_rating",
+    "pass_block_rating",
+    "play_action_rating",
+    "play_recognition_rating",
+    "power_moves_rating",
+    "press_rating",
+    "pursuit_rating",
+    "release_rating",
+    "run_block_finesse_rating",
+    "run_block_power_rating",
+    "run_block_rating",
+    "short_route_running_rating",
+    "spec_catch_rating",
+    "speed_rating",
+    "spin_move_rating",
+    "stamina_rating",
+    "stiff_arm_rating",
+    "strength_rating",
+    "tackle_rating",
+    "throw_acc_deep_rating",
+    "throw_acc_mid_rating",
+    "throw_acc_short_rating",
+    "throw_on_run_rating",
+    "throw_power_rating",
+    "throw_under_pressure_rating",
+    "toughness_rating",
+    "truck_rating",
+    "zone_cover_rating"
+  ],
+  "league_station_team_page_audit": {},
+  "league_station_team_pages_duplicate_free": true,
+  "league_station_team_pages_global_duplicate_player_ids": 0,
+  "league_station_team_pages_global_duplicate_player_keys": 0,
+  "league_station_team_pages_missing_player_ids": 0,
+  "league_station_team_pages_missing_player_keys": 0,
+  "league_station_team_pages_player_ids_complete": false,
+  "league_station_team_pages_single_iteration": true,
+  "league_station_team_pages_same_iteration": false,
+  "league_station_team_page_reported_counts": {},
+  "league_station_team_page_count_matches": 0,
+  "league_station_team_source_names": [],
+  "player_records_by_team": {
+    "ARI": 67,
+    "ATL": 64,
+    "BAL": 63,
+    "BUF": 56,
+    "CAR": 63,
+    "CHI": 64,
+    "CIN": 58,
+    "CLE": 62,
+    "DAL": 59,
+    "DEN": 60,
+    "DET": 67,
+    "GB": 62,
+    "HOU": 65,
+    "IND": 60,
+    "JAX": 64,
+    "KC": 62,
+    "LV": 58,
+    "LAC": 65,
+    "LAR": 65,
+    "MIA": 63,
+    "MIN": 60,
+    "NE": 61,
+    "NO": 60,
+    "NYG": 64,
+    "NYJ": 60,
+    "PHI": 56,
+    "PIT": 61,
+    "SF": 66,
+    "SEA": 65,
+    "TB": 55,
+    "TEN": 62,
+    "WAS": 62
+  },
+  "teams_with_player_records": 32,
+  "team_overall_iteration_scope": "week_13_2026_12_11",
+  "team_overall_available_iterations": [
+    "week_13_2026_12_11"
+  ],
+  "team_overall_snapshot_selection_required": false,
+  "team_overall_raw_weight_sum": 102,
+  "team_overall_raw_weights": {
+    "QB": 15,
+    "OL": 14,
+    "WR": 11,
+    "EDGE": 11,
+    "CB": 11,
+    "DL": 10,
+    "RB": 8,
+    "S": 6,
+    "LB": 6,
+    "TE": 6,
+    "ST": 4
+  },
+  "team_overall_starter_slot_assumptions": {
+    "QB": 1,
+    "RB": 2,
+    "WR": 3,
+    "TE": 1,
+    "OL": 5,
+    "DL": 2,
+    "EDGE": 2,
+    "LB": 2,
+    "CB": 2,
+    "S": 2,
+    "ST": 2
+  },
+  "team_overall_status_counts": {
+    "COMPLETE_11_UNIT": 32
+  },
+  "team_overall_calculation": "Team OVR = sum(unit OVR \u00d7 original raw weight) / 102; mathematically equivalent to a weighted average with effective weights totaling 100%; all 11 units required; every unit input and final rating must be 0-100; each calculation uses one selected Madden iteration only and never combines snapshots",
+  "team_overall_weights_approved": true,
+  "team_overall_normalized_weights": {
+    "QB": 14.705882,
+    "OL": 13.72549,
+    "WR": 10.784314,
+    "EDGE": 10.784314,
+    "CB": 10.784314,
+    "DL": 9.803922,
+    "RB": 7.843137,
+    "S": 5.882353,
+    "LB": 5.882353,
+    "TE": 5.882353,
+    "ST": 3.921568
+  },
+  "team_overall_normalized_weight_sum": 100.0,
+  "team_overall_normalization_method": "proportional: raw unit weight / 102 \u00d7 100",
+  "team_overall_rating_range": [
+    0,
+    100
+  ],
+  "warnings": [
+    "Some players have missing attributes. Missing values were preserved as NULL."
+  ],
+  "ea_base_source_present": false,
+  "league_station_hub_snapshot": null,
+  "league_station_team_pages_match_hub_snapshot": false,
+  "source_failures": {}
+}
