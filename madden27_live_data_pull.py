@@ -459,6 +459,7 @@ def main():
     # Official current-week page first, general official page second. In the
     # offseason no weekly report is expected; player injury status remains UNKNOWN.
     if schedule_context['weekly_report_expected']:
+        final_injury_url = None
         try:
             injury_response=get_response(NFL_INJURY_URL,args.timeout)
             final_injury_url=injury_response.url
@@ -485,7 +486,38 @@ def main():
                     'team_table_coverage':coverage,'retrieved_at':utcnow()
                 }
         except Exception as e:
-            audit['errors'].append({'source':'nfl_official_weekly_injuries','url':NFL_INJURY_URL,'error':str(e)})
+            if final_injury_url and nfl_injury_redirect_is_prior_week(NFL_INJURY_URL, final_injury_url):
+                requested_match = re.search(r"/(reg|post)(\\d+)$", urlparse(NFL_INJURY_URL).path.rstrip("/"), re.IGNORECASE)
+                final_match = re.search(r"/(reg|post)(\\d+)$", urlparse(final_injury_url).path.rstrip("/"), re.IGNORECASE)
+                latest_available_week = int(final_match.group(2)) if final_match else None
+                coverage = {
+                    'expected_team_count': len(schedule_context.get('scheduled_teams', [])),
+                    'expected_teams': schedule_context.get('scheduled_teams', []),
+                    'missing_teams': schedule_context.get('scheduled_teams', []),
+                    'bye_teams': schedule_context.get('bye_teams', []),
+                    'all_expected_team_reports_present': False,
+                    'teams_with_no_injuries_reported': [],
+                }
+                audit['sources']['nfl_official_weekly_injuries'] = {
+                    'url': NFL_INJURY_URL,
+                    'final_url': final_injury_url,
+                    'final_url_matches_requested': False,
+                    'retrieved': False,
+                    'status': 'REQUESTED_WEEK_NOT_YET_PUBLISHED',
+                    'not_yet_published': True,
+                    'requested_week': WEEK,
+                    'latest_available_week': latest_available_week,
+                    'requested_game_type': GAME_TYPE,
+                    'rows': 0,
+                    'team_table_coverage': coverage,
+                    'retrieved_at': utcnow(),
+                }
+                audit['warnings'].append(
+                    f"NFL.com has not published {GAME_TYPE} Week {WEEK} injury reports yet; "
+                    f"the requested URL redirects to Week {latest_available_week}. No prior-week injury rows were imported; current injury statuses remain UNKNOWN."
+                )
+            else:
+                audit['errors'].append({'source':'nfl_official_weekly_injuries','url':NFL_INJURY_URL,'error':str(e)})
 
         # Secondary cross-check only; never overwrite official rows.
         try:
@@ -493,6 +525,7 @@ def main():
             secondary_injuries=parse_weekly_injury_page(html,SHARP_URL,'Sharp_Football_Analysis_secondary')
             audit['sources']['sharp_weekly_injuries']={'url':SHARP_URL,'retrieved':True,'rows':len(secondary_injuries),'teams_with_rows':sorted({x['team'] for x in secondary_injuries if x['team']}),'retrieved_at':utcnow()}
         except Exception as e: audit['errors'].append({'source':'sharp_weekly_injuries','url':SHARP_URL,'error':str(e)})
+
     else:
         audit['sources']['nfl_official_weekly_injuries']={'url':None,'retrieved':False,'status':'NO_CURRENT_WEEKLY_REPORT_EXPECTED','retrieved_at':utcnow()}
         audit['warnings'].append('No active regular/postseason week is scheduled soon; current weekly injury designations are UNKNOWN, not healthy.')
