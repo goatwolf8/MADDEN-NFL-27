@@ -8,7 +8,7 @@ class LeagueStationBrowserCaptureTests(unittest.TestCase):
         html = """
         <html><body>
           <h1>Buffalo Bills Madden 27 Player Ratings</h1>
-          <p>2 players rated · Average overall 80</p>
+          <p>3 players rated · Average overall 80</p>
           <p>Updated after the Week 13 ratings update, December 11, 2026</p>
           <table>
             <thead><tr><th>Player</th><th>Pos</th><th>OVR (Overall)</th><th>SPD (Speed)</th></tr></thead>
@@ -23,7 +23,7 @@ class LeagueStationBrowserCaptureTests(unittest.TestCase):
         result = parse_team_page_html(html, "BUF")
 
         self.assertEqual(result["iteration"], "week_13_2026_12_11")
-        self.assertEqual(result["reported_current_count"], 2)
+        self.assertEqual(result["reported_current_count"], 3)
         self.assertEqual(len(result["current_rows"]), 3)
         self.assertEqual(len(result["historical_rows"]), 1)
         self.assertEqual(result["current_rows"][0]["Player"], "Josh Allen")
@@ -49,7 +49,7 @@ class LeagueStationBrowserCaptureTests(unittest.TestCase):
           </table>
         </body></html>
         """
-        with self.assertRaisesRegex(ValueError, "parsed 1 current rows but page reports 2"):
+        with self.assertRaisesRegex(ValueError, "parsed 1 snapshot rows but page reports 2"):
             parse_team_page_html(html, "BUF")
 
 
