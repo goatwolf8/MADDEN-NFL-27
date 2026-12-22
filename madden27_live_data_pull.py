@@ -487,8 +487,8 @@ def main():
                 }
         except Exception as e:
             if final_injury_url and nfl_injury_redirect_is_prior_week(NFL_INJURY_URL, final_injury_url):
-                requested_match = re.search(r"/(reg|post)(\\d+)$", urlparse(NFL_INJURY_URL).path.rstrip("/"), re.IGNORECASE)
-                final_match = re.search(r"/(reg|post)(\\d+)$", urlparse(final_injury_url).path.rstrip("/"), re.IGNORECASE)
+                requested_match = re.search(r"/(reg|post)(\d+)$", urlparse(NFL_INJURY_URL).path.rstrip("/"), re.IGNORECASE)
+                final_match = re.search(r"/(reg|post)(\d+)$", urlparse(final_injury_url).path.rstrip("/"), re.IGNORECASE)
                 latest_available_week = int(final_match.group(2)) if final_match else None
                 coverage = {
                     'expected_team_count': len(schedule_context.get('scheduled_teams', [])),
