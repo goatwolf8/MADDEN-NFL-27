@@ -64,11 +64,14 @@ jobs:
               raise SystemExit(f"Refusing partial League Station import: captured {len(teams)}/32; failures={failures}")
           rows = sum(int(item["captured_current_count"]) for item in teams.values())
           reported = sum(int(item["reported_current_count"]) for item in teams.values())
-          if rows != reported or rows != 1979:
-              raise SystemExit(f"League Station row-count reconciliation failed: captured={rows}, reported={reported}, expected=1979")
+          if rows != reported:
+              raise SystemExit(f"League Station row-count reconciliation failed: captured={rows}, reported={reported}")
           snapshots = {item["iteration"] for item in teams.values()}
-          if snapshots != {"week_13_2026_12_11"}:
-              raise SystemExit(f"Wrong League Station snapshot; expected Week 13 / 2026-12-11, got {sorted(snapshots)}")
+          if len(snapshots) != 1:
+              raise SystemExit(f"Mixed League Station snapshots: {sorted(snapshots)}")
+          snapshot = next(iter(snapshots))
+          if not snapshot.startswith("week_") or "_2026_" not in snapshot:
+              raise SystemExit(f"Unrecognized League Station snapshot label: {snapshot}")
 
           command = [sys.executable, "madden27_spider_web_engine.py"]
           for team in sorted(teams):
@@ -79,7 +82,7 @@ jobs:
               "--outdir", "madden27_league_station_import/engine_output",
           ])
           print("Importing 32 team-specific files as an independent League Station snapshot.")
-          print("Rows:", rows, "| Snapshot:", next(iter(snapshots)))
+          print("Rows:", rows, "| Snapshot:", snapshot)
           subprocess.run(command, check=True)
           PY
       - name: Upload raw League Station capture and manifest
