@@ -28,7 +28,7 @@ jobs:
       - name: Import official EA Week 13 snapshot
         run: |
           python madden27_spider_web_engine.py \
-            --source "ea_week13=https://www.ea.com/games/madden-nfl/ratings" \
+            --source "ea_week13=https://www.ea.com/games/madden-nfl/ratings?iteration=madden-ratings-week-13" \
             --expected-count 1979 \
             --outdir madden27_ea_week13_import
       - name: Validate Week 13 coverage and iteration isolation
