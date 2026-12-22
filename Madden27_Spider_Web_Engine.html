@@ -147,6 +147,25 @@ async function autoLoadData(){
   let dataSourceLabel,teamData=null;
   if(response.ok){
    const data=await response.json();
+   const baseRows=Array.isArray(data)?data:(data.players||data.records||[]);
+   let allRows=baseRows.slice();
+   let week13Status='[UNKNOWN] Official EA Week 13 snapshot is not present in the local data folder.';
+   try{
+    const wr=await fetch('./madden27_ea_week13_import/madden27_master.json',{cache:'no-store'});
+    if(wr.ok){
+     const weeklyData=await wr.json();
+     const weeklyRows=Array.isArray(weeklyData)?weeklyData:(weeklyData.players||weeklyData.records||[]);
+     const week13Rows=weeklyRows.filter(p=>String(p.iteration||'')==='week_13_2026_12_11');
+     const week13Ids=new Set(week13Rows.map(p=>String(p.player_id||'').trim()).filter(Boolean));
+     const week13Teams=new Set(week13Rows.map(p=>String(p.team_short||'').toUpperCase()).filter(Boolean));
+     if(week13Rows.length===1979&&week13Ids.size===1979&&week13Teams.size===32){
+      allRows=allRows.concat(week13Rows);
+      week13Status='[VERIFIED] Official EA Week 13 / Dec 11 snapshot loaded: 1,979 unique player IDs across 32 teams.';
+     }else{
+      week13Status='[UNKNOWN] EA Week 13 file failed its 1,979-player, unique-ID, or 32-team check and was not loaded.';
+     }
+    }
+   }catch(_){week13Status='[UNKNOWN] EA Week 13 snapshot could not be read and was not loaded.';}
    try{
     const tr=await fetch('./madden27_output/madden27_team_overalls.json',{cache:'no-store'});
     if(tr.ok)teamData=await tr.json();
@@ -183,9 +202,9 @@ async function autoLoadData(){
     Number.isFinite(reportAgeHours)&&reportAgeHours>=0&&reportAgeHours<=30
    );
    dataSourceLabel=fullEngineVerified
-    ?'[VERIFIED] Complete 3,111-player EA launch roster; all 32 teams, 1,240 free agents reconciled by name/position/OVR, and 32 Team OVR profiles passed. League Station weekly snapshot is separate and not imported.'
-    :'[INCOMPLETE] Madden output loaded, but a fresh complete EA base, free-agent identity audit, or 32-team Team OVR validation is missing or failed. League Station weekly snapshot is separate.';
-   applyPlayerData(data,dataSourceLabel,teamData);
+    ?'[VERIFIED] Complete 3,111-player EA launch roster; all 32 teams, 1,240 free agents reconciled by name/position/OVR, and 32 Team OVR profiles passed. '+week13Status+' League Station weekly snapshot remains separate and is not substituted.'
+    :'[INCOMPLETE] Madden output loaded, but a fresh complete EA base, free-agent identity audit, or 32-team Team OVR validation is missing or failed. '+week13Status;
+   applyPlayerData(allRows,dataSourceLabel,teamData);
   }else{
    const partial=await fetch('./data/third_party/ea_launch_mirror_2365.csv',{cache:'no-store'});
    if(!partial.ok){
