@@ -583,7 +583,12 @@ def normalize_frame(frame: pd.DataFrame, source_name: str, source_uri: str) -> p
         season = str(row.get("season") or SEASON_DEFAULT)
         iteration = str(row.get("iteration") or ITERATION_DEFAULT)
         birth = "|".join(str(row.get(k) or "") for k in ("birth_month", "birth_day", "birth_year"))
-        basis = f"{name}|{pos}|{birth}|{season}|{iteration}"
+        team = str(row.get("team_short") or row.get("team_name") or "").strip().upper()
+        # Team is part of the fallback identity: two different players can
+        # share the same full name, position, and birthdate on different clubs.
+        # The team-independent numeric source ID is still excluded so that
+        # matching rows from separate providers can reconcile.
+        basis = f"{name}|{pos}|{birth}|{team}|{season}|{iteration}"
         if not name or name.lower() in {"nan", "none", "null"}:
             basis = f"sourceid|{pid}|{source_name}|{season}|{iteration}"
         keys.append(hashlib.sha256(basis.encode("utf-8")).hexdigest()[:24])
