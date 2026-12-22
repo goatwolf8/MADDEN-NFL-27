@@ -37,7 +37,10 @@ class UILiveContextFallbackTests(unittest.TestCase):
         self.assertIn("ea_base_free_agent_count)===1240", html)
         self.assertIn("teamOvrVerified", html)
         self.assertIn("reportAgeHours<=30", html)
-        self.assertIn("League Station weekly snapshot is separate and not imported", html)
+        self.assertIn("League Station weekly snapshot remains separate and is not substituted", html)
+        self.assertIn("madden27_ea_week13_import/madden27_master.json", html)
+        self.assertIn("week_13_2026_12_11", html)
+        self.assertIn("week13Rows.length===1979", html)
         self.assertIn("[INCOMPLETE] Madden output loaded", html)
         self.assertIn("applyPlayerData(data,dataSourceLabel,teamData)", html)
 
