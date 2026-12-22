@@ -1,12 +1,6 @@
 name: League Station 32-Team Browser Capture
 
 on:
-  push:
-    branches: [work/league-station-week13-import]
-    paths:
-      - ".github/workflows/league-station-browser-capture.yml"
-      - "madden27_league_station_import/capture_browser_pages.py"
-      - "madden27_spider_web_engine.py"
   workflow_dispatch:
 
 permissions:
