@@ -1,7 +1,7 @@
 import unittest
 
 import pandas as pd
-from madden27_live_data_pull import NFL_TEAMS, audit_weekly_injury_page_coverage, nfl_injury_url_matches, official_injury_report_is_imported, parse_weekly_injury_page, scheduled_team_scope_from_games, normalize_nfl_team_code
+from madden27_live_data_pull import NFL_TEAMS, audit_weekly_injury_page_coverage, nfl_injury_url_matches, nfl_injury_redirect_is_prior_week, official_injury_report_is_imported, parse_weekly_injury_page, scheduled_team_scope_from_games, normalize_nfl_team_code
 
 
 def injury_html(team_codes):
@@ -25,6 +25,24 @@ class InjuryReportCoverageTests(unittest.TestCase):
         ))
         self.assertFalse(nfl_injury_url_matches(
             requested, "https://example.com/injuries/league/2026/reg14"
+        ))
+
+    def test_prior_week_redirect_means_requested_report_is_not_published_yet(self):
+        requested = "https://www.nfl.com/injuries/league/2026/reg16"
+        self.assertTrue(nfl_injury_redirect_is_prior_week(
+            requested, "https://www.nfl.com/injuries/league/2026/reg15"
+        ))
+        self.assertFalse(nfl_injury_redirect_is_prior_week(
+            requested, "https://www.nfl.com/injuries/league/2026/reg16"
+        ))
+        self.assertFalse(nfl_injury_redirect_is_prior_week(
+            requested, "https://www.nfl.com/injuries/league/2026/reg17"
+        ))
+        self.assertFalse(nfl_injury_redirect_is_prior_week(
+            requested, "https://www.nfl.com/injuries/league/2025/reg15"
+        ))
+        self.assertFalse(nfl_injury_redirect_is_prior_week(
+            requested, "https://www.nfl.com/injuries/league/2026/post15"
         ))
 
     def test_all_32_team_tables_pass_even_when_team_has_no_player_rows(self):
