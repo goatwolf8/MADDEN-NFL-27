@@ -826,7 +826,7 @@ def validate_ea_base_source_uri(source_uri: str) -> None:
         )
 
 
-def read_ea_public_ratings(source_uri: str, timeout: int = 30) -> SourceResult:
+def read_ea_public_ratings(source_uri: str, timeout: int = 30, source_name: str = "ea_base") -> SourceResult:
     """Read EA's public ratings page through its current public Next.js data pages.
 
     The build identifier is discovered from the public page at runtime. Page
@@ -835,7 +835,21 @@ def read_ea_public_ratings(source_uri: str, timeout: int = 30) -> SourceResult:
     Every page is checked for stable totals, exact row coverage, and unique IDs.
     No authentication or access-control bypass is attempted.
     """
-    validate_ea_base_source_uri(source_uri)
+    if source_name == "ea_base":
+        validate_ea_base_source_uri(source_uri)
+        expected_label = "Launch Ratings"
+        canonical_iteration = None
+    elif source_name == "ea_week13":
+        parsed = urlparse(source_uri)
+        if parsed.scheme != "https" or parsed.netloc.lower() != "www.ea.com" or parsed.path.rstrip("/") != "/games/madden-nfl/ratings":
+            raise ValueError("EA Week 13 source must use the canonical HTTPS Madden ratings URL.")
+        query = dict(parse_qsl(parsed.query, keep_blank_values=True))
+        if query.get("iteration") == "1-base":
+            raise ValueError("EA Week 13 source cannot use the launch/base iteration selector.")
+        expected_label = "Week 13"
+        canonical_iteration = "week_13_2026_12_11"
+    else:
+        raise ValueError(f"Unsupported EA ratings source name: {source_name}")
     home = "https://www.ea.com/games/madden-nfl/ratings"
     session = requests.Session()
     session.headers.update({
@@ -863,15 +877,22 @@ def read_ea_public_ratings(source_uri: str, timeout: int = 30) -> SourceResult:
         response.raise_for_status()
         return response.json()
 
-    items, total = collect_ea_rating_pages(first.json(), fetch_page)
+    items, total = collect_ea_rating_pages(first.json(), fetch_page, expected_iteration_label=expected_label)
     frame = pd.DataFrame([_ea_player_record(player) for player in items])
-    frame = normalize_ea_iteration_scope(frame, source_uri)
-    frame = normalize_frame(frame, "ea_base", source_uri)
+    if canonical_iteration:
+        raw_labels = frame["iteration"].apply(
+            lambda value: value.get("label") if isinstance(value, dict) else value
+        ) if "iteration" in frame else pd.Series([expected_label] * len(frame), index=frame.index)
+        frame["source_iteration_label"] = raw_labels.astype(str)
+        frame["iteration"] = canonical_iteration
+    else:
+        frame = normalize_ea_iteration_scope(frame, source_uri)
+    frame = normalize_frame(frame, source_name, source_uri)
     if len(frame) != total:
         raise RuntimeError(
             f"EA reported {total} players but normalization produced {len(frame)} records."
         )
-    return SourceResult("ea_base", source_uri, "ea_next_data_json", frame, utc_now())
+    return SourceResult(source_name, source_uri, "ea_next_data_json", frame, utc_now())
 
 def parse_league_station_hub_snapshot(page_text: str) -> Dict[str, str]:
     """Extract the hub's explicitly published current Madden update iteration."""
@@ -920,8 +941,8 @@ def read_source(source_name: str, source_uri: str, timeout: int = 30) -> SourceR
     retrieved = utc_now()
     parsed = urlparse(source_uri)
 
-    if source_name == "ea_base" and parsed.scheme in ("http", "https") and "ea.com" in parsed.netloc and "madden-nfl/ratings" in parsed.path:
-        return read_ea_public_ratings(source_uri, timeout=timeout)
+    if source_name in {"ea_base", "ea_week13"} and parsed.scheme in ("http", "https") and parsed.netloc == "www.ea.com" and parsed.path.rstrip("/") == "/games/madden-nfl/ratings":
+        return read_ea_public_ratings(source_uri, timeout=timeout, source_name=source_name)
 
     if parsed.scheme in ("http", "https"):
         headers = {
