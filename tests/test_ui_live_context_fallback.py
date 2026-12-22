@@ -42,7 +42,7 @@ class UILiveContextFallbackTests(unittest.TestCase):
         self.assertIn("week_13_2026_12_11", html)
         self.assertIn("week13Rows.length===1979", html)
         self.assertIn("[INCOMPLETE] Madden output loaded", html)
-        self.assertIn("applyPlayerData(data,dataSourceLabel,teamData)", html)
+        self.assertIn("applyPlayerData(allRows,dataSourceLabel,teamData)", html)
 
     def test_ui_does_not_label_stale_roster_or_injury_audit_verified(self):
         html = Path("Madden27_Spider_Web_Engine.html").read_text(encoding="utf-8")
