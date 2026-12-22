@@ -1,0 +1,66 @@
+name: EA Madden 27 Week 13 Snapshot Import
+
+on:
+  push:
+    branches: [work/league-station-week13-import]
+    paths:
+      - ".github/workflows/ea-week13-import.yml"
+      - "madden27_spider_web_engine.py"
+      - "tests/test_ea_pagination_integrity.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  import-week13:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Import official EA Week 13 snapshot
+        run: |
+          python madden27_spider_web_engine.py \
+            --source "ea_week13=https://www.ea.com/games/madden-nfl/ratings" \
+            --expected-count 1979 \
+            --outdir madden27_ea_week13_import
+      - name: Validate Week 13 coverage and iteration isolation
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("madden27_ea_week13_import")
+          report = json.loads((root / "madden27_validation_report.json").read_text())
+          players = json.loads((root / "madden27_master.json").read_text())
+          records = players.get("players", players if isinstance(players, list) else [])
+          ids = [str(p.get("player_id") or "").strip() for p in records]
+          iterations = {str(p.get("iteration") or "") for p in records}
+          teams = report.get("player_records_by_team", {})
+          failures = []
+          if len(records) != 1979:
+              failures.append(f"expected 1,979 player records, got {len(records)}")
+          if len(set(ids)) != 1979 or any(not value for value in ids):
+              failures.append("player IDs are missing or not unique across 1,979 records")
+          if iterations != {"week_13_2026_12_11"}:
+              failures.append(f"unexpected or mixed snapshot iterations: {sorted(iterations)}")
+          if len([team for team, count in teams.items() if int(count) > 0]) != 32:
+              failures.append(f"team coverage is not 32/32: {teams}")
+          if failures:
+              raise SystemExit("\\n".join(failures))
+          print("EA Week 13 snapshot verified: 1,979 unique player IDs, 32/32 teams, one isolated Week 13 iteration.")
+          PY
+      - name: Upload EA Week 13 dataset and audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: madden27-ea-week13-snapshot
+          path: madden27_ea_week13_import/
+          if-no-files-found: error
+          retention-days: 14
