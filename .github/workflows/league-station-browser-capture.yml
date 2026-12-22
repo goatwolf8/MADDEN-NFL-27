@@ -67,8 +67,8 @@ jobs:
           if rows != reported or rows != 1979:
               raise SystemExit(f"League Station row-count reconciliation failed: captured={rows}, reported={reported}, expected=1979")
           snapshots = {item["iteration"] for item in teams.values()}
-          if len(snapshots) != 1:
-              raise SystemExit(f"Mixed League Station snapshots: {sorted(snapshots)}")
+          if snapshots != {"week_13_2026_12_11"}:
+              raise SystemExit(f"Wrong League Station snapshot; expected Week 13 / 2026-12-11, got {sorted(snapshots)}")
 
           command = [sys.executable, "madden27_spider_web_engine.py"]
           for team in sorted(teams):
