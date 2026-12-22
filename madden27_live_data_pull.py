@@ -555,12 +555,19 @@ def main():
     official_injury_source=audit.get('sources',{}).get('nfl_official_weekly_injuries',{})
     official_injury_coverage=official_injury_source.get('team_table_coverage',{})
     official_injury_report_imported=official_injury_report_is_imported(live_injuries,official_injury_coverage)
+    official_injury_report_not_yet_published=bool(official_injury_source.get('not_yet_published',False))
+    injury_launch_gate_pass=bool(
+        (official_injury_report_imported and official_injury_coverage.get('all_expected_team_reports_present',False))
+        or official_injury_report_not_yet_published
+    )
     audit['completed_at']=utcnow()
     audit['hard_status']={
       'roster_imported':bool(roster_df is not None),
       'roster_asset_freshness_confirmed':bool(audit.get('sources',{}).get('nflverse_rosters',{}).get('asset_freshness',{}).get('freshness_confirmed',False)),
       'roster_32_team_coverage':bool(audit.get('sources',{}).get('nflverse_rosters',{}).get('all_32_teams_present',False)),
       'official_current_week_injury_imported':official_injury_report_imported,
+      'official_injury_report_not_yet_published':official_injury_report_not_yet_published,
+      'official_injury_report_latest_available_week':official_injury_source.get('latest_available_week'),
       'official_injury_report_expected_team_coverage':bool(audit.get('sources',{}).get('nfl_official_weekly_injuries',{}).get('team_table_coverage',{}).get('all_expected_team_reports_present',False)),
       'official_injury_report_32_team_coverage':bool(audit.get('sources',{}).get('nfl_official_weekly_injuries',{}).get('team_table_coverage',{}).get('all_32_team_tables_present',False)),
       'official_injury_report_missing_teams':audit.get('sources',{}).get('nfl_official_weekly_injuries',{}).get('team_table_coverage',{}).get('missing_teams',schedule_context.get('scheduled_teams',sorted(NFL_TEAMS))),
@@ -584,8 +591,7 @@ def main():
           and audit.get('sources',{}).get('nflverse_rosters',{}).get('asset_freshness',{}).get('freshness_confirmed',False)
           and set(roster_df.get('team',pd.Series(dtype=str)).dropna().astype(str).str.upper()) == set(NFL_TEAMS)
           and (
-              official_injury_report_imported
-              and official_injury_coverage.get('all_expected_team_reports_present',False)
+              injury_launch_gate_pass
               if schedule_context['weekly_report_expected'] else True
           )
       )
@@ -600,6 +606,6 @@ def main():
     ]
     (out/'live_data_pull_audit.json').write_text(json.dumps(audit,indent=2),encoding='utf-8')
     print(json.dumps({'output_dir':str(out),'hard_status':audit['hard_status'],'sources':audit['sources'],'errors':audit['errors']},indent=2))
-    return 0 if audit['hard_status']['all_data_populated'] else 2
+    return 0 if audit['hard_status']['refresh_acceptable_for_open'] else 2
 
 if __name__=='__main__': raise SystemExit(main())
