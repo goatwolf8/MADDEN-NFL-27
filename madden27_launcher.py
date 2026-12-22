@@ -62,8 +62,13 @@ def validate_refreshes() -> None:
         raise RuntimeError("Current-season nflverse roster asset is stale or its update timestamp is unverified. The app will not open.")
     if not live_status.get("roster_32_team_coverage"):
         raise RuntimeError("Current NFL roster refresh did not verify all 32 teams. The app will not open.")
-    if live_status.get("weekly_report_expected") and not live_status.get("official_current_week_injury_imported"):
-        raise RuntimeError("The exact current-week NFL.com injury report was not imported. Injury status is UNKNOWN; the app will not open.")
+    injury_report_not_published = live_status.get("official_injury_report_not_yet_published") is True
+    if (
+        live_status.get("weekly_report_expected")
+        and not live_status.get("official_current_week_injury_imported")
+        and not injury_report_not_published
+    ):
+        raise RuntimeError("The exact current-week NFL.com injury report is missing without a verified not-yet-published status. The app will not open.")
     if live_status.get("weekly_report_expected"):
         expected_injury_url = (
             f"https://www.nfl.com/injuries/league/{live.get('season')}/"
@@ -72,20 +77,35 @@ def validate_refreshes() -> None:
         official_source = live.get("sources", {}).get("nfl_official_weekly_injuries", {})
         if official_source.get("url") != expected_injury_url:
             raise RuntimeError("NFL.com injury report URL does not match the resolved season/game-type/week.")
-        if official_source.get("final_url_matches_requested") is not True:
-            raise RuntimeError("NFL.com redirected away from the exact requested season/game-type/week injury report.")
-        expected_coverage = live_status.get(
-            "official_injury_report_expected_team_coverage",
-            live_status.get("official_injury_report_32_team_coverage", False),
-        )
-        if not expected_coverage:
-            missing = live_status.get("official_injury_report_missing_teams", [])
-            bye = live_status.get("official_injury_report_bye_teams", [])
-            raise RuntimeError(
-                f"Official NFL.com injury report coverage is incomplete for scheduled teams; "
-                f"missing team tables: {missing}; bye teams excluded from this week's report: {bye}. "
-                "Injury status remains UNKNOWN for uncovered scheduled teams."
+        if injury_report_not_published:
+            latest_week = official_source.get("latest_available_week")
+            if (
+                official_source.get("not_yet_published") is not True
+                or official_source.get("status") != "REQUESTED_WEEK_NOT_YET_PUBLISHED"
+                or not isinstance(latest_week, int)
+                or latest_week >= int(live.get("week"))
+                or live_status.get("official_injury_rows_with_resolved_team") != 0
+            ):
+                raise RuntimeError("NFL.com injury report not-yet-published evidence failed validation.")
+            print(
+                f"[UNKNOWN] NFL.com {live.get('game_type')} Week {live.get('week')} injury report is not published yet; "
+                f"the latest available report is Week {latest_week}. No prior-week injury rows were substituted."
             )
+        else:
+            if official_source.get("final_url_matches_requested") is not True:
+                raise RuntimeError("NFL.com redirected away from the exact requested season/game-type/week injury report.")
+            expected_coverage = live_status.get(
+                "official_injury_report_expected_team_coverage",
+                live_status.get("official_injury_report_32_team_coverage", False),
+            )
+            if not expected_coverage:
+                missing = live_status.get("official_injury_report_missing_teams", [])
+                bye = live_status.get("official_injury_report_bye_teams", [])
+                raise RuntimeError(
+                    f"Official NFL.com injury report coverage is incomplete for scheduled teams; "
+                    f"missing team tables: {missing}; bye teams excluded from this week's report: {bye}. "
+                    "Injury status remains UNKNOWN for uncovered scheduled teams."
+                )
     if not live_status.get("refresh_acceptable_for_open"):
         raise RuntimeError("NFL live-data refresh did not pass its launch acceptance check.")
 
