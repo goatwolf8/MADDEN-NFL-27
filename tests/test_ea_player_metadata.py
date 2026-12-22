@@ -1,6 +1,8 @@
 import unittest
 
-from madden27_spider_web_engine import ATTRIBUTES, EA_STAT_MAP, POSITION_GROUP_MAP, _ea_player_record
+import pandas as pd
+
+from madden27_spider_web_engine import ATTRIBUTES, EA_STAT_MAP, POSITION_GROUP_MAP, _ea_player_record, normalize_frame
 
 
 class EAPlayerMetadataTests(unittest.TestCase):
@@ -35,6 +37,27 @@ class EAPlayerMetadataTests(unittest.TestCase):
         self.assertEqual(record["full_name"], "Recovered Public Name")
         self.assertEqual(record["player_id"], 99)
         self.assertEqual(record["team_short"], "BUF")
+
+    def test_same_name_same_position_players_on_different_teams_get_distinct_keys(self):
+        rows = [
+            {"player_id": 23032, "full_name": "Jaylon Jones", "position": "CB", "team_short": "TEN",
+             "birth_month": 6, "birth_day": 4, "birth_year": 1998, "season": 2026,
+             "iteration": "week_13_2026_12_11"},
+            {"player_id": 22530, "full_name": "Jaylon Jones", "position": "CB", "team_short": "JAX",
+             "birth_month": 6, "birth_day": 4, "birth_year": 1998, "season": 2026,
+             "iteration": "week_13_2026_12_11"},
+        ]
+        normalized = normalize_frame(pd.DataFrame(rows), "ea_week13", "https://www.ea.com/games/madden-nfl/ratings")
+        self.assertEqual(len(normalized), 2)
+        self.assertEqual(normalized["player_key"].nunique(), 2)
+
+    def test_same_player_key_matches_across_sources_when_team_identity_matches(self):
+        row = {"player_id": 23032, "full_name": "Jaylon Jones", "position": "CB", "team_short": "TEN",
+               "birth_month": 6, "birth_day": 4, "birth_year": 1998, "season": 2026,
+               "iteration": "week_13_2026_12_11"}
+        ea = normalize_frame(pd.DataFrame([row]), "ea_week13", "https://www.ea.com/games/madden-nfl/ratings")
+        ls = normalize_frame(pd.DataFrame([row]), "league_station_team_TEN", "https://www.leaguestation.com/example")
+        self.assertEqual(ea.iloc[0]["player_key"], ls.iloc[0]["player_key"])
 
     def test_two_digit_birth_year_uses_documented_source_cutoff(self):
         player = {"birthdate": "03/14/07", "stats": {}}
