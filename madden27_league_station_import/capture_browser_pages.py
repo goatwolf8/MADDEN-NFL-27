@@ -113,7 +113,7 @@ def parse_team_page_html(html: str, team_short: str) -> dict[str, Any]:
             if id_match:
                 player_id = id_match.group(1)
 
-        stale_match = re.search(r"\\blast rated\\s+(Week\\s+\\d+)\\b", values[0], re.IGNORECASE)
+        stale_match = re.search(r"\blast rated\s+(Week\s+\d+)\b", values[0], re.IGNORECASE)
         record = dict(zip(headers, values))
         record["Player"] = player_name
         record["Player ID"] = player_id
