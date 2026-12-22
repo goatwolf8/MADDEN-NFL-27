@@ -113,7 +113,7 @@ def parse_team_page_html(html: str, team_short: str) -> dict[str, Any]:
             if id_match:
                 player_id = id_match.group(1)
 
-        stale_match = re.search(r"\blast rated\s+(Week\s+\d+)\b", values[0], re.IGNORECASE)
+        stale_match = re.search(r"\\blast rated\\s+(Week\\s+\\d+)\\b", values[0], re.IGNORECASE)
         record = dict(zip(headers, values))
         record["Player"] = player_name
         record["Player ID"] = player_id
@@ -122,19 +122,25 @@ def parse_team_page_html(html: str, team_short: str) -> dict[str, Any]:
         record["source_reported_player_count"] = reported_count
         record["source_page_iteration"] = iteration
         if stale_match:
+            # A carried-forward rating remains part of the current roster snapshot.
             record["last_rated_week"] = stale_match.group(1)
-            historical_rows.append(record)
+            record["source_rating_status"] = "carried_forward"
+            historical_rows.append(dict(record))
         else:
-            record["iteration"] = iteration
-            current_rows.append(record)
+            record["source_rating_status"] = "updated_this_week"
+
+        # Keep every rated player from the page in this weekly snapshot.
+        snapshot_record = dict(record)
+        snapshot_record["iteration"] = iteration
+        current_rows.append(snapshot_record)
 
     if len(current_rows) != reported_count:
         raise ValueError(
-            f"{team_short}: parsed {len(current_rows)} current rows but page reports "
-            f"{reported_count}; historical rows kept separate ({len(historical_rows)})."
+            f"{team_short}: parsed {len(current_rows)} snapshot rows but page reports "
+            f"{reported_count}; carried-forward rows preserved separately ({len(historical_rows)})."
         )
     if not current_rows:
-        raise ValueError(f"{team_short}: no current-update player rows were captured.")
+        raise ValueError(f"{team_short}: no rated player rows were captured.")
 
     return {
         "team_short": team_short,
