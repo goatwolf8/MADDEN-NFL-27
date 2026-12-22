@@ -78,7 +78,7 @@ jobs:
               source = root / teams[team]["current_csv"]
               command.extend(["--source", f"league_station_team_{team}={source}"])
           command.extend([
-              "--expected-count", "1979",
+              "--expected-count", str(rows),
               "--outdir", "madden27_league_station_import/engine_output",
           ])
           print("Importing 32 team-specific files as an independent League Station snapshot.")
