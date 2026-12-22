@@ -127,11 +127,17 @@ jobs:
           asyncio.run(main())
           PY
           grep -q "\[VERIFIED\] EA base roster" launcher.log
-      - name: Upload full launch acceptance log
+      - name: Upload verified production data and launch audit
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: madden27-full-launch-acceptance
-          path: launcher.log
+          name: madden27-full-engine-data
+          path: |
+            launcher.log
+            madden27_output/
+            madden27_live_data/
+            madden27_nfl_records_live.json
+            madden27_nfl_records_refresh_audit.json
+            madden27_ea_week13_import/
           if-no-files-found: warn
           retention-days: 14
