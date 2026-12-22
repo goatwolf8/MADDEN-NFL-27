@@ -844,9 +844,9 @@ def read_ea_public_ratings(source_uri: str, timeout: int = 30, source_name: str 
         if parsed.scheme != "https" or parsed.netloc.lower() != "www.ea.com" or parsed.path.rstrip("/") != "/games/madden-nfl/ratings":
             raise ValueError("EA Week 13 source must use the canonical HTTPS Madden ratings URL.")
         query = dict(parse_qsl(parsed.query, keep_blank_values=True))
-        if query.get("iteration") == "1-base":
-            raise ValueError("EA Week 13 source cannot use the launch/base iteration selector.")
-        expected_label = "Week 13"
+        if query.get("iteration") != "madden-ratings-week-13":
+            raise ValueError("EA Week 13 source must explicitly select iteration=madden-ratings-week-13; the default page is the current week.")
+        expected_label = "Week 13 Ratings"
         canonical_iteration = "week_13_2026_12_11"
     else:
         raise ValueError(f"Unsupported EA ratings source name: {source_name}")
