@@ -1,0 +1,58 @@
+name: League Station 32-Team Browser Capture
+
+on:
+  push:
+    branches: [work/league-station-week13-import]
+    paths:
+      - ".github/workflows/league-station-browser-capture.yml"
+      - "madden27_league_station_import/capture_browser_pages.py"
+      - "madden27_spider_web_engine.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install browser capture dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt playwright
+          python -m playwright install --with-deps chromium
+      - name: Capture all 32 public team pages
+        id: capture
+        run: |
+          python madden27_league_station_import/capture_browser_pages.py \
+            --outdir madden27_league_station_import/browser_capture
+      - name: Summarize captured coverage
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("madden27_league_station_import/browser_capture/capture_manifest.json")
+          if not p.exists():
+              print("Capture manifest not produced.")
+              raise SystemExit(0)
+          d = json.loads(p.read_text())
+          print("Teams captured:", len(d.get("teams_captured", {})), "/ 32")
+          print("Current player rows:", d.get("current_player_rows", 0))
+          print("Historical rows kept separate:", d.get("historical_rows_preserved_separately", 0))
+          print("Snapshot:", d.get("current_iteration"))
+          print("Failures:", json.dumps(d.get("failures", {}), indent=2))
+          PY
+      - name: Upload raw League Station capture and manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: league-station-week13-browser-capture
+          path: madden27_league_station_import/browser_capture/
+          if-no-files-found: warn
+          retention-days: 14
