@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   import-week13:
@@ -57,6 +57,19 @@ jobs:
               raise SystemExit("\\n".join(failures))
           print("EA Week 13 snapshot verified: 1,979 unique player IDs, 32/32 teams, one isolated Week 13 iteration.")
           PY
+      - name: Commit the verified Week 13 dataset to the development branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add madden27_ea_week13_import/
+          if git diff --cached --quiet; then
+            echo "Verified Week 13 snapshot is unchanged."
+          else
+            git commit -m "Add verified EA Week 13 ratings snapshot"
+            git fetch origin work/league-station-week13-import
+            git rebase origin/work/league-station-week13-import
+            git push origin HEAD:refs/heads/work/league-station-week13-import
+          fi
       - name: Upload EA Week 13 dataset and audit
         uses: actions/upload-artifact@v4
         with:
