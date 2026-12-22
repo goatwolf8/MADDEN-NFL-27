@@ -40,7 +40,7 @@ jobs:
           root = Path("madden27_ea_week13_import")
           report = json.loads((root / "madden27_validation_report.json").read_text())
           players = json.loads((root / "madden27_master.json").read_text())
-          records = players.get("players", players if isinstance(players, list) else [])
+          records = players if isinstance(players, list) else players.get("players", [])
           ids = [str(p.get("player_id") or "").strip() for p in records]
           iterations = {str(p.get("iteration") or "") for p in records}
           teams = report.get("player_records_by_team", {})
