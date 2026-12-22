@@ -41,9 +41,23 @@ jobs:
           report = json.loads((root / "madden27_validation_report.json").read_text())
           players = json.loads((root / "madden27_master.json").read_text())
           records = players if isinstance(players, list) else players.get("players", [])
+          from collections import Counter
           ids = [str(p.get("player_id") or "").strip() for p in records]
           iterations = {str(p.get("iteration") or "") for p in records}
           teams = report.get("player_records_by_team", {})
+          missing_ids = [p for p in records if not str(p.get("player_id") or "").strip()]
+          duplicate_ids = [key for key, count in Counter(ids).items() if key and count > 1]
+          missing_names = [p for p in records if not str(p.get("full_name") or "").strip()]
+          missing_teams = [p for p in records if not str(p.get("team_short") or "").strip()]
+          print(json.dumps({
+              "canonical_player_records": len(records),
+              "unique_nonblank_ids": len(set(x for x in ids if x)),
+              "missing_id_records": [{"name": p.get("full_name"), "position": p.get("position"), "team": p.get("team_short")} for p in missing_ids],
+              "duplicate_ids": duplicate_ids,
+              "missing_name_records": [{"id": p.get("player_id"), "position": p.get("position"), "team": p.get("team_short")} for p in missing_names],
+              "missing_team_records": [{"id": p.get("player_id"), "name": p.get("full_name"), "position": p.get("position")} for p in missing_teams],
+              "report_row_count_fields": {k: v for k, v in report.items() if "row" in k or "count" in k or "source" in k},
+          }, indent=2))
           failures = []
           if len(records) != 1979:
               failures.append(f"expected 1,979 player records, got {len(records)}")
@@ -71,6 +85,7 @@ jobs:
             git push origin HEAD:refs/heads/work/league-station-week13-import
           fi
       - name: Upload EA Week 13 dataset and audit
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: madden27-ea-week13-snapshot
