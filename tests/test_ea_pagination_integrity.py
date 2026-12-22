@@ -76,6 +76,29 @@ class EAPaginationIntegrityTests(unittest.TestCase):
         self.assertEqual(total, 5)
         self.assertEqual(len(items), 5)
 
+    def test_accepts_week13_when_explicitly_requested(self):
+        items, total = collect_ea_rating_pages(
+            payload([
+                {"id": "1", "iteration": {"label": "Week 13"}},
+                {"id": "2", "iteration": {"label": "Week 13"}},
+            ], 2),
+            lambda page_number: self.fail("No second page expected"),
+            expected_iteration_label="Week 13",
+        )
+        self.assertEqual(total, 2)
+        self.assertEqual([item["id"] for item in items], ["1", "2"])
+
+    def test_rejects_week14_when_week13_was_requested(self):
+        with self.assertRaisesRegex(RuntimeError, "expected 'Week 13'"):
+            collect_ea_rating_pages(
+                payload([
+                    {"id": "1", "iteration": {"label": "Week 14"}},
+                    {"id": "2", "iteration": {"label": "Week 14"}},
+                ], 2),
+                lambda page_number: self.fail("No second page expected"),
+                expected_iteration_label="Week 13",
+            )
+
     def test_rejects_consistent_but_wrong_iteration_label(self):
         with self.assertRaisesRegex(RuntimeError, "expected 'Launch Ratings'"):
             collect_ea_rating_pages(
