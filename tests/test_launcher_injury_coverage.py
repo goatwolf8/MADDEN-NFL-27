@@ -83,6 +83,57 @@ class LauncherInjuryCoverageTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "roster asset is stale"):
                 self.validate_with(paths)
 
+    def test_launch_validation_allows_current_week_report_not_yet_published_without_prior_week_substitution(self):
+        with tempfile.TemporaryDirectory() as td:
+            paths = self.fixture_payloads(td)
+            live = json.loads(Path(paths[2]).read_text(encoding="utf-8"))
+            live["week"] = 16
+            live["sources"]["nfl_official_weekly_injuries"] = {
+                "url": "https://www.nfl.com/injuries/league/2026/reg16",
+                "final_url": "https://www.nfl.com/injuries/league/2026/reg15",
+                "final_url_matches_requested": False,
+                "retrieved": False,
+                "status": "REQUESTED_WEEK_NOT_YET_PUBLISHED",
+                "not_yet_published": True,
+                "latest_available_week": 15,
+                "rows": 0,
+            }
+            live["hard_status"].update({
+                "weekly_report_expected": True,
+                "official_current_week_injury_imported": False,
+                "official_injury_report_not_yet_published": True,
+                "official_injury_report_latest_available_week": 15,
+                "official_injury_rows_with_resolved_team": 0,
+                "official_injury_report_expected_team_coverage": False,
+                "official_injury_report_missing_teams": ["BUF"],
+                "refresh_acceptable_for_open": True,
+            })
+            Path(paths[2]).write_text(json.dumps(live), encoding="utf-8")
+            self.validate_with(paths)
+
+    def test_launch_validation_rejects_invalid_not_yet_published_week_evidence(self):
+        with tempfile.TemporaryDirectory() as td:
+            paths = self.fixture_payloads(td)
+            live = json.loads(Path(paths[2]).read_text(encoding="utf-8"))
+            live["week"] = 16
+            live["sources"]["nfl_official_weekly_injuries"].update({
+                "url": "https://www.nfl.com/injuries/league/2026/reg16",
+                "final_url": "https://www.nfl.com/injuries/league/2026/reg16",
+                "final_url_matches_requested": False,
+                "status": "REQUESTED_WEEK_NOT_YET_PUBLISHED",
+                "not_yet_published": True,
+                "latest_available_week": 16,
+            })
+            live["hard_status"].update({
+                "official_current_week_injury_imported": False,
+                "official_injury_report_not_yet_published": True,
+                "official_injury_report_latest_available_week": 16,
+                "official_injury_rows_with_resolved_team": 0,
+            })
+            Path(paths[2]).write_text(json.dumps(live), encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "not-yet-published evidence failed"):
+                self.validate_with(paths)
+
     def test_launch_validation_rejects_missing_official_team_report_table(self):
         with tempfile.TemporaryDirectory() as td:
             paths = self.fixture_payloads(td)
