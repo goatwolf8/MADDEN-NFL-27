@@ -112,6 +112,8 @@ jobs:
                       raise AssertionError(f"Week 13 iteration was not selected in the UI: {week13_status}")
                   if "[VERIFIED]" not in source_status or "Week 13" not in source_status:
                       raise AssertionError(f"Week 13 source verification status is missing: {source_status}")
+                  if "[UNKNOWN]" not in source_status or "Week 16 injury report is not published yet" not in source_status or "Week 15" not in source_status:
+                      raise AssertionError(f"Unpublished Week 16 injuries were not shown as UNKNOWN without substituting Week 15: {source_status}")
                   if page_errors:
                       raise AssertionError(f"Browser JavaScript errors: {page_errors}")
 
