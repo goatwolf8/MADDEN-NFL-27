@@ -15,7 +15,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  actions: read
 
 jobs:
   full-launch:
@@ -31,6 +32,32 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt playwright
           python -m playwright install --with-deps chromium
+      - name: Restore immutable verified launch free-agent source evidence
+        run: |
+          set -euo pipefail
+          mkdir -p madden27_source_snapshots
+          curl --fail --location \
+            -H "Authorization: Bearer ${{ github.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/goatwolf8/MADDEN-NFL-27/actions/artifacts/16667463721/zip" \
+            -o /tmp/madden27-verified-source-evidence.zip
+          unzip -p /tmp/madden27-verified-source-evidence.zip madden27_ea_base_import/ea_free_agent_crosscheck_records.csv \
+            > madden27_source_snapshots/player_ratings_pro_free_agents_2026-12-13.csv
+          unzip -p /tmp/madden27-verified-source-evidence.zip madden27_ea_base_import/ea_free_agent_crosscheck.json \
+            > madden27_source_snapshots/player_ratings_pro_free_agents_2026-12-13_audit.json
+          printf '%s  %s\\n' '63f9d17ceb3d7a7f95f4018d20e888f015755026d16175d737162ef5743a6975' 'madden27_source_snapshots/player_ratings_pro_free_agents_2026-12-13.csv' | sha256sum --check -
+          printf '%s  %s\\n' 'b4323bf7846749daaef335c8a4b8414398c556cf4b8a5fd6352cb2fc6c248e3b' 'madden27_source_snapshots/player_ratings_pro_free_agents_2026-12-13_audit.json' | sha256sum --check -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add madden27_source_snapshots/
+          if git diff --cached --quiet; then
+            echo "Verified free-agent source evidence is already present."
+          else
+            git commit -m "Preserve verified launch free-agent source evidence"
+            git fetch origin work/league-station-week13-import
+            git rebase origin/work/league-station-week13-import
+            git push origin HEAD:refs/heads/work/league-station-week13-import
+          fi
       - name: Run full production refresh and launch gate
         run: |
           set -euo pipefail
@@ -149,5 +176,6 @@ jobs:
             madden27_nfl_records_live.json
             madden27_nfl_records_refresh_audit.json
             madden27_ea_week13_import/
+            madden27_source_snapshots/
           if-no-files-found: warn
           retention-days: 14
