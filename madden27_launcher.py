@@ -193,8 +193,15 @@ def main() -> int:
     handler = partial(NoCacheHandler, directory=str(ROOT))
     server = ThreadingHTTPServer(("127.0.0.1", args.port), handler)
     url = f"http://127.0.0.1:{args.port}/{APP_FILE}"
-    print("\n[VERIFIED] EA base roster, free-agent identities, 32 Team OVR profiles, and current NFL context passed launch checks.", flush=True)
-    print("[INCOMPLETE] League Station's separate weekly ratings snapshot is not imported; no League Station data is being represented as verified.", flush=True)
+    final_live_status = read_json(LIVE_AUDIT).get("hard_status", {})
+    print("\n[VERIFIED] EA base roster, free-agent identities, 32 Team OVR profiles, and fresh 32-team current NFL roster passed launch checks.", flush=True)
+    if final_live_status.get("official_injury_report_not_yet_published"):
+        print(f"[UNKNOWN] NFL.com {final_live_status.get('official_injury_report_latest_available_week')} is the latest published injury week; current Week {final_live_status.get('official_injury_report_latest_available_week', 0) + 1} report is not yet available. No prior-week injuries were substituted.", flush=True)
+    elif final_live_status.get("weekly_report_expected"):
+        print("[VERIFIED] Current-week NFL.com injury report passed its scheduled-team coverage checks.", flush=True)
+    else:
+        print("[UNKNOWN] No active weekly NFL injury report is expected; injury statuses remain UNKNOWN.", flush=True)
+    print("[UNKNOWN] League Station's separate weekly pages remain unimported because public-page capture returned HTTP 403; the official EA Week 13 snapshot is loaded separately.", flush=True)
     print(f"Madden ratings JSON: {MADDEN_DIR / 'madden27_master.json'}", flush=True)
     print(f"NFL roster/injury audit: {LIVE_AUDIT}", flush=True)
     print(f"Live NFL records: {RECORDS_FILE}", flush=True)
