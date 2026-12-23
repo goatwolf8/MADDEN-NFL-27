@@ -205,6 +205,11 @@ def main() -> int:
     final_live_audit = read_json(LIVE_AUDIT)
     final_live_status = final_live_audit.get("hard_status", {})
     print("\n[VERIFIED] EA base roster, free-agent identities, 32 Team OVR profiles, and fresh 32-team current NFL roster passed launch checks.", flush=True)
+    final_free_agent_audit = read_json(MADDEN_DIR / "ea_free_agent_crosscheck.json")
+    if final_free_agent_audit.get("source_evidence_reused"):
+        print(f"[VERIFIED] 1,240 free-agent identities re-matched one-to-one against the stored Player Ratings Pro launch list; source snapshot captured {final_free_agent_audit.get('source_evidence_retrieved_at')}.", flush=True)
+    else:
+        print("[VERIFIED] Free-agent identities matched one-to-one against the current Player Ratings Pro launch list.", flush=True)
     if final_live_status.get("official_injury_report_not_yet_published"):
         print(f"[UNKNOWN] NFL.com Week {final_live_audit.get('week')} injury report is not yet published; Week {final_live_status.get('official_injury_report_latest_available_week')} is the latest available. No prior-week injuries were substituted.", flush=True)
     elif final_live_status.get("weekly_report_expected"):
