@@ -532,10 +532,17 @@ def main():
 
     live_injuries=resolve_injury_team_affiliations(live_injuries,roster_df)
 
+    official_json_path = out/f'nfl_{GAME_TYPE.lower() if GAME_TYPE else "offseason"}_week{WEEK if WEEK is not None else "unknown"}_injuries_{SEASON}_official.json'
+    official_csv_path = out/f'nfl_{GAME_TYPE.lower() if GAME_TYPE else "offseason"}_week{WEEK if WEEK is not None else "unknown"}_injuries_{SEASON}_official.csv'
     if live_injuries:
         official_df=pd.DataFrame(live_injuries)
-        official_df.to_csv(out/f'nfl_{GAME_TYPE.lower() if GAME_TYPE else "offseason"}_week{WEEK if WEEK is not None else "unknown"}_injuries_{SEASON}_official.csv',index=False)
-        official_df.to_json(out/f'nfl_{GAME_TYPE.lower() if GAME_TYPE else "offseason"}_week{WEEK if WEEK is not None else "unknown"}_injuries_{SEASON}_official.json',orient='records',date_format='iso')
+        official_df.to_csv(official_csv_path,index=False)
+        official_df.to_json(official_json_path,orient='records',date_format='iso')
+    elif schedule_context['weekly_report_expected']:
+        # Write an explicit empty current-week file so the UI reports UNKNOWN
+        # rather than a missing-file 404. Empty does not mean healthy.
+        pd.DataFrame(columns=['player','position','injury','practice_status','game_status','team','source_url','season','week','game_type','team_resolution']).to_csv(official_csv_path,index=False)
+        official_json_path.write_text('[]',encoding='utf-8')
     if secondary_injuries:
         pd.DataFrame(secondary_injuries).to_csv(out/f'nfl_{GAME_TYPE.lower() if GAME_TYPE else "offseason"}_week{WEEK if WEEK is not None else "unknown"}_injuries_{SEASON}_secondary.csv',index=False)
     # Source disagreement report is a separate audit artifact.
