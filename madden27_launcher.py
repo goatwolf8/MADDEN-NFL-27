@@ -193,10 +193,11 @@ def main() -> int:
     handler = partial(NoCacheHandler, directory=str(ROOT))
     server = ThreadingHTTPServer(("127.0.0.1", args.port), handler)
     url = f"http://127.0.0.1:{args.port}/{APP_FILE}"
-    final_live_status = read_json(LIVE_AUDIT).get("hard_status", {})
+    final_live_audit = read_json(LIVE_AUDIT)
+    final_live_status = final_live_audit.get("hard_status", {})
     print("\n[VERIFIED] EA base roster, free-agent identities, 32 Team OVR profiles, and fresh 32-team current NFL roster passed launch checks.", flush=True)
     if final_live_status.get("official_injury_report_not_yet_published"):
-        print(f"[UNKNOWN] NFL.com {final_live_status.get('official_injury_report_latest_available_week')} is the latest published injury week; current Week {final_live_status.get('official_injury_report_latest_available_week', 0) + 1} report is not yet available. No prior-week injuries were substituted.", flush=True)
+        print(f"[UNKNOWN] NFL.com Week {final_live_audit.get('week')} injury report is not yet published; Week {final_live_status.get('official_injury_report_latest_available_week')} is the latest available. No prior-week injuries were substituted.", flush=True)
     elif final_live_status.get("weekly_report_expected"):
         print("[VERIFIED] Current-week NFL.com injury report passed its scheduled-team coverage checks.", flush=True)
     else:
