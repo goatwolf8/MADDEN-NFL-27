@@ -102,13 +102,16 @@ jobs:
                   )
                   week13_count = await page.locator("#playerCount").inner_text()
                   week13_status = await page.locator("#loadStatus").inner_text()
+                  source_status = await page.locator("#sourceStatus").inner_text()
                   week13_teams = await page.evaluate(
                       "() => Object.values(calcTeams()).map(t => ({status:t.status, ovr:t.ovr}))"
                   )
                   if len(week13_teams) != 32 or any(t["status"] != "COMPLETE_11_UNIT" for t in week13_teams):
                       raise AssertionError(f"Week 13 Team OVR is incomplete: {week13_teams}")
-                  if "[VERIFIED]" not in week13_status or "Week 13" not in week13_status:
-                      raise AssertionError(f"Week 13 data did not receive verified UI status: {week13_status}")
+                  if "week_13_2026_12_11" not in week13_status or "1,979 records" not in week13_status:
+                      raise AssertionError(f"Week 13 iteration was not selected in the UI: {week13_status}")
+                  if "[VERIFIED]" not in source_status or "Week 13" not in source_status:
+                      raise AssertionError(f"Week 13 source verification status is missing: {source_status}")
                   if page_errors:
                       raise AssertionError(f"Browser JavaScript errors: {page_errors}")
 
@@ -120,6 +123,7 @@ jobs:
                       "week13_team_ovr_complete": len(week13_teams),
                       "available_iterations": sorted(values),
                       "week13_ui_status": week13_status,
+                      "source_verification_status": source_status,
                       "browser_errors": page_errors,
                   }, indent=2))
                   await browser.close()
