@@ -167,12 +167,21 @@ def main() -> int:
             "--expected-count", str(EXPECTED_EA_RECORDS),
             "--timeout", str(args.timeout)
         ])
-        run_step("Reconcile all EA teamless records against the explicit launch free-agent list", [
+        free_agent_source_records = ROOT / "madden27_source_snapshots" / "player_ratings_pro_free_agents_2026-12-13.csv"
+        free_agent_source_audit = ROOT / "madden27_source_snapshots" / "player_ratings_pro_free_agents_2026-12-13_audit.json"
+        free_agent_audit_command = [
             sys.executable, str(ROOT / "audit_ea_free_agent_crosscheck.py"),
             "--ea-base-csv", str(MADDEN_DIR / "madden27_master.csv"),
             "--outdir", str(MADDEN_DIR),
             "--timeout", str(args.timeout)
-        ])
+        ]
+        if free_agent_source_records.is_file() and free_agent_source_audit.is_file():
+            free_agent_audit_command.extend([
+                "--source-records-csv", str(free_agent_source_records),
+                "--source-audit-json", str(free_agent_source_audit),
+            ])
+            print("[SOURCE EVIDENCE] Rechecking the current EA base against the previously captured explicit launch free-agent list; the current identity match is recomputed, not assumed.", flush=True)
+        run_step("Reconcile all EA teamless records against the explicit launch free-agent list", free_agent_audit_command)
         run_step("Rebuild the canonical EA base with only the audited free-agent classifications", [
             sys.executable, str(ROOT / "madden27_spider_web_engine.py"),
             "--source", f"ea_base={MADDEN_DIR / 'ea_base_classified.csv'}",
