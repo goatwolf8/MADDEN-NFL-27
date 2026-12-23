@@ -137,7 +137,7 @@ async function loadLiveNflContext(){
   audit:a,matched,rosterRows:rosterRows.length,injuryRows:injuryRows.length,
   rosterStatus:rosterVerified?'[VERIFIED] Current-season roster asset fresh; 32/32 teams':'[UNKNOWN] NFL roster freshness or 32-team coverage failed',
   injuryStatus:h.weekly_report_expected
-   ?(injuryVerified?`[VERIFIED] NFL.com ${a.game_type} Week ${a.week} injury report covers ${expectedInjuryTeams} scheduled teams; ${byeTeams.length} bye teams excluded`:(h.official_injury_report_not_yet_published?`[UNKNOWN] NFL.com ${a.game_type} Week ${a.week} injury report is not published yet; no prior-week injuries substituted`:'[UNKNOWN] Current-week official injury report is incomplete, stale, or mismatched'))
+   ?(injuryVerified?`[VERIFIED] NFL.com ${a.game_type} Week ${a.week} injury report covers ${expectedInjuryTeams} scheduled teams; ${byeTeams.length} bye teams excluded`:(h.official_injury_report_not_yet_published?`[UNKNOWN] NFL.com ${a.game_type} Week ${a.week} injury report is not published yet; Week ${h.official_injury_report_latest_available_week} is the latest available. No prior-week injuries substituted`:'[UNKNOWN] Current-week official injury report is incomplete, stale, or mismatched'))
    :'[UNKNOWN] No active weekly report expected; injury statuses remain UNKNOWN'
  };
 }
