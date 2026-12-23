@@ -218,8 +218,11 @@ async function autoLoadData(){
   try{
    const live=await loadLiveNflContext();
    const a=live.audit;
+   const persistentSourceStatus=`${dataSourceLabel}. ${live.rosterStatus}. ${live.injuryStatus}. Exact-name NFL roster matches: ${live.matched}. Current roster rows: ${live.rosterRows}; official injury rows: ${live.injuryRows}. Madden ratings remain separate from live NFL roster and injury fields. Refreshed: ${a.completed_at||a.started_at||'not recorded'}.`;
+   if($('sourceStatus'))$('sourceStatus').textContent=persistentSourceStatus;
    status(`${dataSourceLabel}. Madden ratings: ${players.length.toLocaleString()} total records across ${[...new Set(players.map(p=>p.iteration))].length} separate snapshots; selected ${activeIteration}: ${activePlayerRows().length.toLocaleString()} records. ${live.rosterStatus}. ${live.injuryStatus}. Exact-name NFL roster matches: ${live.matched}. Current roster rows: ${live.rosterRows}; official injury rows: ${live.injuryRows}. Madden ratings remain separate from live NFL roster and injury fields. Refreshed: ${a.completed_at||a.started_at||'not recorded'}. Team OVR uses only the selected Madden iteration and raw-weight weighted-average formula; all 11 unit scores are required.`);
   }catch(e){
+   if($('sourceStatus'))$('sourceStatus').textContent=`${dataSourceLabel}. [UNKNOWN] NFL live-status audit unavailable: ${e.message}. Current roster and injury statuses remain UNKNOWN.`;
    status(`${dataSourceLabel}. NFL live-status audit unavailable: ${e.message}. Current roster and injury statuses remain UNKNOWN.`,true);
   }
  }catch(e){
