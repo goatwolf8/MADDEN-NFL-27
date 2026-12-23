@@ -101,6 +101,10 @@ jobs:
                       timeout=30000,
                   )
                   week13_count = await page.locator("#playerCount").inner_text()
+                  await page.wait_for_function(
+                      "() => document.querySelector('#sourceStatus')?.textContent.includes('Week 16 injury report is not published yet')",
+                      timeout=30000,
+                  )
                   week13_status = await page.locator("#loadStatus").inner_text()
                   source_status = await page.locator("#sourceStatus").inner_text()
                   week13_teams = await page.evaluate(
