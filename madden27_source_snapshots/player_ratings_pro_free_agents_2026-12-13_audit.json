@@ -1,0 +1,31 @@
+{
+  "source_url": "https://www.playerratingspro.com/madden/2027/free-agents/",
+  "source_type": "third_party_explicit_free_agent_classification_crosscheck",
+  "retrieved_at": "2026-12-13T09:39:29.370389+00:00",
+  "source_reported_free_agent_count": 1240,
+  "source_parsed_free_agent_count": 1240,
+  "source_unique_normalized_names": 1237,
+  "ea_base_row_count": 3111,
+  "ea_base_teamless_row_count": 1240,
+  "ea_base_teamless_unique_names": 1237,
+  "identity_key_fields": [
+    "normalized_full_name",
+    "position",
+    "overall"
+  ],
+  "matched_identity_count": 1240,
+  "unmatched_ea_teamless_count": 0,
+  "unmatched_source_free_agent_count": 0,
+  "ea_duplicate_normalized_names": 3,
+  "source_duplicate_normalized_names": 3,
+  "ea_duplicate_identity_keys": 0,
+  "source_duplicate_identity_keys": 0,
+  "ea_invalid_identity_keys": 0,
+  "source_invalid_identity_keys": 0,
+  "unmatched_ea_teamless_sample": [],
+  "unmatched_source_free_agent_sample": [],
+  "exact_one_to_one_match": true,
+  "classification_authorized": true,
+  "warning": "Duplicate player names are disambiguated only by the matching position and launch OVR. Free-agent classification is authorized only when all records match one-to-one with no duplicate composite identities.",
+  "classified_ea_csv": "madden27_ea_base_import/ea_base_classified.csv"
+}
