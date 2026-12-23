@@ -8,6 +8,7 @@ separate derived input; the original EA source export is never overwritten.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import unicodedata
@@ -187,13 +188,39 @@ def main() -> int:
     parser.add_argument("--ea-base-csv", required=True, type=Path)
     parser.add_argument("--outdir", type=Path, default=Path("madden27_ea_base_import"))
     parser.add_argument("--timeout", type=int, default=30)
+    parser.add_argument("--source-records-csv", type=Path, help="Reuse a previously captured explicit free-agent source list.")
+    parser.add_argument("--source-audit-json", type=Path, help="Audit JSON proving the reused source list was previously validated.")
     args = parser.parse_args()
     args.outdir.mkdir(parents=True, exist_ok=True)
 
-    response = requests.get(SOURCE_URL, headers=HEADERS, timeout=args.timeout)
-    response.raise_for_status()
-    expected_count, records = parse_free_agent_page(response.text)
-    report = compare_ea_teamless_rows(args.ea_base_csv, records, expected_count)
+    if bool(args.source_records_csv) != bool(args.source_audit_json):
+        raise ValueError("--source-records-csv and --source-audit-json must be supplied together.")
+    if args.source_records_csv and args.source_audit_json:
+        source_evidence = json.loads(args.source_audit_json.read_text(encoding="utf-8"))
+        if source_evidence.get("classification_authorized") is not True or source_evidence.get("exact_one_to_one_match") is not True:
+            raise RuntimeError("Stored free-agent source evidence is not previously authorized; refusing reuse.")
+        records = pd.read_csv(args.source_records_csv, low_memory=False).to_dict("records")
+        expected_count = int(source_evidence.get("source_reported_free_agent_count") or 0)
+        report = compare_ea_teamless_rows(args.ea_base_csv, records, expected_count)
+        report["source_evidence_reused"] = True
+        report["source_currently_refetched"] = False
+        report["source_evidence_retrieved_at"] = source_evidence.get("retrieved_at")
+        report["source_evidence_records_sha256"] = hashlib.sha256(args.source_records_csv.read_bytes()).hexdigest()
+        report["source_evidence_audit_sha256"] = hashlib.sha256(args.source_audit_json.read_bytes()).hexdigest()
+        report["source_evidence_note"] = (
+            "The explicit Player Ratings Pro launch free-agent list was captured previously and reused because "
+            "the source timed out during this run. The current EA base rows were independently re-matched "
+            "one-to-one against all stored source identities; no classification is carried forward unless the "
+            "current comparison passes exactly."
+        )
+    else:
+        response = requests.get(SOURCE_URL, headers=HEADERS, timeout=args.timeout)
+        response.raise_for_status()
+        expected_count, records = parse_free_agent_page(response.text)
+        report = compare_ea_teamless_rows(args.ea_base_csv, records, expected_count)
+        report["source_evidence_reused"] = False
+        report["source_currently_refetched"] = True
+        report["source_evidence_retrieved_at"] = report.get("retrieved_at")
     report_path = args.outdir / "ea_free_agent_crosscheck.json"
     records_path = args.outdir / "ea_free_agent_crosscheck_records.csv"
     classified_path = args.outdir / "ea_base_classified.csv"
